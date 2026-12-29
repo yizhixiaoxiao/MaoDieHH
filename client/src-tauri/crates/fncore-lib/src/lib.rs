@@ -211,7 +211,7 @@ async fn serve(
         tokio::select! {
             () = restart => server.stop().await.map(|()| false).map_err(|e| e.to_string()),
             () = clock => Err("Scheduler exited unexpectedly".into()),
-            result = server.serve_terminal(|_| {}) => Err(format!("Web service terminated unexpectedly: {result:?}")),
+            result = server.serve_terminal(|code| log::info!("Web pairing code (one-time, 10 min): {code}")) => Err(format!("Web service terminated unexpectedly: {result:?}")),
             () = wait_for_stop(&mut stop_rx) => server.stop().await.map(|()| false).map_err(|e| e.to_string()),
         }
     } else {
