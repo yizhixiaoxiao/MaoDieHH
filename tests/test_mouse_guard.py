@@ -220,7 +220,7 @@ class NativeMouseGuardStateMachineTests(unittest.TestCase):
     def test_standalone_spawn_sends_shutdown_on_close_and_handles_dead_process(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            exe = root / "FieldNotes.exe"
+            exe = root / "MaoDieHH.exe"
             exe.write_bytes(b"header" + mg._CAPABILITY_MARKER + b"tail")
 
             # Case 1: healthy standalone channel shuts down cleanly on close.

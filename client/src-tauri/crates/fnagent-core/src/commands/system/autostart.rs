@@ -142,7 +142,7 @@ pub(super) fn normalize_windows_path(raw: &str) -> String {
     out.to_ascii_lowercase()
 }
 
-/// 从命令行字符串（如 `"C:\Program Files\FieldNotes\FieldNotes.exe" --autostart`）中提取可执行文件路径。
+/// 从命令行字符串（如 `"C:\Program Files\FieldNotes\MaoDieHH.exe" --autostart`）中提取可执行文件路径。
 #[cfg_attr(not(windows), allow(dead_code))]
 pub(super) fn extract_executable_from_command(cmd: &str) -> String {
     let trimmed = cmd.trim();

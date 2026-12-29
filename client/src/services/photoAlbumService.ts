@@ -243,7 +243,7 @@ export function savePhotoAlbumPref(
 }
 
 /**
- * Default export directory (`<Pictures>/FieldNotes_Photos`, falling back to `<AppData>/exports/photos`).
+ * Default export directory (`<Pictures>/MaoDieHH_Photos`, falling back to `<AppData>/exports/photos`).
  */
 export async function getDefaultExportDir(): Promise<string> {
   if (!isTauri()) return '';
@@ -251,7 +251,7 @@ export async function getDefaultExportDir(): Promise<string> {
     const { pictureDir } = await import('@tauri-apps/api/path');
     const pic = await pictureDir();
     if (pic) {
-      return joinNative(pic, 'FieldNotes_Photos');
+      return joinNative(pic, 'MaoDieHH_Photos');
     }
   } catch {
     // Fallback below.

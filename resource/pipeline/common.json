@@ -15,7 +15,7 @@
     "action": "Custom",
     "custom_action": "LogMessageAction",
     "custom_action_param": {
-      "message": "FieldNotes ready"
+      "message": "MaoDieHH ready"
     }
   },
   "FieldNotes_Daily_OCR": {

@@ -43,7 +43,7 @@ class FakeClient:
 class TrackingIssueSyncTests(unittest.TestCase):
     def test_extract_tracking_refs_ignores_code_comments_self_and_foreign_repo(self) -> None:
         body = (
-            "Part of #218, https://github.com/architect9331/FieldNotes/issues/301\n"
+            "Part of #218, https://github.com/architect9331/MaaPetit/issues/301\n"
             "Tracked in #238 and https://github.com/other/repo/issues/999\n"
             "`Part of #111`\n"
             "<!-- Part of #222 -->\n"

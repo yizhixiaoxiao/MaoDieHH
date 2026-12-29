@@ -114,6 +114,6 @@ describe('feedback report', () => {
     const snapshot = captureFeedback({ ...state, activeInstanceId: null }, { entries: [] });
     expect(snapshot).toEqual({ tasks: [], logs: [], archiveLogs: [], environment: [] });
     expect(formatFeedback(draft, snapshot, true, t)).toContain('[environment] display: 1080p');
-    expect(feedbackUrl).toBe('https://github.com/architect9331/FieldNotes/issues/new?template=bug_report.yml');
+    expect(feedbackUrl).toBe('https://github.com/architect9331/MaaPetit/issues/new?template=bug_report.yml');
   });
 });

@@ -249,7 +249,7 @@ class FetchAndCliTests(unittest.TestCase):
                 "abcdef1234567890",
                 "tok",
                 result=result,
-                target_url="https://github.com/architect9331/FieldNotes/actions/runs/42",
+                target_url="https://github.com/architect9331/MaaPetit/actions/runs/42",
             )
 
         self.assertEqual(
@@ -263,7 +263,7 @@ class FetchAndCliTests(unittest.TestCase):
                 "state": "success",
                 "context": "Frontend Screenshot Check",
                 "description": "Detected 2 screenshot(s) in PR description.",
-                "target_url": "https://github.com/architect9331/FieldNotes/actions/runs/42",
+                "target_url": "https://github.com/architect9331/MaaPetit/actions/runs/42",
             },
         )
 
@@ -308,7 +308,7 @@ class FetchAndCliTests(unittest.TestCase):
             self.assertTrue(kwargs["result"].passed)
             self.assertEqual(
                 kwargs["target_url"],
-                "https://github.com/architect9331/FieldNotes/actions/runs/998877",
+                "https://github.com/architect9331/MaaPetit/actions/runs/998877",
             )
 
     def test_main_does_not_publish_commit_status_on_pull_request_event(self) -> None:

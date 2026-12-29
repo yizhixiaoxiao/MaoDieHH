@@ -1133,7 +1133,7 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
             self.assertFalse(mcp_server.running())
             self.assertFalse(run.call_args.kwargs.get("text"))
 
-            run.return_value.stdout = b"FieldNotes.exe             1234 Console    1    80,000 K\r\n"
+            run.return_value.stdout = b"MaoDieHH.exe             1234 Console    1    80,000 K\r\n"
             self.assertTrue(mcp_server.running())
 
             run.return_value.stdout = b""

@@ -1,7 +1,7 @@
 {
   "name": "fnagent-client",
   "private": true,
-  "version": "2.7.1-fnagent.36",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -22,7 +22,7 @@ class InstallerPackagingTests(unittest.TestCase):
     def stage(self, root):
         stage = root / "stage"
         stage.mkdir()
-        for name, content in {"FieldNotes.exe": b"MZ-runtime", "interface.json": b'{"version":"0.2.2"}',
+        for name, content in {"MaoDieHH.exe": b"MZ-runtime", "interface.json": b'{"version":"0.2.2"}',
                               "runtime/bin/fnagent.exe": b"runtime", "runtime/bin/module.py": b"pass", "runtime/bin/__pycache__/bad.pyc": b"bad",
                               "debug/old.log": b"bad", "cache/image.png": b"bad", "config/user.json": b"bad",
                               "logs/old.log": b"bad", "debug_exports/bundle.zip": b"bad", "screenshots/shot.png": b"bad",
@@ -77,7 +77,7 @@ class InstallerPackagingTests(unittest.TestCase):
         self.assertIn('Call InitInstallDirectory', on_init)
         self.assertIn('MUI_DIRECTORYPAGE_VERIFYONLEAVE', text)
         self.assertIn('MUI_PAGE_CUSTOMFUNCTION_LEAVE DirectoryLeave', text)
-        self.assertIn('!define APP_PROJECT "FieldNotes"', text)
+        self.assertIn('!define APP_PROJECT "MaoDieHH"', text)
         self.assertIn('!define RUN_REG_KEY "Software\\Microsoft\\Windows\\CurrentVersion\\Run"', text)
         self.assertIn('Function un.CleanLegacyRunKeys', text)
         self.assertIn('${If} $1 S== "fncore"', text)
@@ -109,11 +109,11 @@ class InstallerPackagingTests(unittest.TestCase):
                 definitions = dict(arg[2:].split("=", 1) for arg in command if arg.startswith("/D"))
                 install = Path(definitions["INSTALL_FILES"]).read_text(encoding="utf-8-sig")
                 uninstall = Path(definitions["UNINSTALL_FILES"]).read_text(encoding="utf-8-sig")
-                self.assertIn('File "/oname=FieldNotes.exe"', install)
+                self.assertIn('File "/oname=MaoDieHH.exe"', install)
                 self.assertNotIn('$INSTDIR\\.', install)
                 self.assertTrue(install.startswith('SetOutPath "$INSTDIR"\nIfErrors upgrade_rollback_abort\nFile '))
                 root_block = install.split('SetOutPath "$INSTDIR\\ai"')[0]
-                self.assertIn('File "/oname=FieldNotes.exe"', root_block)
+                self.assertIn('File "/oname=MaoDieHH.exe"', root_block)
                 self.assertIn('File "/oname=interface.json"', root_block)
                 self.assertEqual(install.count('SetOutPath "$INSTDIR"'), 1)
                 self.assertEqual(install.count('SetOutPath "$INSTDIR\\ai"'), 1)
@@ -125,7 +125,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 self.assertNotIn('RMDir /r', uninstall)
                 stash = Path(definitions["STASH_MANAGED_ENTRIES"]).read_text(encoding="utf-8-sig")
                 restore = Path(definitions["RESTORE_MANAGED_ENTRIES"]).read_text(encoding="utf-8-sig")
-                expected_entries = ("ai", "runtime", "FieldNotes.exe", "interface.json")
+                expected_entries = ("ai", "runtime", "MaoDieHH.exe", "interface.json")
                 self.assertEqual(
                     stash.strip(),
                     "\n".join(f'Push "{name}"\nCall StashManagedEntry' for name in expected_entries),
@@ -144,7 +144,7 @@ class InstallerPackagingTests(unittest.TestCase):
                     self.assertNotIn(f'Push "{protected}"', stash)
                     self.assertNotIn(f'Push "{protected}"', restore)
                 self.assertEqual(definitions["APP_VERSION"], '0.2.2')
-                self.assertEqual(definitions["APP_PROJECT"], 'FieldNotes')
+                self.assertEqual(definitions["APP_PROJECT"], 'MaoDieHH')
                 Path(definitions["OUTPUT_FILE"]).write_bytes(b"MZ-fixture-installer-not-a-real-build")
             with mock.patch.object(release.subprocess, "run", side_effect=compile_fixture):
                 self.assertEqual(
@@ -177,7 +177,7 @@ class InstallerPackagingTests(unittest.TestCase):
             with self.subTest(collision=label), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp).resolve()
                 stage = self.stage(root)
-                fake_files = [stage / "FieldNotes.exe", stage / "interface.json"] + [stage / rel for rel in extra_rels]
+                fake_files = [stage / "MaoDieHH.exe", stage / "interface.json"] + [stage / rel for rel in extra_rels]
                 output = root / "artifacts/setup.exe"
                 with mock.patch.object(release, "staged_release_files", return_value=fake_files):
                     with self.assertRaisesRegex(ValueError, "Case-insensitive collision"):
@@ -244,6 +244,10 @@ class InstallerPackagingTests(unittest.TestCase):
                 executable = root / 'fncore.exe'
                 executable.write_bytes(b'MZ-fixture-client')
                 (root / 'fnagentd.exe').write_bytes(b'MZ-fixture-daemon')
+                for artifact in ('fncore.dll', 'fnhost.dll', 'injector.exe'):
+                    (root / artifact).write_bytes(b'MZ-fixture-inject')
+                (root / 'build/inject').mkdir(parents=True, exist_ok=True)
+                (root / 'build/inject/Start-MaoDieHH.ps1').write_text('Write-Host ok')
                 (root / "interface.json").write_text('{"version":"0.2.2"}')
                 source = root / "source.py"
                 source.write_text('pass')
@@ -255,8 +259,10 @@ class InstallerPackagingTests(unittest.TestCase):
                         mock.patch.object(release, "verify_source", return_value=[source]), mock.patch.object(release, "prepare", return_value=stage), \
                         mock.patch.object(release, "collect_dependency_licenses"), mock.patch.object(release, "build_installer", side_effect=installer) as build:
                     release.package(executable, installer_mode=mode)
-                    sums = (root / "artifacts/FieldNotes-v0.2.2-SHA256SUMS.txt").read_text()
+                    sums = (root / "artifacts/MaoDieHH-v0.2.2-SHA256SUMS.txt").read_text()
                     self.assertEqual('-setup.exe' in sums, compiler is not None)
+                    self.assertIn('-win-x86_64-portable.zip', sums)
+                    self.assertIn('-win-x86_64-inject.zip', sums)
                     self.assertEqual(build.call_count, int(compiler is not None))
         with mock.patch.object(release, "find_makensis", return_value=None):
             with self.assertRaisesRegex(FileNotFoundError, 'required'):
@@ -268,7 +274,7 @@ class InstallerPackagingTests(unittest.TestCase):
             root = Path(temp)
             stage = root / "stage"
             stage.mkdir()
-            (stage / "FieldNotes.exe").write_bytes(b"MZ-fixture")
+            (stage / "MaoDieHH.exe").write_bytes(b"MZ-fixture")
             (stage / "interface.json").write_text('{"version":"0.2.2"}', encoding="utf-8")
             (stage / "runtime" / "bin").mkdir(parents=True)
             (stage / "runtime" / "bin" / "fnagent.exe").write_bytes(b"MZ-agent-fixture")
@@ -607,11 +613,11 @@ class InstallerPackagingTests(unittest.TestCase):
                 )
             self.assertEqual(captured[-1]["APP_PROJECT"], "OverrideProj")
 
-            # Missing interface.json falls back to FieldNotes
+            # Missing interface.json falls back to MaoDieHH
             (stage / "interface.json").unlink()
             with mock.patch.object(release.subprocess, "run", side_effect=fake_run):
                 release.build_installer(stage, "0.2.2", output, makensis_path=Path("fake-makensis.exe"))
-            self.assertEqual(captured[-1]["APP_PROJECT"], "FieldNotes")
+            self.assertEqual(captured[-1]["APP_PROJECT"], "MaoDieHH")
 
             # Unsafe characters rejected (including leading/trailing/control-only inputs)
             for bad in ('Bad"Name', "Bad'Name", "Bad`Name", "Bad\\Name", "Bad\nName", "Bad\n", "\tBad", "\n"):
@@ -666,7 +672,7 @@ class InstallerPackagingTests(unittest.TestCase):
                     '  FileOpen $R9 "$EXEDIR\\runkeys.txt" w',
                     '  ; Case 1a: quoted path with spaces & --autostart (tested sequentially; Registry names are case-insensitive)',
                     '  StrCpy $R6 "C:\\Program Files\\FieldNotes Test"',
-                    f'  WriteRegStr HKCU "{test_key}" "fncore" \'$\\"c:\\program files\\fnagent test\\FieldNotes.exe$\\" --autostart\'',
+                    f'  WriteRegStr HKCU "{test_key}" "fncore" \'$\\"c:\\program files\\fnagent test\\MaoDieHH.exe$\\" --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
                     f'  ReadRegStr $0 HKCU "{test_key}" "fncore"',
@@ -676,7 +682,7 @@ class InstallerPackagingTests(unittest.TestCase):
                     '    FileWrite $R9 "case1_quoted:KEPT$\\r$\\n"',
                     '  ${EndIf}',
                     '  ; Case 1b: unquoted path with spaces & --autostart',
-                    f'  WriteRegStr HKCU "{test_key}" "FN" \'C:\\Program Files\\FieldNotes Test\\FieldNotes.exe --autostart\'',
+                    f'  WriteRegStr HKCU "{test_key}" "FN" \'C:\\Program Files\\FieldNotes Test\\MaoDieHH.exe --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
                     f'  ReadRegStr $0 HKCU "{test_key}" "FN"',
@@ -685,9 +691,9 @@ class InstallerPackagingTests(unittest.TestCase):
                     '  ${Else}',
                     '    FileWrite $R9 "case1_unquoted:KEPT$\\r$\\n"',
                     '  ${EndIf}',
-                    '  ; Case 2a: quoted prefix collision must NOT delete C:\\FieldNotes2\\FieldNotes.exe',
+                    '  ; Case 2a: quoted prefix collision must NOT delete C:\\FieldNotes2\\MaoDieHH.exe',
                     '  StrCpy $R6 "C:\\FieldNotes"',
-                    f'  WriteRegStr HKCU "{test_key}" "fncore" \'$\\"C:\\FieldNotes2\\FieldNotes.exe$\\" --autostart\'',
+                    f'  WriteRegStr HKCU "{test_key}" "fncore" \'$\\"C:\\FieldNotes2\\MaoDieHH.exe$\\" --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
                     f'  ReadRegStr $0 HKCU "{test_key}" "fncore"',
@@ -697,8 +703,8 @@ class InstallerPackagingTests(unittest.TestCase):
                     '    FileWrite $R9 "case2_quoted:KEPT$\\r$\\n"',
                     '  ${EndIf}',
                     f'  DeleteRegValue HKCU "{test_key}" "fncore"',
-                    '  ; Case 2b: unquoted prefix collision must NOT delete C:\\FieldNotes2\\FieldNotes.exe',
-                    f'  WriteRegStr HKCU "{test_key}" "FN" \'C:\\FieldNotes2\\FieldNotes.exe --autostart\'',
+                    '  ; Case 2b: unquoted prefix collision must NOT delete C:\\FieldNotes2\\MaoDieHH.exe',
+                    f'  WriteRegStr HKCU "{test_key}" "FN" \'C:\\FieldNotes2\\MaoDieHH.exe --autostart\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
                     f'  ReadRegStr $0 HKCU "{test_key}" "FN"',
@@ -709,7 +715,7 @@ class InstallerPackagingTests(unittest.TestCase):
                     '  ${EndIf}',
                     f'  DeleteRegValue HKCU "{test_key}" "FN"',
                     '  ; Case 3: empty quotes "" must not match or delete',
-                    f'  WriteRegStr HKCU "{test_key}" "fncore" \'$\\"$\\" C:\\FieldNotes\\FieldNotes.exe\'',
+                    f'  WriteRegStr HKCU "{test_key}" "fncore" \'$\\"$\\" C:\\FieldNotes\\MaoDieHH.exe\'',
                     '  Call un.CleanLegacyRunKeys',
                     '  ClearErrors',
                     f'  ReadRegStr $0 HKCU "{test_key}" "fncore"',
@@ -793,7 +799,7 @@ class InstallerPackagingTests(unittest.TestCase):
             root = Path(temp).resolve()
             stage_v2 = root / "stage-v2"
             write_tree(stage_v2, {
-                "FieldNotes.exe": b"MZ-v2",
+                "MaoDieHH.exe": b"MZ-v2",
                 "interface.json": b'{"version":"0.2.6-beta.9"}',
                 "python/keep.py": b"v2",
                 "resource/new.png": b"png-v2",
@@ -807,7 +813,7 @@ class InstallerPackagingTests(unittest.TestCase):
             write_tree(target_fresh, {"unrelated_note.txt": b"keep-fresh"})
             res = subprocess.run(f'"{v2_ok}" /S /D={target_fresh}', cwd=root, timeout=30)
             self.assertEqual(res.returncode, 0)
-            self.assertEqual((target_fresh / "FieldNotes.exe").read_bytes(), b"MZ-v2")
+            self.assertEqual((target_fresh / "MaoDieHH.exe").read_bytes(), b"MZ-v2")
             self.assertEqual((target_fresh / "tasks/main.json").read_bytes(), b'{"v":2}')
             self.assertEqual((target_fresh / "unrelated_note.txt").read_bytes(), b"keep-fresh")
             self.assertEqual(list(target_fresh.glob(".fnagent-upgrade-old*")), [])
@@ -815,7 +821,7 @@ class InstallerPackagingTests(unittest.TestCase):
             # 1. Successful v1 -> v2 upgrade cleans stale files & leftover stash while preserving all user data.
             target_ok = root / "install-ok"
             v1_files = {
-                "FieldNotes.exe": b"MZ-v1",
+                "MaoDieHH.exe": b"MZ-v1",
                 "interface.json": b'{"version":"0.2.6-beta.8"}',
                 "python/keep.py": b"v1",
                 "python/stale_deleted.py": b"must-be-removed",
@@ -831,7 +837,7 @@ class InstallerPackagingTests(unittest.TestCase):
             self.assertEqual(res.returncode, 0)
             self.assertFalse((target_ok / "python/stale_deleted.py").exists())
             self.assertFalse((target_ok / "resource/old.png").exists())
-            self.assertEqual((target_ok / "FieldNotes.exe").read_bytes(), b"MZ-v2")
+            self.assertEqual((target_ok / "MaoDieHH.exe").read_bytes(), b"MZ-v2")
             self.assertEqual((target_ok / "python/keep.py").read_bytes(), b"v2")
             self.assertEqual((target_ok / "resource/new.png").read_bytes(), b"png-v2")
             self.assertEqual((target_ok / "unrelated_note.txt").read_bytes(), b"keep-me")
@@ -842,7 +848,7 @@ class InstallerPackagingTests(unittest.TestCase):
             # 2. Install-phase error rolls back cleanly even after SetOutPath enters the last managed dir (tasks).
             target_fail = root / "install-fail"
             write_tree(target_fail, {
-                "FieldNotes.exe": b"MZ-v1",
+                "MaoDieHH.exe": b"MZ-v1",
                 "interface.json": b'{"version":"0.2.6-beta.8"}',
                 "python/keep.py": b"v1",
                 "tasks/main.json": b'{"v":1}',
@@ -850,7 +856,7 @@ class InstallerPackagingTests(unittest.TestCase):
             })
             res = subprocess.run(f'"{v2_fail}" /S /D={target_fail}', cwd=root, timeout=30)
             self.assertNotEqual(res.returncode, 0)
-            self.assertEqual((target_fail / "FieldNotes.exe").read_bytes(), b"MZ-v1")
+            self.assertEqual((target_fail / "MaoDieHH.exe").read_bytes(), b"MZ-v1")
             self.assertEqual((target_fail / "python/keep.py").read_bytes(), b"v1")
             self.assertEqual((target_fail / "tasks/main.json").read_bytes(), b'{"v":1}')
             self.assertFalse((target_fail / "resource").exists(), "Partial new managed dir must be removed on rollback")
@@ -860,7 +866,7 @@ class InstallerPackagingTests(unittest.TestCase):
             # 3. Stash-phase lock on one managed directory rolls back previously stashed entries cleanly.
             target_locked = root / "install-locked"
             write_tree(target_locked, {
-                "FieldNotes.exe": b"MZ-v1",
+                "MaoDieHH.exe": b"MZ-v1",
                 "interface.json": b'{"version":"0.2.6-beta.8"}',
                 "python/keep.py": b"v1",
                 "tasks/main.json": b'{"v":1}',
@@ -868,7 +874,7 @@ class InstallerPackagingTests(unittest.TestCase):
             with (target_locked / "tasks/main.json").open("rb"):
                 res = subprocess.run(f'"{v2_ok}" /S /D={target_locked}', cwd=root, timeout=30)
             self.assertNotEqual(res.returncode, 0)
-            self.assertEqual((target_locked / "FieldNotes.exe").read_bytes(), b"MZ-v1")
+            self.assertEqual((target_locked / "MaoDieHH.exe").read_bytes(), b"MZ-v1")
             self.assertEqual((target_locked / "python/keep.py").read_bytes(), b"v1")
             self.assertEqual((target_locked / "tasks/main.json").read_bytes(), b'{"v":1}')
             self.assertEqual(list(target_locked.glob(".fnagent-upgrade-old*")), [])
@@ -878,7 +884,7 @@ class InstallerPackagingTests(unittest.TestCase):
             root = Path(temp)
             archive = root / "portable.zip"
             with zipfile.ZipFile(archive, 'w') as z:
-                z.writestr('FieldNotes/FieldNotes.exe', b'MZ')
+                z.writestr('FieldNotes/MaoDieHH.exe', b'MZ')
                 z.writestr('FieldNotes/interface.json', '{"version":"0.2.2"}')
             with mock.patch.object(release, 'build_installer', return_value=root / 'setup.exe') as build:
                 release.installer_from_input(archive)

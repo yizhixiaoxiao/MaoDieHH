@@ -309,7 +309,7 @@ export default {
     "sharedCreatures": "{{count}} loài chung",
     "cookingLevel": "Cấp nấu ăn {{level}}",
     "stamina": "Sức Mạnh +{{value}}",
-    "recipeSource": "Dữ liệu công thức FieldNotes",
+    "recipeSource": "Dữ liệu công thức MaoDieHH",
     "unlocked": "Đã có trong bộ sưu tập",
     "markUnlocked": "Đánh dấu đã sưu tập",
     "ingredients": "Nguyên liệu và công thức",
@@ -1002,12 +1002,12 @@ export default {
       'Hãy chọn các phím tắt khác nhau cho bắt đầu tác vụ, dừng tác vụ và bật/tắt Hỗ trợ thường trú.',
     hotkeysGlobal: 'Phím tắt toàn cục',
     hotkeysGlobalHint:
-      'Mặc định tắt. Phím tắt thường chỉ hoạt động khi FieldNotes đang được chọn. Bật mục này để bắt đầu hoặc dừng tác vụ và bật/tắt Hỗ trợ thường trú khi đang chơi hoặc khi FieldNotes bị thu nhỏ. Trên Windows, bật mục này để dùng nút giữa hoặc nút bên của chuột.',
+      'Mặc định tắt. Phím tắt thường chỉ hoạt động khi MaoDieHH đang được chọn. Bật mục này để bắt đầu hoặc dừng tác vụ và bật/tắt Hỗ trợ thường trú khi đang chơi hoặc khi MaoDieHH bị thu nhỏ. Trên Windows, bật mục này để dùng nút giữa hoặc nút bên của chuột.',
     hotkeysMouseKeysUnsupported: 'Nền tảng này chỉ hỗ trợ phím và tổ hợp phím bàn phím; nút bên và nút giữa chuột chỉ có trên Windows',
     hotkeysWaylandWarning: 'Đây là phiên Wayland: phím tắt toàn cục dựa vào cơ chế bắt phím của X11 nên có thể hiện là đã bật nhưng không bao giờ kích hoạt. Nên dùng các nút trong ứng dụng hoặc menu khay hệ thống.',
     hotkeysGlobalOnlyStart: 'Với phím dùng chung, chỉ hành động đầu tiên trong danh sách được thực thi',
     hotkeysGlobalConflict:
-      '{{combo}} đang được sử dụng nên không thể hoạt động toàn cục. Các phím tắt đã đăng ký khác vẫn hoạt động. Hãy chọn phím khác, hoặc đóng ứng dụng đang dùng phím đó (kể cả các bản FieldNotes khác) rồi tắt và bật lại phím tắt toàn cục.',
+      '{{combo}} đang được sử dụng nên không thể hoạt động toàn cục. Các phím tắt đã đăng ký khác vẫn hoạt động. Hãy chọn phím khác, hoặc đóng ứng dụng đang dùng phím đó (kể cả các bản MaoDieHH khác) rồi tắt và bật lại phím tắt toàn cục.',
     hotkeysGlobalRegisterFailed:
       'Không thể đăng ký {{combo}} toàn cục. Các phím tắt đã đăng ký khác vẫn hoạt động. {{error}}',
     minimizeToTray: 'Thu nhỏ xuống khay khi đóng',
@@ -1510,12 +1510,12 @@ export default {
     uinputSizeRequired: 'UInput cần chiều rộng và chiều cao màn hình tính bằng pixel (ví dụ 1920 × 1080).',
     playcover: 'PlayCover (macOS)',
     macos: 'Cửa sổ macOS',
-    macosPermissionsHint: 'Nhấp Cấp quyền để yêu cầu cả hai quyền. Bật FieldNotes trong System Settings và khởi động lại ứng dụng nếu cần.',
+    macosPermissionsHint: 'Nhấp Cấp quyền để yêu cầu cả hai quyền. Bật MaoDieHH trong System Settings và khởi động lại ứng dụng nếu cần.',
     macosScreenCapture: 'Ghi màn hình',
     macosAccessibility: 'Trợ năng',
     macosGrantPermissions: 'Cấp quyền',
     macosPermissionsRequired:
-      'Cần quyền Ghi màn hình (Screen Recording) và Trợ năng (Accessibility). Nhấp Cấp quyền để mở cài đặt tương ứng, sau đó khởi động lại FieldNotes.',
+      'Cần quyền Ghi màn hình (Screen Recording) và Trợ năng (Accessibility). Nhấp Cấp quyền để mở cài đặt tương ứng, sau đó khởi động lại MaoDieHH.',
     macosUnsupportedPlatform: 'Bộ điều khiển cửa sổ macOS gốc chỉ có trên macOS.',
     macosVersionRequired:
       'Bộ điều khiển cửa sổ macOS gốc yêu cầu MaaFramework v5.10.0-beta.1 trở lên.',
@@ -1610,7 +1610,7 @@ export default {
     collapse: 'Thu gọn các bảng phía trên',
     scrollToLogs: 'Xem nhật ký',
     freeOpenSourceNotice:
-      '[Thông báo miễn phí & mã nguồn mở] FieldNotes hoàn toàn miễn phí, mã nguồn mở và không bao giờ được tác giả bán. Nếu bạn đã trả tiền để có nó, hãy yêu cầu hoàn tiền và báo cáo người bán ngay lập tức! Repo: https://github.com/architect9331/FieldNotes · Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
+      '[Thông báo miễn phí & mã nguồn mở] MaoDieHH hoàn toàn miễn phí, mã nguồn mở và không bao giờ được tác giả bán. Nếu bạn đã trả tiền để có nó, hãy yêu cầu hoàn tiền và báo cáo người bán ngay lập tức! Repo: https://github.com/architect9331/MaaPetit · Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
     // Log messages
     messages: {
       // Connection messages
@@ -1684,10 +1684,10 @@ export default {
     supportProjectHint: 'Gắn sao cho {{projectName}} trên GitHub',
     freeNoticeTitle: 'Tuyên bố miễn phí & mã nguồn mở',
     freeNoticeBody:
-      'FieldNotes hoàn toàn miễn phí và mã nguồn mở. Tác giả không bao giờ bán phần mềm trên bất kỳ sàn thương mại nào hay qua mã kích hoạt trả phí. Nếu bạn đã trả tiền để có phần mềm này, hãy yêu cầu hoàn tiền và tố cáo người bán ngay lập tức!',
+      'MaoDieHH hoàn toàn miễn phí và mã nguồn mở. Tác giả không bao giờ bán phần mềm trên bất kỳ sàn thương mại nào hay qua mã kích hoạt trả phí. Nếu bạn đã trả tiền để có phần mềm này, hãy yêu cầu hoàn tiền và tố cáo người bán ngay lập tức!',
     freeNoticeChannels: 'Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135 · Kho mã chính thức:',
     freeNoticeMirrorNote:
-      'Lưu ý: MirrorChyan chỉ là kênh tải tốc độ cao tùy chọn của bên thứ ba. Bản thân FieldNotes hoàn toàn miễn phí và không liên quan đến bất kỳ người bán lại nào.',
+      'Lưu ý: MirrorChyan chỉ là kênh tải tốc độ cao tùy chọn của bên thứ ba. Bản thân MaoDieHH hoàn toàn miễn phí và không liên quan đến bất kỳ người bán lại nào.',
   },
 
   // Debug
@@ -1984,7 +1984,7 @@ export default {
     invalidCode: 'Mã ghép nối không hợp lệ hoặc đã hết hạn',
     unavailable: 'Không thể kết nối với máy chủ',
     originForbidden: 'Máy chủ hoặc nguồn truy cập này chưa được cho phép. Hãy kiểm tra địa chỉ hoặc cài đặt Cho phép truy cập qua LAN.',
-    localSettings: 'Thay đổi cài đặt máy chủ trên máy tính chạy FieldNotes.',
+    localSettings: 'Thay đổi cài đặt máy chủ trên máy tính chạy MaoDieHH.',
     running: 'Đang chạy',
     notListening: 'Không lắng nghe',
     addressHint: 'Chọn địa chỉ cùng mạng với thiết bị của bạn. Mục này ảnh hưởng đến Sao chép, Mở và địa chỉ trong mã QR ghép nối, không thay đổi phạm vi lắng nghe.',
@@ -1999,7 +1999,7 @@ export default {
     allowLanAccess: 'Cho phép truy cập qua LAN',
     allowLanAccessHint: 'HTTP không mã hóa. Chỉ dùng trên mạng đáng tin cậy.',
     lanWarningTitle: 'Cho phép truy cập qua LAN bằng HTTP?',
-    lanWarning: 'Người khác trên mạng có thể chặn mã ghép nối, phiên đăng nhập và ảnh chụp trò chơi hoặc điều khiển FieldNotes. Chỉ bật trên mạng gia đình đáng tin cậy. Không mở dịch vụ ra Internet.',
+    lanWarning: 'Người khác trên mạng có thể chặn mã ghép nối, phiên đăng nhập và ảnh chụp trò chơi hoặc điều khiển MaoDieHH. Chỉ bật trên mạng gia đình đáng tin cậy. Không mở dịch vụ ra Internet.',
     enableLanHttp: 'Bật HTTP qua LAN',
     restartMessage: 'Khởi động lại để áp dụng',
     restartHintShort: 'Cần khởi động lại sau khi đổi cổng hoặc bật/tắt máy chủ',
@@ -2024,7 +2024,7 @@ export default {
     qrCameraHint: 'Hãy quét bằng camera hệ thống hoặc trình duyệt mặc định. Mở trong trình duyệt tích hợp rồi chuyển sang trình duyệt ngoài sẽ làm mất mã ghép nối.',
     qrError: 'Không thể tạo mã QR',
     inviteDetected: 'Đã phát hiện lời mời ghép nối',
-    inviteHint: 'Xác nhận kết nối tới dịch vụ FieldNotes Web tại:',
+    inviteHint: 'Xác nhận kết nối tới dịch vụ MaoDieHH Web tại:',
     enterManually: 'Nhập mã thủ công',
     copyLink: 'Sao chép liên kết ghép nối',
     copyLinkHint: 'Liên kết chứa mã ghép nối dùng một lần. Chỉ dùng trên thiết bị tin cậy và không chia sẻ.',
@@ -2040,7 +2040,7 @@ export default {
     connectionAddress: 'Địa chỉ kết nối',
     localOnlyTag: 'Chỉ máy này',
     showQrButton: 'Hiện mã QR',
-    localOnlyPairingHint: 'Để quét mã QR bằng điện thoại, hãy bật "Cho phép truy cập qua LAN" và khởi động lại FieldNotes.',
+    localOnlyPairingHint: 'Để quét mã QR bằng điện thoại, hãy bật "Cho phép truy cập qua LAN" và khởi động lại MaoDieHH.',
     lanNoNicHint: 'Không phát hiện giao diện LAN phù hợp. Hãy dùng liên kết cục bộ hoặc kiểm tra kết nối mạng.',
     lanUnsupportedNicHint: 'Địa chỉ mạng đang chọn không hỗ trợ ghép nối LAN. Hãy chọn mạng khác hoặc dùng mã ghép nối.',
     pairStatusError: 'Không thể lấy trạng thái máy chủ hoặc phiên. Đã tạm dừng mã QR và liên kết ghép nối.',
@@ -2182,12 +2182,12 @@ export default {
     viewDetails: 'Xem chi tiết',
     noDownloadUrl: 'Không có liên kết tải xuống. Hãy điền CDK hoặc kiểm tra môi trường mạng',
     platformNoPackage: 'Hiện chưa có gói cập nhật cài đặt được cho Linux; "Kiểm tra cập nhật" ở đây chỉ so sánh số phiên bản upstream. Để nâng cấp, hãy theo dõi các bản dựng Linux tar.gz trên GitHub Releases.',
-    platformNoPackageMacOS: 'Hãy dừng tác vụ trước. FieldNotes sẽ tải và xác minh bản mới từ GitHub rồi khởi động lại.',
+    platformNoPackageMacOS: 'Hãy dừng tác vụ trước. MaoDieHH sẽ tải và xác minh bản mới từ GitHub rồi khởi động lại.',
     macInstall: 'Cập nhật ngay',
     githubToken: 'GitHub Token (tùy chọn)',
     githubTokenPlaceholder: 'ghp_... hoặc github_pat_...',
     githubTokenHint:
-      'GitHub Token chỉ được dùng cho các yêu cầu API cập nhật của GitHub và được quản lý bởi kho thông tin xác thực của hệ điều hành (Windows Credential Manager / macOS Keychain / Linux Secret Service). FieldNotes không còn lưu token hay CDK đầy đủ trong tệp cấu hình, bản sao lưu hay tệp xuất.',
+      'GitHub Token chỉ được dùng cho các yêu cầu API cập nhật của GitHub và được quản lý bởi kho thông tin xác thực của hệ điều hành (Windows Credential Manager / macOS Keychain / Linux Secret Service). MaoDieHH không còn lưu token hay CDK đầy đủ trong tệp cấu hình, bản sao lưu hay tệp xuất.',
     githubTokenSaved: 'Đã lưu token (kết thúc bằng {{last4}})',
     cdkSaved: 'Đã lưu CDK (kết thúc bằng {{last4}})',
     credentialConfigured: 'Đã cấu hình',
@@ -2216,7 +2216,7 @@ export default {
       'Nhấp Personal access tokens, rồi Fine-grained tokens.',
     githubTokenGuideFineStep4: 'Nhấp Generate new token.',
     githubTokenGuideFineStep5:
-      'Nhập Token name bất kỳ, ví dụ FieldNotes-Update. Ở Expiration, chọn 90 ngày hoặc 1 năm. Ở Repository access, chọn Public repositories (read-only).',
+      'Nhập Token name bất kỳ, ví dụ MaoDieHH-Update. Ở Expiration, chọn 90 ngày hoặc 1 năm. Ở Repository access, chọn Public repositories (read-only).',
     githubTokenGuideFineStep6:
       'Ở Permissions bạn không cần chọn gì: đọc thông tin phát hành công khai thuộc quyền chỉ đọc công khai và không cần quyền bổ sung. Cuối cùng nhấp Generate token và sao chép chuỗi bắt đầu bằng github_pat_. Chuỗi này chỉ hiển thị một lần, nên hãy sao chép ngay.',
     githubTokenGuideOpenLink: 'Mở trang tạo token GitHub (đã điền sẵn tên)',
@@ -2224,7 +2224,7 @@ export default {
     githubTokenGuideClassicStep1:
       'Vào Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic).',
     githubTokenGuideClassicStep2:
-      'Nhập FieldNotes-Update vào Note. Ở Expiration, chọn 90 ngày.',
+      'Nhập MaoDieHH-Update vào Note. Ở Expiration, chọn 90 ngày.',
     githubTokenGuideClassicStep3:
       'Không chọn Scope nào: token không có scope chỉ đọc được thông tin công khai, đủ cho ứng dụng này. Tuyệt đối không chọn repo, vì quyền này cho phép đọc và ghi vào mọi kho mã riêng tư của bạn.',
     githubTokenGuideNotesTitle: 'Cần biết',
@@ -2501,7 +2501,7 @@ export default {
     linuxIncompleteDescription:
       'Không tìm thấy thư viện MaaFramework (maafw/libMaaFramework.so) trong thư mục ứng dụng. Hãy giải nén lại toàn bộ tệp nén bản phát hành Linux hoặc đặt các thư viện MaaFramework cho Linux vào thư mục maafw rồi thử lại.',
     packageGuideTitle: 'Chọn đúng tệp tải xuống:',
-    packageFullLine: '✅ Gói đầy đủ: FieldNotes-vX.X.X-win-x86_64.zip (dùng tệp này khi cài mới)',
+    packageFullLine: '✅ Gói đầy đủ: MaoDieHH-vX.X.X-win-x86_64.zip (dùng tệp này khi cài mới)',
     packagePatchLine: '❌ Tệp bản vá: *-from-v*.patch.zip (chỉ dành cho trình tự động cập nhật tích hợp)',
     patchOverlayToast:
       'Phát hiện tệp bản vá gia tăng còn sót lại (changes.json). Hãy dùng trình cập nhật tích hợp hoặc giải nén gói đầy đủ để tránh tệp không khớp.',
@@ -2777,17 +2777,17 @@ export default {
     stepPrepare: 'Chuẩn bị game',
     freeNoticeTitle: 'Tuyên bố miễn phí & mã nguồn mở',
     freeNoticeBody:
-      'FieldNotes hoàn toàn miễn phí và mã nguồn mở 100%. Tác giả không bao giờ bán phần mềm trên bất kỳ sàn nào hay qua mã kích hoạt trả phí. Nếu bạn đã trả tiền để có phần mềm này, hãy yêu cầu hoàn tiền và tố cáo người bán ngay!',
+      'MaoDieHH hoàn toàn miễn phí và mã nguồn mở 100%. Tác giả không bao giờ bán phần mềm trên bất kỳ sàn nào hay qua mã kích hoạt trả phí. Nếu bạn đã trả tiền để có phần mềm này, hãy yêu cầu hoàn tiền và tố cáo người bán ngay!',
     freeNoticeChannels:
-      'Kho mã chính thức: https://github.com/architect9331/FieldNotes · Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
+      'Kho mã chính thức: https://github.com/architect9331/MaaPetit · Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
     freeNoticeMirrorNote:
-      'Lưu ý: MirrorChyan chỉ là máy chủ tải tốc độ cao bên thứ ba tùy chọn. Bản thân FieldNotes hoàn toàn miễn phí và không liên quan đến bất kỳ người bán lại nào.',
+      'Lưu ý: MirrorChyan chỉ là máy chủ tải tốc độ cao bên thứ ba tùy chọn. Bản thân MaoDieHH hoàn toàn miễn phí và không liên quan đến bất kỳ người bán lại nào.',
     disclaimerBody:
-      'FieldNotes là công cụ mã nguồn mở không chính thức, không liên kết với nhà phát triển game. Công cụ chỉ tương tác với Petit Planet qua ảnh chụp màn hình và mô phỏng thao tác, không sửa tệp game hay đọc/ghi bộ nhớ, tuy nhiên công cụ bên thứ ba vẫn có thể vi phạm điều khoản game. ',
+      'MaoDieHH là công cụ mã nguồn mở không chính thức, không liên kết với nhà phát triển game. Công cụ chỉ tương tác với Petit Planet qua ảnh chụp màn hình và mô phỏng thao tác, không sửa tệp game hay đọc/ghi bộ nhớ, tuy nhiên công cụ bên thứ ba vẫn có thể vi phạm điều khoản game. ',
     disclaimerRisk: 'Bạn tự chịu rủi ro khi sử dụng.',
-    acceptNotice: 'Tôi hiểu FieldNotes hoàn toàn miễn phí, mã nguồn mở và chấp nhận thông báo trên',
+    acceptNotice: 'Tôi hiểu MaoDieHH hoàn toàn miễn phí, mã nguồn mở và chấp nhận thông báo trên',
     goalsPrompt:
-      'Chọn những việc bạn muốn FieldNotes đảm nhận. Bạn có thể thêm, bớt hoặc điều chỉnh tác vụ bất cứ lúc nào.',
+      'Chọn những việc bạn muốn MaoDieHH đảm nhận. Bạn có thể thêm, bớt hoặc điều chỉnh tác vụ bất cứ lúc nào.',
     groupDailyTitle: 'Hằng ngày trọn gói (T0 + T1)',
     groupDailyDetail:
       'Làm mới lúc 06:00 mỗi ngày: Thẻ tháng, Điểm danh sự kiện, Vòng quay miễn phí, Bù nhìn nông trại, Đơn Hàng Sao, Chợ Xanh Hôm Nay, Chợ Ngân hà, Góc Phố Nhỏ, Hộp thư & Dấu Chân Loomix',
@@ -2800,7 +2800,7 @@ export default {
     prepareItem2:
       'Xác nhận phím Điện thoại / Bản đồ / Ba lô / Tương tác trong Cài đặt tác vụ khớp với phím trong game.',
     prepareItem3:
-      'Chạy FieldNotes bằng quyền Administrator nếu game chạy với quyền nâng cao để chụp màn hình và nhập liệu hoạt động đúng.',
+      'Chạy MaoDieHH bằng quyền Administrator nếu game chạy với quyền nâng cao để chụp màn hình và nhập liệu hoạt động đúng.',
     prepareItem4:
       'Petit Planet làm mới nhiệm vụ hằng ngày lúc 06:00 mỗi ngày, Chợ Xanh Hôm Nay làm mới giá lúc 12:00 / 20:00.',
     prev: 'Quay lại',
@@ -2808,7 +2808,7 @@ export default {
     start: 'Bắt đầu',
     stepSelectTasks: 'Chọn tác vụ hằng ngày',
     stepConnectWindow: 'Phát hiện & Kết nối cửa sổ',
-    welcomeTitle: 'Chào mừng đến với FieldNotes',
+    welcomeTitle: 'Chào mừng đến với MaoDieHH',
     welcomeSubtitle: 'Trợ lý tự động hóa & lập kế hoạch cày cuốc trên máy tính cho Petit Planet. Hoàn thành {{count}} bước để bắt đầu.',
     githubRepo: 'Kho GitHub chính thức',
     qqGroup: 'Nhóm QQ chính thức: 1131051992 / 1139251633 / 1129074063 / 1140330401 / 633120135',
@@ -2886,15 +2886,15 @@ export default {
   aiAssistantSection: {
     title: 'Trợ lý AI',
     description:
-      'Để Codex hoặc Claude Code của riêng bạn cấu hình FieldNotes qua MCP bằng cách đọc tác vụ, tùy chọn và hướng dẫn. FieldNotes không bao giờ gọi mô hình nào hay tải dữ liệu lên.',
+      'Để Codex hoặc Claude Code của riêng bạn cấu hình MaoDieHH qua MCP bằng cách đọc tác vụ, tùy chọn và hướng dẫn. MaoDieHH không bao giờ gọi mô hình nào hay tải dữ liệu lên.',
     allowWrite: 'Cho phép AI sửa cấu hình',
     allowWriteHint:
-      'Tạo lệnh có thể sửa lựa chọn tác vụ và tùy chọn. Tự sao lưu trước khi ghi và yêu cầu đóng FieldNotes; AI không thể bắt đầu tác vụ hay điều khiển game.',
+      'Tạo lệnh có thể sửa lựa chọn tác vụ và tùy chọn. Tự sao lưu trước khi ghi và yêu cầu đóng MaoDieHH; AI không thể bắt đầu tác vụ hay điều khiển game.',
     codexTitle: 'Codex (~/.codex/config.toml)',
     skillTitle: 'Skill: Sao chép vào ~/.claude/skills hoặc ~/.codex/skills',
     promptTitle: 'Sau đó thử hỏi',
     promptSample:
-      'Dùng fnagent để giúp tôi thiết lập FieldNotes cho nhiệm vụ hằng ngày Petit Planet và bật Tự động hội thoại thường trú.',
+      'Dùng fnagent để giúp tôi thiết lập MaoDieHH cho nhiệm vụ hằng ngày Petit Planet và bật Tự động hội thoại thường trú.',
     copy: 'Sao chép',
     copied: 'Đã sao chép',
     copyAria: 'Sao chép {{title}}',
@@ -4050,7 +4050,7 @@ export default {
     errorExportInsideGameDir: 'Chọn thư mục xuất nằm ngoài thư mục trò chơi và ảnh chụp.',
     desktopOnlyTitle: "Chỉ có trên ứng dụng máy tính",
     desktopOnlyDesc:
-      "Xuất album cục bộ cần truy cập trực tiếp thư mục trò chơi trên máy. Vui lòng mở trong ứng dụng FieldNotes trên máy tính.",
+      "Xuất album cục bộ cần truy cập trực tiếp thư mục trò chơi trên máy. Vui lòng mở trong ứng dụng MaoDieHH trên máy tính.",
   },
 
   minimap: {

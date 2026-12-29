@@ -491,7 +491,7 @@ export async function backupConfigBeforeUpdate(
 
 /** The host applies the portable subset, then broadcasts the new snapshot revision. */
 export async function importConfiguration(config: unknown): Promise<void> {
-  if (!isValidFncoreConfig(config)) throw new Error('Invalid FieldNotes configuration');
+  if (!isValidFncoreConfig(config)) throw new Error('Invalid MaoDieHH configuration');
   await importHostConfig({ revision, config });
 }
 

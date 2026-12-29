@@ -365,7 +365,7 @@ badhash  FieldNotes-v0.1.16-bad.zip
         );
         assert_eq!(
             release.assets[1].browser_download_url,
-            "https://github.com/architect9331/FieldNotes/releases/download/v0.1.16/FieldNotes-v0.1.16-win-x86_64.zip"
+            "https://github.com/architect9331/MaaPetit/releases/download/v0.1.16/FieldNotes-v0.1.16-win-x86_64.zip"
         );
         assert_eq!(
             release.assets[1].digest.as_deref(),

@@ -32,7 +32,7 @@ import type { PresetItem } from '@/types/interface';
 
 /** Raise this and the copy in App.tsx when the notice changes materially. */
 const SETUP_VERSION = 1;
-const REPO_URL = 'https://github.com/architect9331/FieldNotes';
+const REPO_URL = 'https://github.com/architect9331/MaaPetit';
 const WIZARD_TEMP_IDS_STORAGE_KEY = 'fnagent-first-run-wizard-ids';
 
 function readPersistedWizardIds(): string[] {
@@ -420,7 +420,7 @@ export function FirstRunSetup() {
                       {!logoError ? (
                         <img
                           src="/favicon.png"
-                          alt="FieldNotes"
+                          alt="MaoDieHH"
                           className="w-full h-full object-cover"
                           onError={() => setLogoError(true)}
                         />
@@ -433,7 +433,7 @@ export function FirstRunSetup() {
                         id="first-run-title"
                         className="text-title leading-tight font-semibold text-text-primary"
                       >
-                        {t('firstRun.welcomeTitle', '欢迎使用 FieldNotes')}
+                        {t('firstRun.welcomeTitle', '欢迎使用 MaoDieHH')}
                       </h1>
                       <p className="text-body text-text-secondary mt-0.5 max-w-[420px]">
                         {t('firstRun.welcomeSubtitle', {

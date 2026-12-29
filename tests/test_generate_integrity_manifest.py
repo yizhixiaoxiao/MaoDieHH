@@ -63,7 +63,7 @@ def _make_stage(tmp_path: Path, platform: str = "windows-x86_64") -> Path:
     (root / "docs" / "guide.md").write_text("# Guide\n", encoding="utf-8")
     (root / "licenses" / "LICENSE.md").write_text("AGPL\n", encoding="utf-8")
     if platform.startswith("windows"):
-        (root / "FieldNotes.exe").write_bytes(b"MZ")
+        (root / "MaoDieHH.exe").write_bytes(b"MZ")
     elif platform.startswith("linux"):
         (root / "FieldNotes").write_bytes(b"\x7fELF")
     (root / "Uninstall.exe").write_bytes(b"UNINST")
@@ -99,7 +99,7 @@ def test_build_manifest_option_b_tiers_and_blacklist(tmp_path: Path):
     assert not any("__pycache__" in k or k.endswith(".pyc") for k in manifest["tier1"])
 
     # Tier 2 full-package coverage (including python stdlib/wheels, docs, licenses, dist-info/licenses)
-    assert "FieldNotes.exe" in manifest["tier2"]
+    assert "MaoDieHH.exe" in manifest["tier2"]
     assert "resource/image/icon.png" in manifest["tier2"]
     assert "maafw/libmaa.so" in manifest["tier2"]
     assert "python/python312.zip" in manifest["tier2"]

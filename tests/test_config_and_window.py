@@ -221,7 +221,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         h_a = "a" * 64
         h_b = "b" * 64
         snap = incremental.validate_snapshot(
-            {"version": "0.1.17-beta.1", "files": {"interface.json": h_a, "FieldNotes.exe": h_b}}
+            {"version": "0.1.17-beta.1", "files": {"interface.json": h_a, "MaoDieHH.exe": h_b}}
         )
         self.assertEqual(snap["version"], "0.1.17-beta.1")
 

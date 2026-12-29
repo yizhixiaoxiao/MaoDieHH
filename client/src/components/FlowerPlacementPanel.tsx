@@ -71,7 +71,7 @@ async function startTask(label: string, params: Record<string, unknown>, onSucce
   try {
     await runWorkbenchTask({
       instanceId: FLOWER_INSTANCE_ID, taskName: 'flower_placement', label,
-      entry: 'FieldNotes_FlowerPlacement', signal: active.signal, params, onSuccess,
+      entry: 'MaoDieHH_FlowerPlacement', signal: active.signal, params, onSuccess,
       failureDetail,
     });
   } finally {

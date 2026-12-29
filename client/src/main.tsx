@@ -246,7 +246,7 @@ function BrowserSession() {
   return (
     <main className="grid min-h-screen place-items-center bg-bg-primary p-4 text-text-primary">
       <div className="mp-card w-full max-w-sm space-y-4 rounded-2xl p-6">
-        <h1 className="text-xl font-bold text-text-primary">FieldNotes Web</h1>
+        <h1 className="text-xl font-bold text-text-primary">MaoDieHH Web</h1>
         {status === 'error' || status === 'forbidden' ? <>
           <p role="alert" className="rounded-lg bg-error/10 p-3 text-xs leading-5 text-red-700 dark:text-error">
             {t(status === 'forbidden' ? 'webserver.originForbidden' : 'webserver.unavailable')}

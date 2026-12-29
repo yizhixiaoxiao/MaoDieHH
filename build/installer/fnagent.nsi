@@ -11,7 +11,7 @@ RequestExecutionLevel user
 SetCompressor /SOLID lzma
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\FieldNotes"
 !ifndef APP_PROJECT
-  !define APP_PROJECT "FieldNotes"
+!define APP_PROJECT "MaoDieHH"
 !endif
 !ifndef RUN_REG_KEY
   !define RUN_REG_KEY "Software\Microsoft\Windows\CurrentVersion\Run"
@@ -23,7 +23,7 @@ SetCompressor /SOLID lzma
 !define MUI_UNICON "${APP_ICON}"
 !define MUI_ABORTWARNING
 !define MUI_COMPONENTSPAGE_NODESC
-!define MUI_FINISHPAGE_RUN "$INSTDIR\FieldNotes.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\MaoDieHH.exe"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_COMPONENTS
 ; The built-in page rejects A:/ before .onVerifyInstDir. Read its raw edit on
@@ -51,7 +51,7 @@ LangString InvalidPath ${LANG_ENGLISH} "Choose a separate writable user folder, 
 LangString KeepData ${LANG_SIMPCHINESE} "是否同时删除本目录中的配置、缓存、日志、诊断导出包，以及当前 Windows 账户下 FieldNotes 共享的系统凭据与配置加密主密钥？删除主密钥后，其他副本及历史备份中的加密字段可能无法恢复。选择“否”保留用户数据和凭据（推荐）。"
 LangString KeepData ${LANG_ENGLISH} "Also delete configuration, cache, logs, debug exports, and shared FieldNotes credentials & config master key in this Windows account? Removing the master key may lock encrypted fields in other copies and older backups. Choose No to keep data and credentials (recommended)."
 LangString CleanupWarning ${LANG_SIMPCHINESE} "未能自动完成部分自启动计划任务或凭据清理（例如取消了管理员权限确认，或主程序已缺失）。卸载将继续进行；如需彻底清理，请参阅文档中的卸载 FAQ。"
-LangString CleanupWarning ${LANG_ENGLISH} "Some scheduled autostart tasks or credentials could not be cleaned automatically (for example, elevation was cancelled or FieldNotes.exe was missing). Uninstall will continue; see the uninstall FAQ for manual cleanup steps."
+LangString CleanupWarning ${LANG_ENGLISH} "Some scheduled autostart tasks or credentials could not be cleaned automatically (for example, elevation was cancelled or MaoDieHH.exe was missing). Uninstall will continue; see the uninstall FAQ for manual cleanup steps."
 LangString InstallFailed ${LANG_SIMPCHINESE} "无法写入目标目录中的程序文件（磁盘空间不足、文件被占用或缺少写入权限）。请检查后重试。"
 LangString InstallFailed ${LANG_ENGLISH} "Could not write application files to the target folder (disk full, file in use, or write permission denied). Please check and try again."
 LangString UpgradeRestored ${LANG_SIMPCHINESE} "无法替换目标目录中的旧版程序文件（文件可能被占用或缺少写入权限）。原安装已自动恢复，请关闭相关程序后重试。"
@@ -341,7 +341,7 @@ loop:
   StrCmp $3 0 done
   System::Call '*$1(i, i, i.r4)'
   System::Call '*$1(i, i, i, p, i, i, i, i, i, &w260.r2)'
-  StrCmp $2 "FieldNotes.exe" found
+  StrCmp $2 "MaoDieHH.exe" found
   StrCmp $2 "fnagentd.exe" found
   StrCmp $INSTDIR "" next
   StrCmp $2 "fnagent.exe" inspect_python
@@ -445,7 +445,7 @@ Function BeginUpgradeStash
   StrCpy $UpgradeStashError 0
   StrCpy $UpgradeInstallPhase 0
   StrCpy $UpgradeRestoreError 0
-  ${IfNot} ${FileExists} "$INSTDIR\FieldNotes.exe"
+  ${IfNot} ${FileExists} "$INSTDIR\MaoDieHH.exe"
   ${AndIfNot} ${FileExists} "$INSTDIR\interface.json"
   ${AndIfNot} ${FileExists} "$INSTDIR\fnagentd.exe"
   ${AndIfNot} ${FileExists} "$INSTDIR\${UPGRADE_STASH_PREFIX}*"
@@ -651,7 +651,7 @@ core_files_ready:
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayName" "FieldNotes"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayVersion" "${APP_VERSION}"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "Publisher" "FieldNotes contributors"
-  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\FieldNotes.exe"
+  WriteRegStr HKCU "${UNINSTALL_KEY}" "DisplayIcon" "$INSTDIR\MaoDieHH.exe"
   WriteRegStr HKCU "${UNINSTALL_KEY}" "UninstallString" '$\"$INSTDIR\Uninstall.exe$\"'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "QuietUninstallString" '$\"$INSTDIR\Uninstall.exe$\" /S'
   WriteRegStr HKCU "${UNINSTALL_KEY}" "InstallLocation" "$INSTDIR"
@@ -661,10 +661,10 @@ core_files_ready:
 SectionEnd
 Section "$(StartMenu)" SEC_START
   CreateDirectory "$SMPROGRAMS\FieldNotes"
-  CreateShortcut "$SMPROGRAMS\FieldNotes\FieldNotes.lnk" "$INSTDIR\FieldNotes.exe"
+  CreateShortcut "$SMPROGRAMS\FieldNotes\FieldNotes.lnk" "$INSTDIR\MaoDieHH.exe"
 SectionEnd
 Section /o "$(Desktop)" SEC_DESKTOP
-  CreateShortcut "$DESKTOP\FieldNotes.lnk" "$INSTDIR\FieldNotes.exe"
+  CreateShortcut "$DESKTOP\FieldNotes.lnk" "$INSTDIR\MaoDieHH.exe"
 SectionEnd
 
 Function un.CleanLegacyRunKeys
@@ -679,7 +679,7 @@ Function un.CleanLegacyRunKeys
     StrCpy $5 1
   ${EndIf}
   ${If} $R6 != ""
-    StrCpy $0 "$R6\FieldNotes.exe"
+    StrCpy $0 "$R6\MaoDieHH.exe"
     StrCpy $1 "fncore"
   clean_run_loop:
     ClearErrors
@@ -786,18 +786,18 @@ Section "Uninstall"
       ${EndIf}
     ${EndIf}
   ${EndIf}
-  ; 5. Run maintenance cleanup before deleting FieldNotes.exe and manifest files.
+  ; 5. Run maintenance cleanup before deleting MaoDieHH.exe and manifest files.
   ${If} $R6 != ""
-    IfFileExists "$INSTDIR\FieldNotes.exe" 0 missing_main_exe
+    IfFileExists "$INSTDIR\MaoDieHH.exe" 0 missing_main_exe
       StrCpy $0 1
       ClearErrors
       ${If} ${Silent}
-        ExecWait '"$INSTDIR\FieldNotes.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --no-elevation' $0
+        ExecWait '"$INSTDIR\MaoDieHH.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --no-elevation' $0
       ${ElseIf} $R8 == 0
       ${AndIf} $R7 == 1
-        ExecWait '"$INSTDIR\FieldNotes.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --clear-credentials' $0
+        ExecWait '"$INSTDIR\MaoDieHH.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}" --clear-credentials' $0
       ${Else}
-        ExecWait '"$INSTDIR\FieldNotes.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}"' $0
+        ExecWait '"$INSTDIR\MaoDieHH.exe" --uninstall-cleanup --install-dir "$R6" --project "${APP_PROJECT}"' $0
       ${EndIf}
       ${If} ${Errors}
       ${OrIf} $0 != 0

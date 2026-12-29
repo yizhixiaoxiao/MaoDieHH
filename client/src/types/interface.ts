@@ -95,7 +95,7 @@ export interface PretaskItem {
   icon?: string;
   /** 可选。引用的顶层 option 键名数组，其取值序列化为最后一个参数 */
   option?: string[];
-  /** FieldNotes: run this pipeline entry after connecting the game window. */
+  /** MaoDieHH: run this pipeline entry after connecting the game window. */
   entry?: string;
   /** Stop the batch if this prerequisite cannot complete. */
   required?: boolean;
@@ -190,7 +190,7 @@ export interface Win32Config {
   mouse?: string;
   keyboard?: string;
   screencap?: string | string[];
-  /** FieldNotes extension: try these methods in order after the preferred method fails. */
+  /** MaoDieHH extension: try these methods in order after the preferred method fails. */
   screencap_fallbacks?: string[];
 }
 
@@ -240,7 +240,7 @@ export interface TaskItem {
   label?: string;
   entry: string;
   default_check?: boolean;
-  /** FieldNotes 扩展：仅在设置中的开发模式开启时显示和运行。 */
+  /** MaoDieHH 扩展：仅在设置中的开发模式开启时显示和运行。 */
   developer_only?: boolean;
   description?: string;
   icon?: string;

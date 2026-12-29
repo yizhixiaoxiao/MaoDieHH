@@ -396,7 +396,7 @@ describe('release download section stripping', () => {
       resourceId: 'FieldNotes',
       currentVersion: '0.3.0-beta.3',
       channel: 'beta',
-      githubUrl: 'https://github.com/architect9331/FieldNotes',
+      githubUrl: 'https://github.com/architect9331/MaaPetit',
     });
     expect(result?.hasUpdate).toBe(true);
     expect(result?.releaseNote).toBe('### ✨ 新功能\n- 来自 Mirror酱 的更新说明');

@@ -236,8 +236,8 @@ def _validate_strict_manifest(
     for req_dir in ("tasks/", "options/", "resource/pipeline/"):
         if not any(rel.startswith(req_dir) for rel in tier1):
             missing_reasons.append(f"no files found under '{req_dir}'")
-    if platform.startswith("windows") and "FieldNotes.exe" not in tier2:
-        missing_reasons.append("missing required Windows executable 'FieldNotes.exe' in tier2")
+    if platform.startswith("windows") and "MaoDieHH.exe" not in tier2:
+        missing_reasons.append("missing required Windows executable 'MaoDieHH.exe' in tier2")
     elif platform.startswith("linux") and "FieldNotes" not in tier2:
         missing_reasons.append("missing required Linux executable 'FieldNotes' in tier2")
     # Note: on macOS, Contents/MacOS/FieldNotes sits outside Contents/Resources/runtime

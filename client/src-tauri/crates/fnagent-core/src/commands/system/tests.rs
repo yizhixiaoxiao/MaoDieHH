@@ -179,25 +179,25 @@ fn maintenance_cli_invalid_usage_returns_64() {
 #[test]
 fn path_normalization_and_directory_boundary_matching() {
     assert!(path_belongs_to_install_dir(
-        r#""C:\FieldNotes\FieldNotes.exe""#,
+        r#""C:\FieldNotes\MaoDieHH.exe""#,
         r"C:\FieldNotes"
     ));
     assert!(path_belongs_to_install_dir(
-        r"\\?\C:\FieldNotes\FieldNotes.exe",
+        r"\\?\C:\FieldNotes\MaoDieHH.exe",
         r"c:\fnagent\"
     ));
     assert!(path_belongs_to_install_dir(
-        r"C:/Program Files/FieldNotes/FieldNotes.exe",
+        r"C:/Program Files/FieldNotes/MaoDieHH.exe",
         r"C:\Program Files\FieldNotes"
     ));
     // Prefix collision guard: C:\FieldNotes must NOT match C:\FieldNotes2
     assert!(!path_belongs_to_install_dir(
-        r"C:\FieldNotes2\FieldNotes.exe",
+        r"C:\FieldNotes2\MaoDieHH.exe",
         r"C:\FieldNotes"
     ));
     assert!(!path_belongs_to_install_dir("", r"C:\FieldNotes"));
     assert!(!path_belongs_to_install_dir(
-        r"C:\FieldNotes\FieldNotes.exe",
+        r"C:\FieldNotes\MaoDieHH.exe",
         ""
     ));
 }
@@ -208,14 +208,14 @@ fn xml_command_extraction_and_entity_decoding() {
         <Task>
           <Actions>
             <Exec>
-              <Command>&quot;C:\Apps\R&amp;D\FieldNotes.exe&quot;</Command>
+              <Command>&quot;C:\Apps\R&amp;D\MaoDieHH.exe&quot;</Command>
               <Arguments>--autostart</Arguments>
             </Exec>
           </Actions>
         </Task>
     "#;
     let cmds = extract_xml_commands(xml);
-    assert_eq!(cmds, vec![r#""C:\Apps\R&D\FieldNotes.exe""#]);
+    assert_eq!(cmds, vec![r#""C:\Apps\R&D\MaoDieHH.exe""#]);
     assert!(path_belongs_to_install_dir(&cmds[0], r"C:\Apps\R&D"));
     assert_eq!(decode_xml_entities("A&amp;B&apos;C&#39;&#x26;"), "A&B'C'&");
 }
@@ -223,16 +223,16 @@ fn xml_command_extraction_and_entity_decoding() {
 #[test]
 fn extract_executable_from_quoted_and_unquoted_commands() {
     assert_eq!(
-        extract_executable_from_command(r#""C:\Program Files\FieldNotes\FieldNotes.exe" --autostart"#),
-        r"C:\Program Files\FieldNotes\FieldNotes.exe"
+        extract_executable_from_command(r#""C:\Program Files\FieldNotes\MaoDieHH.exe" --autostart"#),
+        r"C:\Program Files\FieldNotes\MaoDieHH.exe"
     );
     assert_eq!(
-        extract_executable_from_command(r"C:\Program Files\FieldNotes\FieldNotes.exe --autostart"),
-        r"C:\Program Files\FieldNotes\FieldNotes.exe"
+        extract_executable_from_command(r"C:\Program Files\FieldNotes\MaoDieHH.exe --autostart"),
+        r"C:\Program Files\FieldNotes\MaoDieHH.exe"
     );
     assert_eq!(
-        extract_executable_from_command(r"C:\FieldNotes\FieldNotes.exe"),
-        r"C:\FieldNotes\FieldNotes.exe"
+        extract_executable_from_command(r"C:\FieldNotes\MaoDieHH.exe"),
+        r"C:\FieldNotes\MaoDieHH.exe"
     );
 }
 
@@ -328,8 +328,8 @@ fn autostart_task_name_formatting_and_validation() {
 #[test]
 fn build_schtask_tr_command_quotes_valid_paths_and_rejects_control_or_quote_chars() {
     assert_eq!(
-        build_schtask_tr_command(Path::new(r"C:\Program Files\FieldNotes\FieldNotes.exe")).as_deref(),
-        Ok(r#""C:\Program Files\FieldNotes\FieldNotes.exe" --autostart"#)
+        build_schtask_tr_command(Path::new(r"C:\Program Files\FieldNotes\MaoDieHH.exe")).as_deref(),
+        Ok(r#""C:\Program Files\FieldNotes\MaoDieHH.exe" --autostart"#)
     );
     assert!(build_schtask_tr_command(Path::new("")).is_err());
     assert!(build_schtask_tr_command(Path::new("   ")).is_err());

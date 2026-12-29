@@ -67,12 +67,12 @@ impl Lang {
 
     pub fn menu_header(self) -> &'static str {
         self.pick(
-            "FieldNotes 指令：",
-            "FieldNotes 指令：",
-            "FieldNotes commands:",
-            "FieldNotes コマンド：",
-            "FieldNotes 명령:",
-            "Lệnh FieldNotes:",
+            "MaoDieHH 指令：",
+            "MaoDieHH 指令：",
+            "MaoDieHH commands:",
+            "MaoDieHH コマンド：",
+            "MaoDieHH 명령:",
+            "Lệnh MaoDieHH:",
         )
     }
 
@@ -214,12 +214,12 @@ impl Lang {
 
     pub fn status_header(self) -> &'static str {
         self.pick(
-            "FieldNotes 状态：",
-            "FieldNotes 狀態：",
-            "FieldNotes status:",
-            "FieldNotes ステータス：",
-            "FieldNotes 상태:",
-            "Trạng thái FieldNotes:",
+            "MaoDieHH 状态：",
+            "MaoDieHH 狀態：",
+            "MaoDieHH status:",
+            "MaoDieHH ステータス：",
+            "MaoDieHH 상태:",
+            "Trạng thái MaoDieHH:",
         )
     }
 
@@ -284,12 +284,12 @@ impl Lang {
 
     pub fn no_instances(self) -> &'static str {
         self.pick(
-            "FieldNotes 配置里没有实例",
-            "FieldNotes 設定裡沒有執行個體",
-            "No instances in the FieldNotes configuration",
-            "FieldNotes の設定に自動フローがありません",
-            "FieldNotes 설정에 인스턴스가 없습니다",
-            "Không có luồng tự động nào trong cấu hình FieldNotes",
+            "MaoDieHH 配置里没有实例",
+            "MaoDieHH 設定裡沒有執行個體",
+            "No instances in the MaoDieHH configuration",
+            "MaoDieHH の設定に自動フローがありません",
+            "MaoDieHH 설정에 인스턴스가 없습니다",
+            "Không có luồng tự động nào trong cấu hình MaoDieHH",
         )
     }
 
@@ -351,22 +351,22 @@ impl Lang {
     pub fn start_permission(self, name: &str) -> String {
         match self {
             Self::ZhCn => {
-                format!("⚠️ 启动失败：{name} 需要管理员权限，请以管理员身份运行 FieldNotes 后再试。")
+                format!("⚠️ 启动失败：{name} 需要管理员权限，请以管理员身份运行 MaoDieHH 后再试。")
             }
             Self::ZhTw => {
-                format!("⚠️ 啟動失敗：{name} 需要管理員權限，請以管理員身分執行 FieldNotes 後再試。")
+                format!("⚠️ 啟動失敗：{name} 需要管理員權限，請以管理員身分執行 MaoDieHH 後再試。")
             }
             Self::En => format!(
-                "⚠️ Start failed: {name} requires administrator privileges. Run FieldNotes as administrator and try again."
+                "⚠️ Start failed: {name} requires administrator privileges. Run MaoDieHH as administrator and try again."
             ),
             Self::Ja => format!(
-                "⚠️ 起動に失敗しました：{name} には管理者権限が必要です。FieldNotes を管理者として実行してから再試行してください。"
+                "⚠️ 起動に失敗しました：{name} には管理者権限が必要です。MaoDieHH を管理者として実行してから再試行してください。"
             ),
             Self::Ko => format!(
-                "⚠️ 시작 실패: {name}에는 관리자 권한이 필요합니다. FieldNotes을 관리자 권한으로 실행한 후 다시 시도하세요."
+                "⚠️ 시작 실패: {name}에는 관리자 권한이 필요합니다. MaoDieHH을 관리자 권한으로 실행한 후 다시 시도하세요."
             ),
             Self::Vi => format!(
-                "⚠️ Không thể bắt đầu: {name} cần quyền quản trị. Hãy chạy FieldNotes bằng quyền quản trị rồi thử lại."
+                "⚠️ Không thể bắt đầu: {name} cần quyền quản trị. Hãy chạy MaoDieHH bằng quyền quản trị rồi thử lại."
             ),
         }
     }
@@ -439,12 +439,12 @@ impl Lang {
 
     pub fn control_disabled(self) -> &'static str {
         match self {
-            Self::ZhCn => "远程启停控制未开启\n请在 FieldNotes 设置 → 通知设置 中开启「允许 Bot 远程启停」后再试。",
-            Self::ZhTw => "遠端啟停控制未開啟\n請在 FieldNotes 設定 → 通知設定 中開啟「允許 Bot 遠端啟停」後再試。",
-            Self::En => "Remote start/stop control is off\nEnable \"Allow Bot remote start/stop\" in FieldNotes Settings → Notifications and try again.",
-            Self::Ja => "リモート開始/停止制御は無効です\nFieldNotes の設定 → 通知設定 で「Bot のリモート開始/停止を許可」を有効にしてから再試行してください。",
-            Self::Ko => "원격 시작/중지 제어가 꺼져 있습니다\nFieldNotes 설정 → 알림 설정에서 「Bot 원격 시작/중지 허용」을 켠 후 다시 시도하세요.",
-            Self::Vi => "Điều khiển bắt đầu/dừng từ xa đang tắt\nHãy bật \"Cho phép Bot bắt đầu/dừng từ xa\" trong FieldNotes Cài đặt → Thông báo rồi thử lại.",
+            Self::ZhCn => "远程启停控制未开启\n请在 MaoDieHH 设置 → 通知设置 中开启「允许 Bot 远程启停」后再试。",
+            Self::ZhTw => "遠端啟停控制未開啟\n請在 MaoDieHH 設定 → 通知設定 中開啟「允許 Bot 遠端啟停」後再試。",
+            Self::En => "Remote start/stop control is off\nEnable \"Allow Bot remote start/stop\" in MaoDieHH Settings → Notifications and try again.",
+            Self::Ja => "リモート開始/停止制御は無効です\nMaoDieHH の設定 → 通知設定 で「Bot のリモート開始/停止を許可」を有効にしてから再試行してください。",
+            Self::Ko => "원격 시작/중지 제어가 꺼져 있습니다\nMaoDieHH 설정 → 알림 설정에서 「Bot 원격 시작/중지 허용」을 켠 후 다시 시도하세요.",
+            Self::Vi => "Điều khiển bắt đầu/dừng từ xa đang tắt\nHãy bật \"Cho phép Bot bắt đầu/dừng từ xa\" trong MaoDieHH Cài đặt → Thông báo rồi thử lại.",
         }
     }
 
@@ -537,23 +537,23 @@ impl Lang {
 
     pub fn start_failed_unavailable(self) -> &'static str {
         self.pick(
-            "⚠️ 启动失败：桌面端尚未就绪，请确认 FieldNotes 正常运行。",
-            "⚠️ 啟動失敗：桌面端尚未就緒，請確認 FieldNotes 正常執行。",
-            "⚠️ Start failed: the desktop app is not ready. Make sure FieldNotes is running normally.",
-            "⚠️ 起動に失敗しました：デスクトップ側の準備ができていません。FieldNotes が正常に動作しているか確認してください。",
-            "⚠️ 시작 실패: 데스크톱 앱이 준비되지 않았습니다. FieldNotes이 정상 실행 중인지 확인하세요.",
-            "⚠️ Không thể bắt đầu: ứng dụng máy tính chưa sẵn sàng. Hãy kiểm tra FieldNotes đang chạy bình thường.",
+            "⚠️ 启动失败：桌面端尚未就绪，请确认 MaoDieHH 正常运行。",
+            "⚠️ 啟動失敗：桌面端尚未就緒，請確認 MaoDieHH 正常執行。",
+            "⚠️ Start failed: the desktop app is not ready. Make sure MaoDieHH is running normally.",
+            "⚠️ 起動に失敗しました：デスクトップ側の準備ができていません。MaoDieHH が正常に動作しているか確認してください。",
+            "⚠️ 시작 실패: 데스크톱 앱이 준비되지 않았습니다. MaoDieHH이 정상 실행 중인지 확인하세요.",
+            "⚠️ Không thể bắt đầu: ứng dụng máy tính chưa sẵn sàng. Hãy kiểm tra MaoDieHH đang chạy bình thường.",
         )
     }
 
     pub fn start_failed_generic(self, name: &str) -> String {
         match self {
-            Self::ZhCn => format!("❌ 启动失败：{name}，请查看 FieldNotes 日志。"),
-            Self::ZhTw => format!("❌ 啟動失敗：{name}，請查看 FieldNotes 日誌。"),
-            Self::En => format!("❌ Start failed: {name}. Check the FieldNotes logs."),
-            Self::Ja => format!("❌ 起動に失敗しました：{name}。FieldNotes のログを確認してください。"),
-            Self::Ko => format!("❌ 시작 실패: {name}. FieldNotes 로그를 확인하세요."),
-            Self::Vi => format!("❌ Không thể bắt đầu: {name}. Hãy xem nhật ký FieldNotes."),
+            Self::ZhCn => format!("❌ 启动失败：{name}，请查看 MaoDieHH 日志。"),
+            Self::ZhTw => format!("❌ 啟動失敗：{name}，請查看 MaoDieHH 日誌。"),
+            Self::En => format!("❌ Start failed: {name}. Check the MaoDieHH logs."),
+            Self::Ja => format!("❌ 起動に失敗しました：{name}。MaoDieHH のログを確認してください。"),
+            Self::Ko => format!("❌ 시작 실패: {name}. MaoDieHH 로그를 확인하세요."),
+            Self::Vi => format!("❌ Không thể bắt đầu: {name}. Hãy xem nhật ký MaoDieHH."),
         }
     }
 
@@ -592,12 +592,12 @@ impl Lang {
 
     pub fn start_timeout(self, name: &str) -> String {
         match self {
-            Self::ZhCn => format!("⏱️ 启动请求超时：{name} 未收到桌面端结果，请确认 FieldNotes 界面正常运行后重试。"),
-            Self::ZhTw => format!("⏱️ 啟動請求逾時：{name} 未收到桌面端結果，請確認 FieldNotes 介面正常執行後重試。"),
-            Self::En => format!("⏱️ Start request timed out: no desktop result for {name}. Make sure the FieldNotes UI is running normally, then retry."),
-            Self::Ja => format!("⏱️ 起動リクエストがタイムアウトしました：{name} の結果がデスクトップ側から届きません。FieldNotes の画面が正常に動作しているか確認して再試行してください。"),
-            Self::Ko => format!("⏱️ 시작 요청 시간 초과: {name}의 데스크톱 결과를 받지 못했습니다. FieldNotes 화면이 정상 실행 중인지 확인한 후 다시 시도하세요."),
-            Self::Vi => format!("⏱️ Yêu cầu bắt đầu quá hạn: chưa nhận được kết quả từ máy tính cho {name}. Hãy kiểm tra giao diện FieldNotes đang chạy bình thường rồi thử lại."),
+            Self::ZhCn => format!("⏱️ 启动请求超时：{name} 未收到桌面端结果，请确认 MaoDieHH 界面正常运行后重试。"),
+            Self::ZhTw => format!("⏱️ 啟動請求逾時：{name} 未收到桌面端結果，請確認 MaoDieHH 介面正常執行後重試。"),
+            Self::En => format!("⏱️ Start request timed out: no desktop result for {name}. Make sure the MaoDieHH UI is running normally, then retry."),
+            Self::Ja => format!("⏱️ 起動リクエストがタイムアウトしました：{name} の結果がデスクトップ側から届きません。MaoDieHH の画面が正常に動作しているか確認して再試行してください。"),
+            Self::Ko => format!("⏱️ 시작 요청 시간 초과: {name}의 데스크톱 결과를 받지 못했습니다. MaoDieHH 화면이 정상 실행 중인지 확인한 후 다시 시도하세요."),
+            Self::Vi => format!("⏱️ Yêu cầu bắt đầu quá hạn: chưa nhận được kết quả từ máy tính cho {name}. Hãy kiểm tra giao diện MaoDieHH đang chạy bình thường rồi thử lại."),
         }
     }
 
@@ -614,12 +614,12 @@ impl Lang {
 
     pub fn start_timeout_running(self, name: &str) -> String {
         match self {
-            Self::ZhCn => format!("⏱️ 启动请求超时，但检测到自动流已在运行：{name}。请检查 FieldNotes 界面状态。"),
-            Self::ZhTw => format!("⏱️ 啟動請求逾時，但偵測到自動流已在執行：{name}。請檢查 FieldNotes 介面狀態。"),
-            Self::En => format!("⏱️ Start request timed out, but auto-flow {name} is already running. Check the FieldNotes UI state."),
-            Self::Ja => format!("⏱️ 起動リクエストはタイムアウトしましたが、自動フロー {name} はすでに実行中です。FieldNotes の画面状態を確認してください。"),
-            Self::Ko => format!("⏱️ 시작 요청 시간 초과: 자동 흐름 {name}이(가) 이미 실행 중입니다. FieldNotes 화면 상태를 확인하세요."),
-            Self::Vi => format!("⏱️ Yêu cầu bắt đầu quá hạn, nhưng luồng tự động {name} đang chạy. Hãy kiểm tra trạng thái giao diện FieldNotes."),
+            Self::ZhCn => format!("⏱️ 启动请求超时，但检测到自动流已在运行：{name}。请检查 MaoDieHH 界面状态。"),
+            Self::ZhTw => format!("⏱️ 啟動請求逾時，但偵測到自動流已在執行：{name}。請檢查 MaoDieHH 介面狀態。"),
+            Self::En => format!("⏱️ Start request timed out, but auto-flow {name} is already running. Check the MaoDieHH UI state."),
+            Self::Ja => format!("⏱️ 起動リクエストはタイムアウトしましたが、自動フロー {name} はすでに実行中です。MaoDieHH の画面状態を確認してください。"),
+            Self::Ko => format!("⏱️ 시작 요청 시간 초과: 자동 흐름 {name}이(가) 이미 실행 중입니다. MaoDieHH 화면 상태를 확인하세요."),
+            Self::Vi => format!("⏱️ Yêu cầu bắt đầu quá hạn, nhưng luồng tự động {name} đang chạy. Hãy kiểm tra trạng thái giao diện MaoDieHH."),
         }
     }
 
@@ -760,7 +760,7 @@ mod tests {
         assert!(Lang::Ja.unknown_command().contains("/メニュー"));
         assert!(Lang::ZhTw.stop_sent("甲").contains("已傳送停止"));
         assert!(Lang::Ko.menu_header().contains("명령"));
-        assert!(Lang::Vi.start_failed_unavailable().contains("FieldNotes"));
+        assert!(Lang::Vi.start_failed_unavailable().contains("MaoDieHH"));
         assert!(Lang::ZhCn.start_result("甲", "failed", Some("permission")).contains("管理员权限"));
         assert!(Lang::En.start_result("甲", "cancelled", None).contains("cancelled"));
         assert!(Lang::Ja.start_result("甲", "failed", Some("preflight")).contains("起動前チェック"));

@@ -123,7 +123,7 @@ fn verify_snapshot(files: &BTreeMap<String, String>) -> Result<(), String> {
             return Err(format!("更新包文件清单无效：{name}"));
         }
     }
-    if !files.contains_key("interface.json") || !files.contains_key("FieldNotes.exe") {
+    if !files.contains_key("interface.json") || !files.contains_key("MaoDieHH.exe") {
         return Err("更新包缺少程序文件清单".into());
     }
     Ok(())

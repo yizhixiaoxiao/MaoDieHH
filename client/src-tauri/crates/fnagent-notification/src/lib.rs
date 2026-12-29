@@ -427,7 +427,7 @@ const QQ_PORTAL_BASE_URL: &str = "https://q.qq.com";
 
 const QQ_BIND_TTL: Duration = Duration::from_secs(5 * 60);
 
-const QQ_USER_AGENT: &str = "FieldNotes QQ Official Bot";
+const QQ_USER_AGENT: &str = "MaoDieHH QQ Official Bot";
 
 struct QqBindSession {
     task_id: String,
@@ -1004,11 +1004,11 @@ fn test_message(
     };
     let title = format!("{}{separator}{title}", date.format("%m-%d"));
     let sign_off = match locale {
-        Some("en-US") => "Regards, FieldNotes",
-        Some("ja-JP") => "FieldNotes より",
-        Some("ko-KR") => "FieldNotes 드림",
-        Some("vi-VN") => "Trân trọng, FieldNotes",
-        _ => "FieldNotes 敬上",
+        Some("en-US") => "Regards, MaoDieHH",
+        Some("ja-JP") => "MaoDieHH より",
+        Some("ko-KR") => "MaoDieHH 드림",
+        Some("vi-VN") => "Trân trọng, MaoDieHH",
+        _ => "MaoDieHH 敬上",
     };
     if config.kind == "qqBot" && config.format.as_deref() == Some("markdown") {
         let sample = match locale {

@@ -141,7 +141,7 @@ export function prepareConfigImport(
   }
 
   const instances: Instance[] = config.instances.filter((inst) => !(
-    pi?.name === 'FieldNotes' && inst.name === '开荒辅助' &&
+    pi?.name === 'MaoDieHH' && inst.name === '开荒辅助' &&
     inst.tasks.some((task) => task.taskName === 'exploration') &&
     inst.tasks.every((task) => task.taskName === 'exploration' || !task.enabled) &&
     !inst.schedulePolicies?.length && !inst.preActions?.length && !inst.preAction

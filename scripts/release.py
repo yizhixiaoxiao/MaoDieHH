@@ -38,7 +38,7 @@ SOURCE_FILES = ("interface.json", ".gitignore", ".gitattributes", ".node-version
                 ".python-version", "rust-toolchain.toml", "pyproject.toml", "uv.lock",
                 "AGENTS.md", "DESIGN.md", "requirements.macos.txt", "requirements.macos.lock",
                 "README.md", "README.en.md", "CHANGELOG.md",
-                "THIRD_PARTY_NOTICES.md", "LICENSE", "LICENSE.md")
+                "THIRD_PARTY_NOTICES.md", "LICENSE", "LICENSE.md", "FORK_NOTICE.md")
 RUNTIME_DIRS = ("ai", "resource", "tasks", "options")
 UPGRADE_STASH_PREFIX = ".fnagent-upgrade-old"
 FORBIDDEN_MANAGED_DIRS = USER_DATA_DIRS | {"dist"}
@@ -256,10 +256,21 @@ def copy_runtime_assets(output: Path) -> None:
         shutil.copytree(ROOT / "licenses", output / "licenses", dirs_exist_ok=True)
     # FieldNotes 运行目录不再分发 docs/ 与 README/CHANGELOG：
     # 减少部署目录内的项目文本特征（线上只保留许可与第三方声明）。
-    for name in ("THIRD_PARTY_NOTICES.md", "LICENSE", "LICENSE.md"):
+    for name in ("THIRD_PARTY_NOTICES.md", "LICENSE", "LICENSE.md", "FORK_NOTICE.md"):
         if (ROOT / name).is_file():
             (output / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / name, output / name)
+
+
+def copy_inject_bundle(output: Path) -> None:
+    """Copy the custom-injection launcher and its usage notes into the runtime stage."""
+    source = ROOT / "build/inject"
+    if not source.is_dir():
+        raise FileNotFoundError(f"Missing custom injection bundle: {source}")
+    output.mkdir(parents=True, exist_ok=True)
+    for entry in sorted(source.iterdir()):
+        if entry.is_file():
+            shutil.copy2(entry, output / entry.name)
 
 
 def install_locked_wheels(site_packages: Path, python_version: str, platform_tag: str) -> None:
@@ -649,7 +660,7 @@ def resolve_installer_project(stage_dir: Path, project: str | None = None) -> st
         ord(c) < 32 or ord(c) == 127 or c in {'"', "'", "`", "\\"} for c in candidate
     ):
         raise ValueError(f"Invalid installer project name: {candidate!r}")
-    return candidate.strip() if isinstance(candidate, str) and candidate.strip() else "FieldNotes"
+    return candidate.strip() if isinstance(candidate, str) and candidate.strip() else "MaoDieHH"
 
 
 class InstallerIncludes(NamedTuple):
@@ -724,8 +735,8 @@ def build_installer(stage_dir: Path, version: str, output_exe: Path, *,
     if not re_version(version):
         raise ValueError("Invalid installer version")
     stage_dir = stage_dir.resolve()
-    if not (stage_dir / "FieldNotes.exe").is_file():
-        raise ValueError("Installer input must contain FieldNotes.exe at its root")
+    if not (stage_dir / "MaoDieHH.exe").is_file():
+        raise ValueError("Installer input must contain MaoDieHH.exe at its root")
     app_project = resolve_installer_project(stage_dir, project)
     output_exe = output_exe.resolve()
     output_exe.parent.mkdir(parents=True, exist_ok=True)
@@ -764,15 +775,21 @@ def installer_from_input(input_path: Path, output: Path | None = None) -> Path:
                     if relative.is_absolute() or ".." in relative.parts or any(":" in p for p in relative.parts):
                         raise ValueError("Unsafe installer ZIP path")
                     archive.extract(entry, stage)
-            if not (stage / "FieldNotes.exe").is_file():
-                roots = [p.parent for p in stage.glob("*/FieldNotes.exe")]
+            if not (stage / "MaoDieHH.exe").is_file():
+                roots = [p.parent for p in stage.glob("*/MaoDieHH.exe")]
                 if len(roots) != 1:
-                    raise ValueError("ZIP must contain one FieldNotes runtime")
+                    raise ValueError("ZIP must contain one MaoDieHH runtime")
                 stage = roots[0]
         else:
             raise ValueError("Installer --input must be a portable ZIP or runtime directory")
         version = read_json(stage / "interface.json")["version"]
-        return build_installer(stage, version, output or ROOT / "artifacts" / f"FieldNotes-v{version}-win-x86_64-setup.exe")
+        label = release_label(version)
+        return build_installer(stage, version, output or ROOT / "artifacts" / f"MaoDieHH-v{label}-win-x86_64-setup.exe")
+
+
+def release_label(version: str) -> str:
+    """Short display label used in archive names (1.0.0 is published as v1.0)."""
+    return "1.0" if version == "1.0.0" else version
 
 
 def package(executable: Path, *, client_cache: Path | None = None, save_cache: Path | None = None,
@@ -791,15 +808,21 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
         raise FileNotFoundError(f"Build the desktop client first: {executable}")
     files = verify_source()
     version = read_json(ROOT / "interface.json")["version"]
+    label = release_label(version)
     stage = ROOT / ".build/staging" / uuid.uuid4().hex
     try:
         stage = prepare(stage, verify=False)
-        shutil.copy2(executable, stage / "FieldNotes.exe")
+        shutil.copy2(executable, stage / "MaoDieHH.exe")
         shutil.copy2(executable.with_name("fnagentd.exe"), stage / "fnagentd.exe")
-        for host_artifact in ("fncore.dll", "fnhost.dll", "injector.exe"):
-            candidate = executable.with_name(host_artifact)
-            if candidate.is_file():
-                shutil.copy2(candidate, stage / host_artifact)
+        injection_sources = {
+            name: executable.with_name(name)
+            for name in ("fncore.dll", "fnhost.dll", "injector.exe")
+        }
+        missing_injection = [str(path) for path in injection_sources.values() if not path.is_file()]
+        if missing_injection:
+            raise FileNotFoundError(
+                "Missing custom injection build artifacts: " + ", ".join(missing_injection)
+            )
         if cached_licenses is not None:
             shutil.copytree(cached_licenses, stage / "licenses/dependencies", dirs_exist_ok=True)
             print(f"Reused verified prebuilt desktop client cache: {client_cache}", flush=True)
@@ -808,36 +831,55 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
             if save_cache is not None:
                 save_client_cache(save_cache, executable, stage / "licenses/dependencies")
                 print(f"Saved prebuilt desktop client cache: {save_cache}", flush=True)
-        manifest_path, _ = gim.generate_and_sign(
-            stage,
-            platform="windows-x86_64",
-            version=version,
-            client_version=expected_client_version(ROOT),
-            signing_key_pem=signing_key,
-        )
-        # Runtime checks produce logs; only selected release files enter the archive.
-        release_files = staged_release_files(stage)
-        stage_resolved = stage.resolve()
-        gim.assert_archive_covers_manifest(
-            manifest_path,
-            (p.relative_to(stage_resolved).as_posix() for p in release_files),
-        )
+
+        def sign_and_zip(zip_path: Path) -> None:
+            manifest_path, _ = gim.generate_and_sign(
+                stage,
+                platform="windows-x86_64",
+                version=version,
+                client_version=expected_client_version(ROOT),
+                signing_key_pem=signing_key,
+            )
+            # Runtime checks produce logs; only selected release files enter the archive.
+            release_files = staged_release_files(stage)
+            stage_resolved = stage.resolve()
+            gim.assert_archive_covers_manifest(
+                manifest_path,
+                (p.relative_to(stage_resolved).as_posix() for p in release_files),
+            )
+            write_zip(zip_path, release_files, stage)
+
         out = ROOT / "artifacts"
-        binary_zip = out / f"FieldNotes-v{version}-win-x86_64.zip"
-        source_zip = out / f"FieldNotes-v{version}-source.zip"
-        write_zip(binary_zip, release_files, stage)
-        write_zip(source_zip, files, ROOT)
-        packages = [binary_zip, source_zip]
-        installer_exe = out / f"FieldNotes-v{version}-win-x86_64-setup.exe"
+        out.mkdir(parents=True, exist_ok=True)
+        portable_zip = out / f"MaoDieHH-v{label}-win-x86_64-portable.zip"
+        sign_and_zip(portable_zip)
+        packages = [portable_zip]
+        installer_exe = out / f"MaoDieHH-v{label}-win-x86_64-setup.exe"
         if compiler is not None:
             packages.append(build_installer(stage, version, installer_exe, makensis_path=compiler))
         else:
             print("Installer skipped (--installer skip or NSIS unavailable); portable and source archives are unchanged.", flush=True)
             # Do not accidentally upload a stale installer from a prior package run.
             installer_exe.unlink(missing_ok=True)
-        checksum_path = out / f"FieldNotes-v{version}-SHA256SUMS.txt"
+        # Second variant: the custom-injection launcher (fncore.dll + fnhost.dll + injector.exe + scripts).
+        for artifact_name, source_path in injection_sources.items():
+            shutil.copy2(source_path, stage / artifact_name)
+        copy_inject_bundle(stage)
+        inject_zip = out / f"MaoDieHH-v{label}-win-x86_64-inject.zip"
+        sign_and_zip(inject_zip)
+        packages.append(inject_zip)
+        source_zip = out / f"MaoDieHH-v{label}-source.zip"
+        write_zip(source_zip, files, ROOT)
+        packages.append(source_zip)
+        checksum_path = out / f"MaoDieHH-v{label}-SHA256SUMS.txt"
         checksum_path.write_text("".join(f"{sha256(path)}  {path.name}\n" for path in packages), encoding="utf-8")
-        print(f"Release package: {binary_zip}\nCorresponding source: {source_zip}\nChecksums: {checksum_path}", flush=True)
+        print(
+            f"Portable package: {portable_zip}\n"
+            f"Injection package: {inject_zip}\n"
+            f"Corresponding source: {source_zip}\n"
+            f"Checksums: {checksum_path}",
+            flush=True,
+        )
     finally:
         if stage.exists():
             shutil.rmtree(stage, ignore_errors=True)

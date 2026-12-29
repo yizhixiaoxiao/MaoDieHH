@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$Directory,
     [string]$Rcedit = '',
-    [string[]]$Targets = @('FieldNotes.exe', 'fnagentd.exe', 'fncore.dll', 'injector.exe', 'fnhost.dll')
+    [string[]]$Targets = @('MaoDieHH.exe', 'fnagentd.exe', 'fncore.dll', 'injector.exe', 'fnhost.dll')
 )
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path -LiteralPath $Directory).Path
@@ -30,21 +30,21 @@ foreach ($name in $Targets) {
         continue
     }
     & $Rcedit $path `
-        --set-version-string 'ProductName' 'FieldNotes' `
-        --set-version-string 'FileDescription' 'Field Notes Runtime' `
-        --set-version-string 'CompanyName' 'Field Notes' `
+        --set-version-string 'ProductName' 'MaoDieHH' `
+        --set-version-string 'FileDescription' 'MaoDieHH Runtime' `
+        --set-version-string 'CompanyName' 'MaoDieHH' `
         --set-version-string 'OriginalFilename' $name `
-        --set-version-string 'InternalName' 'FieldNotes' `
+        --set-version-string 'InternalName' 'MaoDieHH' `
         --set-file-version '1.0.0.0' `
         --set-product-version '1.0.0.0'
     if ($LASTEXITCODE -ne 0) { throw "rcedit failed for $name (exit $LASTEXITCODE)" }
     $manifest += [ordered]@{
         file = $name
-        ProductName = 'FieldNotes'
-        FileDescription = 'Field Notes Runtime'
-        CompanyName = 'Field Notes'
+        ProductName = 'MaoDieHH'
+        FileDescription = 'MaoDieHH Runtime'
+        CompanyName = 'MaoDieHH'
         OriginalFilename = $name
-        InternalName = 'FieldNotes'
+        InternalName = 'MaoDieHH'
         FileVersion = '1.0.0.0'
     }
     Write-Host "NEUTRALIZED: $name"

@@ -89,9 +89,9 @@ pub(super) fn report_startup_error(detail: &str) {
     eprintln!("WebView2 startup failed: {detail}");
     if !fnagent_core::is_autostart() {
         let message = format!(
-            "无法启动 WebView2。请确认数据目录可写，关闭 FieldNotes 后重试。\n\nWebView2 could not start. Check that its data directory is writable, then restart FieldNotes.\n\n{detail}"
+            "无法启动 WebView2。请确认数据目录可写，关闭 MaoDieHH 后重试。\n\nWebView2 could not start. Check that its data directory is writable, then restart MaoDieHH.\n\n{detail}"
         );
-        let _ = HWND::NULL.MessageBox(&message, "FieldNotes", MB::OK | MB::ICONERROR);
+        let _ = HWND::NULL.MessageBox(&message, "MaoDieHH", MB::OK | MB::ICONERROR);
     }
 }
 

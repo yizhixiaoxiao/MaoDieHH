@@ -21,13 +21,13 @@ import i18n from '@/i18n';
 import { loggers } from '@/utils/logger';
 
 const FISHING_TASK_ENTRIES = new Set([
-  'FieldNotes_InlandLakeFishing',
-  'FieldNotes_CoastalFishing',
-  'FieldNotes_BazaarBridgeFishing',
+  'MaoDieHH_InlandLakeFishing',
+  'MaoDieHH_CoastalFishing',
+  'MaoDieHH_BazaarBridgeFishing',
 ]);
 
 const BEACHCOMBING_TASK_ENTRIES = new Set([
-  'FieldNotes_Beachcombing',
+  'MaoDieHH_Beachcombing',
 ]);
 
 export type IslandActivityScene = 'fish' | 'beachcombing';
@@ -91,7 +91,7 @@ export function islandTask(state: FishingTaskState, mode: IslandSceneMode) {
     if (!task) continue;
     const entry = entries.get(task.taskName);
     const scene: IslandScene | null = entry
-      ? FISHING_TASK_ENTRIES.has(entry) ? 'fish' : entry === 'FieldNotes_Beachcombing' ? 'shore' : null
+      ? FISHING_TASK_ENTRIES.has(entry) ? 'fish' : entry === 'MaoDieHH_Beachcombing' ? 'shore' : null
       : task.taskName === 'beachcombing' ? 'shore'
         : ['fishing_inland_lake', 'fishing_coastal', 'fishing_bazaar_bridge'].includes(task.taskName) ? 'fish' : null;
     if (scene && (mode === 'auto' || mode === scene)) {

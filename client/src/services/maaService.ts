@@ -932,7 +932,7 @@ export const maaService = {
    */
   async restartAsAdmin(): Promise<void> {
     if (!isTauri()) {
-      throw new Error('请在运行 FieldNotes 的电脑上以管理员权限重启');
+      throw new Error('请在运行 MaoDieHH 的电脑上以管理员权限重启');
     }
     await invoke('restart_as_admin');
   },

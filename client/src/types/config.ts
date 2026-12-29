@@ -622,7 +622,7 @@ export interface FncoreConfig {
   lastActiveInstanceId?: string;
   /** 是否已完成预设初始化（首次启动自动创建预设 tab） */
   presetInitialized?: boolean;
-  /** FieldNotes 默认页签布局版本，用于一次性更新默认预设。 */
+  /** MaoDieHH 默认页签布局版本，用于一次性更新默认预设。 */
   nikkiPresetVersion?: number;
 }
 

@@ -187,7 +187,7 @@ fn official_asset(
 ) -> Result<(String, String, u64), String> {
     let name = format!("FieldNotes-v{version}-macos-aarch64.dmg");
     let tag = format!("v{version}");
-    let url = format!("https://github.com/architect9331/FieldNotes/releases/download/{tag}/{name}");
+    let url = format!("https://github.com/architect9331/MaaPetit/releases/download/{tag}/{name}");
     if release.draft || release.tag_name != tag {
         return Err("Invalid release tag".to_string());
     }
@@ -212,7 +212,7 @@ fn rejects_draft_wrong_tag_or_untrusted_download() {
     let mut release: fnagent_update::GitHubRelease = serde_json::from_value(serde_json::json!({
         "name":"test","tag_name":"v1.2.3","prerelease":false,"draft":true,
         "assets":[{"name":"FieldNotes-v1.2.3-macos-aarch64.dmg","size":5,
-        "browser_download_url":"https://github.com/architect9331/FieldNotes/releases/download/v1.2.3/FieldNotes-v1.2.3-macos-aarch64.dmg",
+        "browser_download_url":"https://github.com/architect9331/MaaPetit/releases/download/v1.2.3/FieldNotes-v1.2.3-macos-aarch64.dmg",
         "digest":format!("sha256:{}", "a".repeat(64))}]
     })).unwrap();
     assert!(official_asset(&release, &version).is_err());

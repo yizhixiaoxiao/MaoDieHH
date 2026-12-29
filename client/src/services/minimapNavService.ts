@@ -183,7 +183,7 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
       maaVersion: latest.maaVersion,
       translations: latest.interfaceTranslations[getInterfaceLangKey(latest.language)],
     });
-    latest.registerEntryTaskName('FieldNotes_MinimapGoto', '小地图定点寻路测试');
+    latest.registerEntryTaskName('MaoDieHH_MinimapGoto', '小地图定点寻路测试');
     const baseOverrides = generateTaskPipelineOverride(
       task,
       pi,
@@ -195,7 +195,7 @@ async function runMinimapNav(signal: AbortSignal): Promise<void> {
       INSTANCE_ID,
       [
         {
-          entry: 'FieldNotes_MinimapGoto',
+          entry: 'MaoDieHH_MinimapGoto',
           task_name: 'minimap_goto',
           selected_task_id: INSTANCE_ID,
           pipeline_override: baseOverrides,

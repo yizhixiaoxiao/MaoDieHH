@@ -9,8 +9,8 @@
     "vi_vn": "resource/i18n/vi_vn.json"
   },
   "name": "FieldNotes",
-  "label": "FieldNotes",
-  "version": "0.3.0-beta.5",
+  "label": "MaoDieHH",
+  "version": "1.0.0",
   "welcome": "$interface.welcome",
   "description": "$interface.description",
   "contact": "$interface.contact",

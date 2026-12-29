@@ -333,7 +333,7 @@ pub fn run() {
                         use winsafe::{co::MB, prelude::*, HWND};
                         let _ = HWND::NULL.MessageBox(
                             "此目录已有 FieldNotes 服务在运行。请先退出 fnagentd 或其他正在使用此目录的实例，再打开桌面端。\n\nAnother FieldNotes host is using this directory. Stop it before opening the desktop app.",
-                            "FieldNotes",
+                            "MaoDieHH",
                             MB::OK | MB::ICONWARNING,
                         );
                     }

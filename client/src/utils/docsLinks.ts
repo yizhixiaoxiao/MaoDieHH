@@ -28,7 +28,7 @@ function isChineseLanguage(language?: string): boolean {
 }
 
 /**
- * Build a localized documentation URL for the official FieldNotes docs site.
+ * Build a localized documentation URL for the official MaoDieHH docs site.
  * Chinese locales route to `/docs/...`; all other locales route to `/en/docs/...`.
  */
 export function buildDocsUrl(path: DocsPagePath = '', language?: string): string {
@@ -99,7 +99,7 @@ export function getPageDocsPath(page?: PageView | null): DocsPagePath {
 }
 
 /**
- * Open a FieldNotes documentation page in the system browser (Tauri) or a new tab (Web).
+ * Open a MaoDieHH documentation page in the system browser (Tauri) or a new tab (Web).
  * Returns the resolved URL that was opened.
  */
 export async function openDocsPage(

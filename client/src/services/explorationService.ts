@@ -270,7 +270,7 @@ async function reconcile() {
     optionValues: Object.fromEntries(agentExplorationFeatures.map(({ key }) => [key, { type: 'switch', value: settings[key] }])),
   };
   const runtimeInterface = { ...latestPi, task: [...latestPi.task, {
-    name: 'exploration', label: assistTaskLabel, entry: 'FieldNotes_Exploration', option: agentExplorationFeatures.map(({ key }) => key),
+    name: 'exploration', label: assistTaskLabel, entry: 'MaoDieHH_Exploration', option: agentExplorationFeatures.map(({ key }) => key),
   }] };
   const envs = buildPiEnvVars({
     projectInterface: latestPi, controllerName: controller.name, resourceName: resource.name,
@@ -293,9 +293,9 @@ async function reconcile() {
     controllerKey,
     savedDevice,
   );
-  latest.registerEntryTaskName('FieldNotes_Exploration', assistTaskLabel);
+  latest.registerEntryTaskName('MaoDieHH_Exploration', assistTaskLabel);
   const ids = await maaService.startTasks(instanceId, [{
-    entry: 'FieldNotes_Exploration', task_name: 'exploration', selected_task_id: instanceId,
+    entry: 'MaoDieHH_Exploration', task_name: 'exploration', selected_task_id: instanceId,
     pipeline_override: generateTaskPipelineOverride(task, runtimeInterface, controller.name, resource.name, latest.globalOptionValues),
   }], normalizeAgentConfigs(latestPi.agent), latest.basePath, latest.tcpCompatMode, envs, { name: controller.name, type: controller.type }, undefined, pendingRun);
   ids.forEach((id) => latest.registerTaskIdName(id, assistTaskLabel));

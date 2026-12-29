@@ -21,7 +21,7 @@ impl Offer {
 fn supported(base: &Path) -> bool {
     cfg!(all(windows, target_arch = "x86_64"))
         && base.join("fnagentd.exe").is_file()
-        && base.join("FieldNotes.exe").is_file()
+        && base.join("MaoDieHH.exe").is_file()
         && std::env::current_exe()
             .and_then(|p| p.canonicalize())
             .is_ok_and(|p| p.parent() == base.canonicalize().ok().as_deref())
@@ -157,7 +157,7 @@ pub async fn install(state: &AppConfigState, version: &str) -> Result<(), String
             result.actual_save_path,
             extracted.to_string_lossy().into_owned(),
         )?;
-        for required in ["FieldNotes.exe", "fnagentd.exe", "interface.json"] {
+        for required in ["MaoDieHH.exe", "fnagentd.exe", "interface.json"] {
             if !extracted.join(required).is_file() {
                 return Err("Incomplete portable package".into());
             }
