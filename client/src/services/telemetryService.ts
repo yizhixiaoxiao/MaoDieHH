@@ -26,7 +26,7 @@ let toggleTimer: ReturnType<typeof setTimeout> | undefined;
 
 /**
  * 构建 / 调试版本是否禁用遥测（用户开关也不可开启）。
- * - MXU 开发模式（vite dev）
+ * - FN 开发模式（vite dev）
  * - 资源项目为非正式版本（DEBUG_VERSION / 非 beta|rc 预发布）
  */
 export function isTelemetryBlockedByBuild(pi?: ProjectInterface | null): boolean {
@@ -162,7 +162,7 @@ export interface TelemetryInitConfig {
   enabled: boolean;
   /** 是否启用路线与坐标调优遥测（用户 opt-in 且非调试版） */
   routeTelemetryEnabled?: boolean;
-  /** release：MXU@<mxuVersion>+<appName>@<appVersion> */
+  /** release：FN@<fncoreVersion>+<appName>@<appVersion> */
   release: string;
   /** 环境标签，如 stable/beta/production */
   environment: string;
@@ -180,8 +180,8 @@ export interface TelemetryInitConfig {
   appName: string;
   /** 资源项目版本（interface.version），用于 tag app.version */
   appVersion: string;
-  /** MXU 本体版本，用于 tag mxu.version */
-  mxuVersion: string;
+  /** FN 本体版本，用于 tag fncore.version */
+  fncoreVersion: string;
 }
 
 /**

@@ -11,7 +11,7 @@ import { useCuisineRecordStore } from '@/stores/cuisineRecordStore';
 import { parseDishScan, type DishScan, type Policy } from '@/utils/dishPlan';
 import { getConfigDir, joinPath, isTauri, isWindowsOS } from '@/utils/paths';
 
-const INSTANCE_ID = 'maapetit-cuisine-scan';
+const INSTANCE_ID = 'fnagent-cuisine-scan';
 
 // Load the toast library lazily so that importing the workbench stays cheap.
 function notifyToast(kind: 'success' | 'error', message: string): void {
@@ -91,35 +91,35 @@ async function showCurrentAccount(): Promise<void> {
 const SCANS: Record<CuisineScanKind, { taskName: string; entry: string; label: string; running: string; done: string }> = {
   foodScan: {
     taskName: 'glenn_food',
-    entry: 'MaaPetit_GlennFood',
+    entry: 'FieldNotes_GlennFood',
     label: 'dishShop.scan',
     running: 'dishShop.scanning',
     done: 'dishShop.scanned',
   },
   foodSelect: {
     taskName: 'glenn_food',
-    entry: 'MaaPetit_GlennFood',
+    entry: 'FieldNotes_GlennFood',
     label: 'dishShop.select',
     running: 'dishShop.selecting',
     done: 'dishShop.selected',
   },
   inventory: {
     taskName: 'cooking_inventory_scan_next',
-    entry: 'MaaPetit_CookingInventoryScanNext',
+    entry: 'FieldNotes_CookingInventoryScanNext',
     label: 'cookingWorkbench.inventoryScan',
     running: 'cookingWorkbench.inventoryScanRunning',
     done: 'cookingWorkbench.inventoryScanDone',
   },
   recipes: {
     taskName: 'cooking_recipe_scan_next',
-    entry: 'MaaPetit_CookingRecipeScanNext',
+    entry: 'FieldNotes_CookingRecipeScanNext',
     label: 'cookingWorkbench.syncStation',
     running: 'cookingWorkbench.syncStationRunning',
     done: 'cookingWorkbench.syncStationDone',
   },
   autoCook: {
     taskName: 'auto_cook',
-    entry: 'MaaPetit_AutoCook',
+    entry: 'FieldNotes_AutoCook',
     label: 'cookingWorkbench.autoCookStart',
     running: 'cookingWorkbench.autoCookRunning',
     done: 'cookingWorkbench.autoCookDone',
@@ -140,7 +140,7 @@ async function startScan(kind: CuisineScanKind, params: Record<string, unknown> 
   let startedRecordTask = false;
   let reloaded = false;
   useCuisineScan.setState({ active, kind, stopping: false, message: i18n.t(scan.running), messageKind: exploring ? 'explore' : kind });
-  document.addEventListener('mxu-stop-tasks', stopCuisineScan);
+  document.addEventListener('fncore-stop-tasks', stopCuisineScan);
   try {
     if (shop) {
       const { CUISINE_RECIPES, getRecipeName } = await import('@/utils/cuisineRecipes');
@@ -216,7 +216,7 @@ async function startScan(kind: CuisineScanKind, params: Record<string, unknown> 
     useCuisineScan.setState({ message });
     notifyToast('error', message);
   } finally {
-    document.removeEventListener('mxu-stop-tasks', stopCuisineScan);
+    document.removeEventListener('fncore-stop-tasks', stopCuisineScan);
     useCuisineScan.setState({ active: null, kind: null, stopping: false });
     // 停止或出错时，智能体已经写进记录的（比如探索成功的菜）也要显示出来；看的账号不变
     if (startedRecordTask && !reloaded) await useCuisineRecordStore.getState().load().catch(() => undefined);

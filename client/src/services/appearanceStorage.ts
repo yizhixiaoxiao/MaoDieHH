@@ -1,7 +1,7 @@
 /**
  * WebUI 本地设置存储服务
  *
- * 在 WebUI（浏览器）模式下，外观和布局设置独立于 MxuConfig 存储在 localStorage 中，
+ * 在 WebUI（浏览器）模式下，外观和布局设置独立于 FncoreConfig 存储在 localStorage 中，
  * 避免与 Tauri 桌面端互相覆盖。
  */
 
@@ -15,7 +15,7 @@ const log = loggers.config;
 
 // ── 外观 ──────────────────────────────────────────────
 
-const APPEARANCE_KEY = 'mxu-webui-appearance';
+const APPEARANCE_KEY = 'fncore-webui-appearance';
 
 export interface WebUIAppearance {
   theme: Theme;
@@ -66,7 +66,7 @@ export function patchWebUIAppearance(patch: Partial<WebUIAppearance>): void {
 
 // ── 布局 ──────────────────────────────────────────────
 
-const LAYOUT_KEY = 'mxu-webui-layout';
+const LAYOUT_KEY = 'fncore-webui-layout';
 
 export interface WebUILayout {
   windowSize?: WindowSize;

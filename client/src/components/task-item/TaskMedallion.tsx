@@ -37,7 +37,7 @@ export function TaskMedallion({
   const lucideCls = size === 'lg' ? 'size-6' : 'size-[18px]';
   const isLg = size === 'lg';
 
-  if (lower.includes('close_game') || lower.includes('shutdown') || lower.includes('__mxu_power__')) {
+  if (lower.includes('close_game') || lower.includes('shutdown') || lower.includes('__fncore_power__')) {
     return (
       <span className={clsx('mp-medallion text-text-secondary', isLg && 'mp-medallion-lg', dimmed && 'opacity-55')}>
         <Power className={lucideCls} />
@@ -53,7 +53,7 @@ export function TaskMedallion({
     );
   }
 
-  if (lower.includes('__mxu_sleep__')) {
+  if (lower.includes('__fncore_sleep__')) {
     return (
       <span className={clsx('mp-medallion text-text-secondary', isLg && 'mp-medallion-lg', dimmed && 'opacity-55')}>
         <Timer className={lucideCls} />
@@ -61,7 +61,7 @@ export function TaskMedallion({
     );
   }
 
-  if (lower.includes('__mxu_waituntil__')) {
+  if (lower.includes('__fncore_waituntil__')) {
     return (
       <span className={clsx('mp-medallion text-text-secondary', isLg && 'mp-medallion-lg', dimmed && 'opacity-55')}>
         <Clock className={lucideCls} />
@@ -69,7 +69,7 @@ export function TaskMedallion({
     );
   }
 
-  if (lower.includes('__mxu_notify__')) {
+  if (lower.includes('__fncore_notify__')) {
     return (
       <span className={clsx('mp-medallion text-text-secondary', isLg && 'mp-medallion-lg', dimmed && 'opacity-55')}>
         <MessageSquare className={lucideCls} />
@@ -77,7 +77,7 @@ export function TaskMedallion({
     );
   }
 
-  if (lower.includes('__mxu_webhook__')) {
+  if (lower.includes('__fncore_webhook__')) {
     return (
       <span className={clsx('mp-medallion text-text-secondary', isLg && 'mp-medallion-lg', dimmed && 'opacity-55')}>
         <Bell className={lucideCls} />
@@ -89,7 +89,7 @@ export function TaskMedallion({
     lower.includes('__pre_action__') ||
     lower.includes('launch') ||
     lower.includes('start_game') ||
-    lower.includes('__mxu_')
+    lower.includes('__fncore_')
   ) {
     return (
       <span className={clsx('mp-medallion text-text-secondary', isLg && 'mp-medallion-lg', dimmed && 'opacity-55')}>

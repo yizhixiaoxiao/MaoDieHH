@@ -10,7 +10,7 @@ import {
 import { availableStock, LEDGER_KEY, loadLedger, reconcileStockNotes, type Ledger } from '@/utils/flowerJournal';
 import { isShopFlower, withShopFlowers } from '@/utils/handbookFlowers';
 
-const OWNED_STORAGE_KEY = 'maapetit-flower-owned-v1';
+const OWNED_STORAGE_KEY = 'fnagent-flower-owned-v1';
 
 function loadOwnedSet(): Set<string> {
   try {

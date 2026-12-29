@@ -56,8 +56,8 @@ function albumLocked(): boolean {
   return busy || saving;
 }
 
-const INSTANCE_ID = 'maapetit-album-sync';
-const LAST_SESSION_KEY = 'maapetit-album-session-v1';
+const INSTANCE_ID = 'fnagent-album-sync';
+const LAST_SESSION_KEY = 'fnagent-album-session-v1';
 
 export type AlbumSyncReport = {
   session?: string;
@@ -507,7 +507,7 @@ export async function startAlbum(): Promise<void> {
   const signal = cancellation.signal;
   const onGlobalStop = () => stopAlbum();
   if (typeof document !== 'undefined') {
-    document.addEventListener('mxu-stop-tasks', onGlobalStop);
+    document.addEventListener('fncore-stop-tasks', onGlobalStop);
   }
   lastReportResults = null;
   useAlbum.setState({
@@ -543,7 +543,7 @@ export async function startAlbum(): Promise<void> {
       instanceId: INSTANCE_ID,
       taskName: 'album_sync',
       label: i18n.t('album.task'),
-      entry: 'MaaPetit_AlbumScanNext',
+      entry: 'FieldNotes_AlbumScanNext',
       params: { session, speed, ...options },
       signal,
       allowWeb: true,
@@ -601,7 +601,7 @@ export async function startAlbum(): Promise<void> {
   } finally {
     finished = true;
     if (typeof document !== 'undefined') {
-      document.removeEventListener('mxu-stop-tasks', onGlobalStop);
+      document.removeEventListener('fncore-stop-tasks', onGlobalStop);
     }
     cancellation = null;
     useAlbum.setState({ busy: false, retrying: false, stopping: false });

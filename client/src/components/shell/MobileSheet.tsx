@@ -180,7 +180,7 @@ export function MobileSheet({
           transform: dragOffsetY > 0 ? `translateY(${dragOffsetY}px)` : undefined,
         }}
         className={clsx(
-          'mxu-overlay-surface relative w-full max-w-[100vw] flex flex-col overflow-hidden',
+          'fncore-overlay-surface relative w-full max-w-[100vw] flex flex-col overflow-hidden',
           'rounded-t-xl border-t border-border-strong bg-bg-elevated shadow-[var(--mp-shadow-dialog)]',
           'pb-[env(safe-area-inset-bottom)]',
           !isDragging && 'transition-[height,transform] duration-200 ease-out',

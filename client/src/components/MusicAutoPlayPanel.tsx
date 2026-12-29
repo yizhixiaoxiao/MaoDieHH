@@ -125,8 +125,8 @@ export function MusicAutoPlayPanel({
   useEffect(() => {
     if (!active) return;
     const stop = () => activeRef.current?.abort();
-    document.addEventListener('mxu-stop-tasks', stop);
-    return () => document.removeEventListener('mxu-stop-tasks', stop);
+    document.addEventListener('fncore-stop-tasks', stop);
+    return () => document.removeEventListener('fncore-stop-tasks', stop);
   }, [active]);
   useEffect(() => () => activeRef.current?.abort(), []);
 
@@ -146,7 +146,7 @@ export function MusicAutoPlayPanel({
           instanceId: MUSIC_PLAY_INSTANCE_ID,
           taskName: 'music_play',
           label: t('music.autoPlay.titleDynamic', { instrument: instrumentName }),
-          entry: 'MaaPetit_MusicPlay',
+          entry: 'FieldNotes_MusicPlay',
           params,
           signal: controller.signal,
           onStarted: () => {

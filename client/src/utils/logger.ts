@@ -127,7 +127,7 @@ function buildSessionEnvironmentSnapshot(): ClientConfigDiagnosticSnapshot {
   }
 
   return buildClientConfigSnapshot({
-    clientVersion: typeof __MXU_VERSION__ === 'undefined' ? undefined : __MXU_VERSION__,
+    clientVersion: typeof __FN_VERSION__ === 'undefined' ? undefined : __FN_VERSION__,
     mode: import.meta.env.DEV ? 'dev' : 'prod',
     locale: typeof navigator === 'undefined' ? undefined : navigator.language,
     timezone,

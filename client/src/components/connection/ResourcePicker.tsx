@@ -111,7 +111,7 @@ export function ResourcePicker({
           <div
             ref={resourceMenuRef}
             data-connection-dropdown="true"
-            className="mxu-overlay-surface fixed z-[145] bg-bg-elevated border border-border-strong rounded-lg shadow-[var(--mp-shadow-popover)] max-h-48 overflow-y-auto"
+            className="fncore-overlay-surface fixed z-[145] bg-bg-elevated border border-border-strong rounded-lg shadow-[var(--mp-shadow-popover)] max-h-48 overflow-y-auto"
             style={{
               bottom: window.innerHeight - resourceDropdownPos.top + 4,
               left: resourceDropdownPos.left,

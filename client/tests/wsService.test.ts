@@ -59,7 +59,7 @@ describe('wsService (Issue #208)', () => {
       location: {
         protocol: 'http:',
         hostname: '127.0.0.1',
-        host: '127.0.0.1:12701',
+        host: '127.0.0.1:18731',
         reload: reloadMock,
       },
     });

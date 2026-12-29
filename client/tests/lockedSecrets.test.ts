@@ -42,8 +42,8 @@ describe('lockedSecrets utilities', () => {
         container: 'instances',
         instanceId: 'inst-1',
         taskId: 'task-wh',
-        entry: '__MXU_WEBHOOK__',
-        optionKey: '__MXU_WEBHOOK_OPTION__',
+        entry: '__FN_WEBHOOK__',
+        optionKey: '__FN_WEBHOOK_OPTION__',
       },
       field: 'url',
       reason: 'decryptFailed',
@@ -94,8 +94,8 @@ describe('lockedSecrets utilities', () => {
         container: 'recentlyClosed',
         instanceId: 'rc-1',
         taskId: 'task-rc',
-        entry: '__MXU_LAUNCH__',
-        optionKey: '__MXU_LAUNCH_OPTION__',
+        entry: '__FN_LAUNCH__',
+        optionKey: '__FN_LAUNCH_OPTION__',
       },
       field: 'args',
       reason: 'keyMissing',
@@ -119,8 +119,8 @@ describe('lockedSecrets utilities', () => {
     expect(isChannelFieldLocked(entries, 'ch-1', 'url', 0)).toBe(true);
     expect(isChannelFieldLocked(entries, 'ch-1', 'headers', 0)).toBe(false);
 
-    expect(isSpecialTaskLocked(entries, 'inst-1', 'task-wh', '__MXU_WEBHOOK_OPTION__')).toBe(true);
-    expect(isSpecialTaskLocked(entries, 'inst-1', 'task-wh', '__MXU_LAUNCH_OPTION__')).toBe(false);
+    expect(isSpecialTaskLocked(entries, 'inst-1', 'task-wh', '__FN_WEBHOOK_OPTION__')).toBe(true);
+    expect(isSpecialTaskLocked(entries, 'inst-1', 'task-wh', '__FN_LAUNCH_OPTION__')).toBe(false);
     expect(isPreActionLocked(entries, 'inst-1', 'act-1')).toBe(true);
     expect(hasLegacyUnidentifiedLockedPreAction(entries, 'inst-legacy')).toBe(true);
     expect(hasLegacyUnidentifiedLockedPreAction(entries, 'inst-1')).toBe(false);
@@ -154,10 +154,10 @@ describe('lockedSecrets utilities', () => {
       selectedTasks: [
         {
           id: 'task-wh',
-          taskName: '__MXU_WEBHOOK__',
+          taskName: '__FN_WEBHOOK__',
           enabled: true,
           optionValues: {
-            __MXU_WEBHOOK_OPTION__: { type: 'input', values: { url: 'enc:v2:hook', method: 'POST' } },
+            __FN_WEBHOOK_OPTION__: { type: 'input', values: { url: 'enc:v2:hook', method: 'POST' } },
           },
         } as unknown as SelectedTask,
         {
@@ -178,8 +178,8 @@ describe('lockedSecrets utilities', () => {
     const stripped = stripLockedSecretsFromInstance(instance, entries);
     expect(stripped.preActions?.[0].args).toBe('');
     expect(stripped.preActions?.[1].args).toBe('--ok');
-    expect(stripped.selectedTasks[0].optionValues?.__MXU_WEBHOOK_OPTION__?.values?.url).toBe('');
-    expect(stripped.selectedTasks[0].optionValues?.__MXU_WEBHOOK_OPTION__?.values?.method).toBe('POST');
+    expect(stripped.selectedTasks[0].optionValues?.__FN_WEBHOOK_OPTION__?.values?.url).toBe('');
+    expect(stripped.selectedTasks[0].optionValues?.__FN_WEBHOOK_OPTION__?.values?.method).toBe('POST');
     expect(stripped.selectedTasks[1].optionValues?.LoginOpt?.encryptedValues).toBeUndefined();
     expect(stripped.selectedTasks[1].optionValues?.LoginOpt?.values?.user).toBe('alice');
   });
@@ -188,10 +188,10 @@ describe('lockedSecrets utilities', () => {
     const tasks = [
       {
         id: 't1',
-        taskName: '__MXU_WEBHOOK__',
+        taskName: '__FN_WEBHOOK__',
         enabled: true,
         optionValues: {
-          __MXU_WEBHOOK_OPTION__: { type: 'input', values: { url: 'https://secret.example/hook' } },
+          __FN_WEBHOOK_OPTION__: { type: 'input', values: { url: 'https://secret.example/hook' } },
         },
       } as unknown as SelectedTask,
       {
@@ -227,7 +227,7 @@ describe('lockedSecrets utilities', () => {
     ];
     const res = stripPlaintextSecretsForDegradedImport(tasksWithPlainPwd, preActions, allOptions);
     expect(res.stripped).toBe(true);
-    expect(res.tasks[0].optionValues?.__MXU_WEBHOOK_OPTION__?.values?.url).toBe('');
+    expect(res.tasks[0].optionValues?.__FN_WEBHOOK_OPTION__?.values?.url).toBe('');
     expect(res.tasks[1].optionValues?.Auth?.encryptedValues).toBeUndefined();
     expect(res.tasks[2].optionValues?.Auth?.values).toEqual({ user: 'carol', pin: '' });
     expect(res.preActions?.[0].args).toBe('');
@@ -237,7 +237,7 @@ describe('lockedSecrets utilities', () => {
     const inst = { id: 'inst-1' };
     const preActions = [{ id: 'act-1', program: 'a.exe', args: '', enabled: true } as ActionConfig];
     const safeTask = { id: 'task-ok', taskName: 'Daily', enabled: true } as SelectedTask;
-    const whTask = { id: 'task-wh', taskName: '__MXU_WEBHOOK__', enabled: true } as SelectedTask;
+    const whTask = { id: 'task-wh', taskName: '__FN_WEBHOOK__', enabled: true } as SelectedTask;
     const pwTask = {
       id: 'task-pw',
       taskName: 'Login',
@@ -251,7 +251,7 @@ describe('lockedSecrets utilities', () => {
     });
     expect(findLockedRunBlocker(inst, [whTask], [], entries, null)).toEqual({
       kind: 'specialTask',
-      label: '__MXU_WEBHOOK__',
+      label: '__FN_WEBHOOK__',
     });
     expect(findLockedRunBlocker(inst, [pwTask], [], entries, null)).toEqual({
       kind: 'passwordOption',
@@ -276,7 +276,7 @@ describe('lockedSecrets utilities', () => {
           ],
         },
       },
-      'MaaPetit',
+      'FieldNotes',
       [
         {
           scope: { kind: 'externalNotification', channelId: '', index: 0 },
@@ -302,7 +302,7 @@ describe('lockedSecrets utilities', () => {
           ],
         },
       } as unknown as Parameters<typeof loadExternalNotificationSettings>[0],
-      'MaaPetit',
+      'FieldNotes',
       [
         {
           scope: { kind: 'externalNotification', channelId: '', index: 1 },
@@ -365,10 +365,10 @@ describe('lockedSecrets utilities', () => {
         selectedTasks: [
           {
             id: 'task-wh',
-            taskName: '__MXU_WEBHOOK__',
+            taskName: '__FN_WEBHOOK__',
             enabled: true,
             optionValues: {
-              __MXU_WEBHOOK_OPTION__: { type: 'input', values: { url: 'enc:v2:hook' } },
+              __FN_WEBHOOK_OPTION__: { type: 'input', values: { url: 'enc:v2:hook' } },
             },
           } as unknown as SelectedTask,
           {
@@ -391,7 +391,7 @@ describe('lockedSecrets utilities', () => {
       ).toBeNull();
       const cloned = stripLockedSecretsFromInstance(instance, []);
       expect(cloned.preActions?.[0].args).toBe('enc:v2:valid');
-      expect(cloned.selectedTasks[0].optionValues?.__MXU_WEBHOOK_OPTION__?.values?.url).toBe('enc:v2:hook');
+      expect(cloned.selectedTasks[0].optionValues?.__FN_WEBHOOK_OPTION__?.values?.url).toBe('enc:v2:hook');
     expect(cloned.selectedTasks[1].optionValues?.LoginOpt?.encryptedValues?.password).toBe('enc:v2:pw');
   });
 

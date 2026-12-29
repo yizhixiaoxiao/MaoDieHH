@@ -131,7 +131,7 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
   const translations = interfaceTranslations[langKey];
 
   const projectName =
-    resolveI18nText(projectInterface?.label, translations) || projectInterface?.name || 'MXU';
+    resolveI18nText(projectInterface?.label, translations) || projectInterface?.name || 'FN';
   const hasMirrorChyan = !!projectInterface?.mirrorchyan_rid;
   const isDesktop = isTauri();
   const cdkConfigured = credentialStatus?.cdkConfigured ?? mirrorChyanSettings.cdkConfigured ?? false;
@@ -151,7 +151,7 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
     return downloadStatus === 'downloading' && updateInfo?.downloadSource === 'mirrorchyan';
   }, [downloadStatus, updateInfo?.downloadSource]);
 
-  // 判断是否为调试版本（interface 调试版本，或 MXU 自身开发模式）
+  // 判断是否为调试版本（interface 调试版本，或 FN 自身开发模式）
   const isDebugMode = useMemo(() => {
     return import.meta.env.DEV || isDebugVersion(projectInterface?.version);
   }, [projectInterface?.version]);
@@ -791,7 +791,7 @@ export function UpdateSection({ mode = 'full' }: { mode?: 'full' | 'update' | 'n
                   </div>
                   <button
                     type="button"
-                    onClick={() => openMirrorChyanWebsite('maapetit_settings')}
+                    onClick={() => openMirrorChyanWebsite('fnagent_settings')}
                     className="text-xs text-accent underline underline-offset-2 text-left w-fit hover:text-accent-hover"
                   >
                     {t('mirrorChyan.getCdk')}

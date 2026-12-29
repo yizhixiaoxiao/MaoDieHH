@@ -29,6 +29,6 @@ export function buildInputSecretKey(
   optionKey: string,
   inputName: string,
 ): string {
-  const base = projectName ? `MXU-INPUT-${projectName}` : 'MXU-INPUT';
+  const base = projectName ? `FN-INPUT-${projectName}` : 'FN-INPUT';
   return `${base}-${optionKey}-${inputName}`;
 }

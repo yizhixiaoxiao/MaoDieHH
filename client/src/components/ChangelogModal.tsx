@@ -151,7 +151,7 @@ export function ChangelogModal({ onClose, initialTab = 'current' }: ChangelogMod
           aria-modal="true"
           aria-labelledby={titleId}
           data-testid="changelog-modal"
-          className="mxu-overlay-surface relative w-full max-w-3xl max-h-[82vh] flex flex-col overflow-hidden rounded-xl border border-border bg-bg-elevated text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
+          className="fncore-overlay-surface relative w-full max-w-3xl max-h-[82vh] flex flex-col overflow-hidden rounded-xl border border-border bg-bg-elevated text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
         >
           {/* 标题栏 */}
           <header className="px-5 py-4 border-b border-border flex items-center justify-between gap-3 shrink-0">

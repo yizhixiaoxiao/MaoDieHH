@@ -13,7 +13,7 @@ import {
   type CredentialStatus,
 } from '@/services/credentialService';
 import { applyTheme, resolveThemeMode } from '@/themes';
-import type { ExternalNotificationConfig, MirrorChyanSettings, MxuConfig, SavedTask } from '@/types/config';
+import type { ExternalNotificationConfig, MirrorChyanSettings, FncoreConfig, SavedTask } from '@/types/config';
 import { defaultMirrorChyanSettings, normalizeAutoUpdateInterval } from '@/types/config';
 import type { OptionValue, ProjectInterface } from '@/types/interface';
 import { reconcileLegacyChannelSlots, serializeExternalNotificationSettings } from '@/utils/notificationConfig';
@@ -68,7 +68,7 @@ export function createConfigPersistence(getState: AppStore['getState']) {
   const LEGACY_CREDENTIAL_KEYS = ['cdk', 'cdkEncrypted', 'githubPat', 'githubPatEncrypted'] as const;
   let legacyCredentialFields: Record<string, unknown> = {};
 
-  function loadMirrorChyanSettings(saved: MxuConfig['settings']['mirrorChyan']): MirrorChyanSettings {
+  function loadMirrorChyanSettings(saved: FncoreConfig['settings']['mirrorChyan']): MirrorChyanSettings {
     legacyCredentialFields = {};
     if (!saved) return { ...defaultMirrorChyanSettings };
     // 迁移失败时旧配置里可能仍残留明/密文字段；绝不把它们放进 Zustand，
@@ -118,7 +118,7 @@ export function createConfigPersistence(getState: AppStore['getState']) {
 
   /** 标记当前是否正在应用 importConfig，防止配置导入反向触发自动保存造成多端乒乓死循环 */
   let _isImportingConfig = false;
-  /** 上一次已加载或已成功持久化的 MxuConfig 序列化快照，用于拦截无持久化变更的无效保存 */
+  /** 上一次已加载或已成功持久化的 FncoreConfig 序列化快照，用于拦截无持久化变更的无效保存 */
   let _lastPersistedConfigJson: string | null = null;
   /** 防抖保存定时器句柄（仅在有待触发定时器时非空） */
   let saveTimeout: ReturnType<typeof setTimeout> | null = null;
@@ -353,7 +353,7 @@ export function createConfigPersistence(getState: AppStore['getState']) {
   }
 
   // 生成配置用于保存
-  function generateConfig(): MxuConfig {
+  function generateConfig(): FncoreConfig {
     const state = getState();
     const pi = state.projectInterface;
     const isWebUI = !isTauri();
@@ -824,7 +824,7 @@ export function createConfigPersistence(getState: AppStore['getState']) {
    * 取消待执行的防抖定时器并返回待落盘的脏配置快照；无待保存脏改动时返回 null。
    * 供浏览器 beforeunload 使用，避免无改动刷新/关闭网页时覆盖后端配置。
    */
-  function flushPendingConfig(): MxuConfig | null {
+  function flushPendingConfig(): FncoreConfig | null {
     if (!saveTimeout && _activeConfigSave === null) return null;
     if (saveTimeout) {
       clearTimeout(saveTimeout);
@@ -840,11 +840,11 @@ export function createConfigPersistence(getState: AppStore['getState']) {
   }
 
   /**
-   * 立即将当前状态序列化为 MxuConfig（不触发防抖保存）。
+   * 立即将当前状态序列化为 FncoreConfig（不触发防抖保存）。
    * 供需要同步获取完整快照的场景使用。
    * 返回 null 表示当前状态不满足保存条件。
    */
-  function flushConfig(): MxuConfig | null {
+  function flushConfig(): FncoreConfig | null {
     const state = getState();
     if (!state.configPersistenceReady) return null;
     if (!state.projectInterface?.name) return null;

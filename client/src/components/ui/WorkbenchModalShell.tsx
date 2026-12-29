@@ -29,7 +29,7 @@ export function WorkbenchModalShell({
           aria-modal="true"
           aria-label={title}
           tabIndex={-1}
-          className="mxu-overlay-surface flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-border bg-bg-elevated text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
+          className="fncore-overlay-surface flex max-h-[90vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-border bg-bg-elevated text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
         >
           {children}
         </div>

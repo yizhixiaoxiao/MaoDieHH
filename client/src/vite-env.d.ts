@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-declare const __MXU_VERSION__: string;
+declare const __FN_VERSION__: string;
 
 declare module 'driver.js' {
   export interface Driver {

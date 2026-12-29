@@ -251,7 +251,7 @@ export function ScheduleQuickPopover({
         role="dialog"
         aria-label={t('schedule.title')}
         style={positionStyle}
-        className="mxu-overlay-surface fixed z-[145] w-[376px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-80px)] rounded-xl bg-bg-elevated shadow-[var(--mp-shadow-popover)] overflow-y-auto"
+        className="fncore-overlay-surface fixed z-[145] w-[376px] max-w-[calc(100vw-24px)] max-h-[calc(100dvh-80px)] rounded-xl bg-bg-elevated shadow-[var(--mp-shadow-popover)] overflow-y-auto"
       >
         <ScheduleReset />
         <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">

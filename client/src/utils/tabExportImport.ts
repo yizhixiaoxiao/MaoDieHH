@@ -7,9 +7,9 @@ import type {
   ProjectInterface,
 } from '@/types/interface';
 import {
-  findMxuOptionByKey,
-  getAllMxuSpecialTasks,
-  getAllMxuSpecialTasksOptions,
+  findFncoreOptionByKey,
+  getAllFncoreSpecialTasks,
+  getAllFncoreSpecialTasksOptions,
 } from '@/types/specialTasks';
 import { generateId, initializeAllOptionValues, sanitizeOptionValues } from '@/stores/helpers';
 import { loggers } from '@/utils/logger';
@@ -260,8 +260,8 @@ const NON_SHAREABLE_INPUT_TYPES = new Set(['file', 'directory', 'folder']);
 
 // 不随配置分享链接外泄的个人身份、兑换码与本机路径/参数字段。
 const NON_SHAREABLE_INPUT_FIELDS: Record<string, ReadonlySet<string>> = {
-  __MXU_WEBHOOK_OPTION__: new Set(['url']),
-  __MXU_LAUNCH_OPTION__: new Set(['args']),
+  __FN_WEBHOOK_OPTION__: new Set(['url']),
+  __FN_LAUNCH_OPTION__: new Set(['args']),
   ShopItemScan_PublishIdentity: new Set(['author_name', 'author_uid', 'star_code']),
   StartGameProgram: new Set(['path']),
   Redeem_Codes: new Set(['codes']),
@@ -280,7 +280,7 @@ function shareableOptions(
       continue;
     }
     // 没有定义时无法判断哪些输入为密码、个人身份或本机路径，只分享已知的安全字段。
-    const def = findMxuOptionByKey(key) ?? definitions?.[key];
+    const def = findFncoreOptionByKey(key) ?? definitions?.[key];
     if (def?.type !== 'input') continue;
     const blockedFields = NON_SHAREABLE_INPUT_FIELDS[key];
     const values: Record<string, string> = {};
@@ -340,7 +340,7 @@ export async function buildTabConfigExportText(
   const tabNameEncoded = encodeURIComponent(instance.name);
 
   const dataLine = `${projectName}://${PROTOCOL_SEGMENT}/${CURRENT_VERSION}/${tabNameEncoded}/${base64}`;
-  const hintLine = hint ?? `[MXU] ${projectName} · ${instance.name}`;
+  const hintLine = hint ?? `[FN] ${projectName} · ${instance.name}`;
   return footer ? `${hintLine}\n${dataLine}\n${footer}` : `${hintLine}\n${dataLine}`;
 }
 
@@ -469,8 +469,8 @@ export function materializeImportedTabTasks(
   tasks: Array<SavedTask & { expanded: boolean }>;
   mergedOptions: Record<string, OptionDefinition>;
 } {
-  const specialTaskDefs = getAllMxuSpecialTasks().map((item) => item.taskDef);
-  const specialTaskOptions = getAllMxuSpecialTasksOptions();
+  const specialTaskDefs = getAllFncoreSpecialTasks().map((item) => item.taskDef);
+  const specialTaskOptions = getAllFncoreSpecialTasksOptions();
   const mergedDefs = [...projectInterface.task, ...specialTaskDefs];
   const mergedOptions: Record<string, OptionDefinition> = {
     ...projectInterface.option,

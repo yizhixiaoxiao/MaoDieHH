@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(new URL('../src/maapetit.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/fnagent.css', import.meta.url), 'utf8');
 const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
 const shell = readFileSync(
   new URL('../src/components/shell/ShellContext.tsx', import.meta.url),
@@ -248,7 +248,7 @@ describe('desktop navigation collapse', () => {
     // border, shadow or reveal animation has to be kept in sync with three rail modes.
     expect(css).not.toContain('--mp-rail-surface');
     expect(indexCss).not.toContain('--mp-rail-surface');
-    expect(css).not.toContain('--mxu-bg-chrome, var(--color-bg-chrome)');
+    expect(css).not.toContain('--fncore-bg-chrome, var(--color-bg-chrome)');
     const toggleButton = sidebar.slice(sidebar.indexOf('data-testid="sidebar-collapse-toggle"'));
     const toggleClassNames = toggleButton.slice(0, toggleButton.indexOf('>'));
     // Only the shared hover tint is allowed; no static fill or border of its own.

@@ -13,7 +13,7 @@ const host = process.env.TAURI_DEV_HOST;
 const pkg = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf-8")
 ) as { version?: string };
-const mxuVersion = pkg.version ?? "0.0.0";
+const fncoreVersion = pkg.version ?? "0.0.0";
 
 function aggregatorLocalIcons(): Plugin {
   const paths = JSON.parse(readFileSync(path.resolve(__dirname, 'src/data/aggregatorWikiIcons.json'), 'utf8')) as Record<string, string>;
@@ -66,7 +66,7 @@ export default defineConfig(async () => ({
     },
   },
   define: {
-    __MXU_VERSION__: JSON.stringify(mxuVersion),
+    __FN_VERSION__: JSON.stringify(fncoreVersion),
   },
   build: {
     rollupOptions: {
@@ -152,7 +152,7 @@ export default defineConfig(async () => ({
     fs: {
       allow: [path.resolve(__dirname), path.resolve(__dirname, "../resource/data")],
     },
-    // 开发时将 /api 代理到 axum 后端（port 12701）
+    // 开发时将 /api 代理到 axum 后端（port 18731）
     // 用于浏览器直接打开 localhost:1420 时访问后端 API
     proxy: {
       "/xbgd-dev-api": {
@@ -162,12 +162,12 @@ export default defineConfig(async () => ({
         rewrite: (requestPath) => requestPath.replace(/^\/xbgd-dev-api/, "/api"),
       },
       "/api/ws": {
-        target: "ws://localhost:12701",
+        target: "ws://localhost:18731",
         ws: true,
         changeOrigin: true,
       },
       "/api": {
-        target: "http://localhost:12701",
+        target: "http://localhost:18731",
         changeOrigin: true,
       },
     },

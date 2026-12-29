@@ -1,7 +1,7 @@
 //! One outstanding read per business host. The popup never waits for disk.
 use super::super::fishing::FishingOverlayOptions;
 use chrono::Utc;
-use maapetit_island::data::{self, Selection};
+use fnagent_island::data::{self, Selection};
 use serde_json::Value;
 use std::{
     sync::{
@@ -15,12 +15,12 @@ use std::{
 pub(crate) static REVISION: AtomicU64 = AtomicU64::new(0);
 
 fn read(scene: &str, run: Option<&str>, server: Option<&str>) -> Result<Value, String> {
-    let day = maapetit_game_time::game_day(Utc::now(), server);
+    let day = fnagent_game_time::game_day(Utc::now(), server);
     if scene == "beachcombing" {
-        let keys = maapetit_account::island_harvest_keys()?;
+        let keys = fnagent_account::island_harvest_keys()?;
         let single = keys.len() == 1;
         for key in keys {
-            let Ok(doc) = maapetit_account::build_harvest_stats_readonly(&key) else {
+            let Ok(doc) = fnagent_account::build_harvest_stats_readonly(&key) else {
                 continue;
             };
             let Some(id) = run else {
@@ -38,11 +38,11 @@ fn read(scene: &str, run: Option<&str>, server: Option<&str>) -> Result<Value, S
             Err("harvest ledger unavailable".into())
         };
     }
-    let keys = maapetit_account::island_fishing_keys()?;
+    let keys = fnagent_account::island_fishing_keys()?;
     // Only a single ledger can safely supply an untagged legacy session.
     let single = keys.len() == 1;
     for key in keys {
-        let Ok(doc) = maapetit_account::build_fishing_stats_readonly(&key) else {
+        let Ok(doc) = fnagent_account::build_fishing_stats_readonly(&key) else {
             continue;
         };
         let Some(id) = run else {

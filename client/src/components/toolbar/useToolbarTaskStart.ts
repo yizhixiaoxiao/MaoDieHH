@@ -31,7 +31,7 @@ import {
   requiresUnlockedWorkstation,
 } from '@/utils';
 import { isResourceDirty, verifyAndFinalizeResourceLoad } from '@/utils/resourceLoadGuard';
-import { getMxuSpecialTask } from '@/types/specialTasks';
+import { getFncoreSpecialTask } from '@/types/specialTasks';
 import {
   isPretaskName,
   getPretaskItem,
@@ -65,7 +65,7 @@ import { formatCheckboxCountViolation, validateInstanceCheckboxCounts } from '@/
 import { formatInputOptionViolation, validateInstanceInputOptions } from '@/utils/inputOptionValidation';
 
 const log = loggers.task;
-const PRE_ACTION_CANCELLED_ERROR = 'MXU_PRE_ACTION_CANCELLED';
+const PRE_ACTION_CANCELLED_ERROR = 'FN_PRE_ACTION_CANCELLED';
 
 /**
  * 启动任务的三种结果：成功提交、失败、被用户取消（前置动作取消等）。
@@ -439,13 +439,13 @@ export function useToolbarTaskStart(
         return failStart(t('errors.controllerNotFound'));
       }
 
-      // Portal permissions, custom controllers and MXU-only entries still need
+      // Portal permissions, custom controllers and FN-only entries still need
       // interactive discovery or client-defined overrides.
       const useSavedPlan =
         (controller.type === 'Win32' ||
           (controller.type === 'Linux' && controller.linux?.pipewire_source === 'Gamescope')) &&
         compatibleTasks.every(task =>
-          !getMxuSpecialTask(task.taskName) &&
+          !getFncoreSpecialTask(task.taskName) &&
           (!isPretaskName(task.taskName) || isStartGameTaskName(task.taskName)),
         );
 
@@ -1275,8 +1275,8 @@ export function useToolbarTaskStart(
         interface RunnableTask {
           taskName: string;
           selectedTask: (typeof compatibleTasks)[0];
-          taskDef: NonNullable<ReturnType<typeof getMxuSpecialTask>>['taskDef'] | TaskItem;
-          specialTask: ReturnType<typeof getMxuSpecialTask>;
+          taskDef: NonNullable<ReturnType<typeof getFncoreSpecialTask>>['taskDef'] | TaskItem;
+          specialTask: ReturnType<typeof getFncoreSpecialTask>;
         }
         const runnableTasks: RunnableTask[] = [];
         const orderedTasks = [
@@ -1295,7 +1295,7 @@ export function useToolbarTaskStart(
           const pretask = getPretaskItem(projectInterface, selectedTask.taskName);
           // A launch prerequisite continues with its game pipeline after connecting.
           if (isPretaskName(selectedTask.taskName) && !pretask?.entry) continue;
-          const specialTask = getMxuSpecialTask(selectedTask.taskName);
+          const specialTask = getFncoreSpecialTask(selectedTask.taskName);
           const taskDef =
             specialTask?.taskDef ||
             (pretask ? buildPretaskDef(pretask) : undefined) ||

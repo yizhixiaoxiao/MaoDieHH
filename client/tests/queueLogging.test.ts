@@ -32,9 +32,9 @@ it.each(['desktop', 'web'])('submits private queue payloads without logging them
   else vi.mocked(apiPost).mockResolvedValueOnce({ taskIds: ids }).mockResolvedValueOnce({ taskIds: [5] });
 
   const tasks = [
-    { entry: 'MXU_NOTIFY', pipeline_override: '{"title":"private-title","body":"private-body"}' },
-    { entry: 'MXU_WEBHOOK', pipeline_override: '{"url":"https://example.invalid/private-url"}' },
-    { entry: 'MXU_LAUNCH', pipeline_override: '{"args":"private-args"}' },
+    { entry: 'FN_NOTIFY', pipeline_override: '{"title":"private-title","body":"private-body"}' },
+    { entry: 'FN_WEBHOOK', pipeline_override: '{"url":"https://example.invalid/private-url"}' },
+    { entry: 'FN_LAUNCH', pipeline_override: '{"args":"private-args"}' },
     { entry: 'Normal', pipeline_override: '{"count":12,"arg":"private-password"}' },
   ];
   const original = structuredClone(tasks);

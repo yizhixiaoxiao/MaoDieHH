@@ -378,7 +378,7 @@ export function RecentlyClosedPanel({ onClose, anchorRef }: RecentlyClosedPanelP
         <ModalPortal>
           <div
             ref={panelRef}
-            className="mxu-overlay-surface fixed z-[145] w-80 bg-bg-elevated rounded-xl shadow-[var(--mp-shadow-popover)] border border-border-strong overflow-hidden animate-in"
+            className="fncore-overlay-surface fixed z-[145] w-80 bg-bg-elevated rounded-xl shadow-[var(--mp-shadow-popover)] border border-border-strong overflow-hidden animate-in"
             style={positionStyle}
           >
             {/* 标题栏 */}

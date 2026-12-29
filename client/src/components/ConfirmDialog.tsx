@@ -110,7 +110,7 @@ export function ConfirmDialog({
           aria-modal="true"
           aria-label={title}
           style={{ '--mp-dialog-width': '400px' } as React.CSSProperties}
-          className="mp-dialog-panel mxu-overlay-surface overflow-hidden flex flex-col"
+          className="mp-dialog-panel fncore-overlay-surface overflow-hidden flex flex-col"
           onMouseDown={(event) => event.stopPropagation()}
         >
           <div className="px-5 pt-4 pb-3 border-b border-border flex-shrink-0">

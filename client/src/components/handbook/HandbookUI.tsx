@@ -182,7 +182,7 @@ export function HandbookModal({
           aria-modal="true"
           aria-labelledby={titleId}
           tabIndex={-1}
-          className="mxu-overlay-surface flex max-h-[92vh] w-full max-w-6xl min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-bg-elevated text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
+          className="fncore-overlay-surface flex max-h-[92vh] w-full max-w-6xl min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-bg-elevated text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
         >
           <header className="flex items-center justify-between gap-3 border-b border-border p-4 sm:px-6">
             <div className="flex min-w-0 items-center gap-3">

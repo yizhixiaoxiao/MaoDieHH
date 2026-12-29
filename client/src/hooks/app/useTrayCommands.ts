@@ -36,7 +36,7 @@ export function useTrayCommands() {
           if (disposed) return;
           log.info('收到托盘开始任务事件');
           document.dispatchEvent(
-            new CustomEvent('mxu-start-tasks', { detail: { source: 'tray' } }),
+            new CustomEvent('fncore-start-tasks', { detail: { source: 'tray' } }),
           );
         });
         if (!register(unlistenStart)) return;
@@ -44,7 +44,7 @@ export function useTrayCommands() {
         const unlistenStop = await listen('tray-stop-tasks', () => {
           if (disposed) return;
           log.info('收到托盘停止任务事件');
-          document.dispatchEvent(new CustomEvent('mxu-stop-tasks', { detail: { source: 'tray' } }));
+          document.dispatchEvent(new CustomEvent('fncore-stop-tasks', { detail: { source: 'tray' } }));
         });
         if (!register(unlistenStop)) return;
 

@@ -106,7 +106,7 @@ export interface DishProgressStorage {
 }
 
 /** 菜品收集组的键沿用旧的 localStorage 键名，但读写走 DishProgressStorage */
-const DISH_PROGRESS_KEY = 'maapetit-cuisine-owned-v1';
+const DISH_PROGRESS_KEY = 'fnagent-cuisine-owned-v1';
 let dishStorage: DishProgressStorage | null = null;
 
 export function setDishProgressStorage(storage: DishProgressStorage | null): void {
@@ -401,7 +401,7 @@ function resolveTab(
 const KNOWN_CREATURE_IDS = new Set(creatures.map((c) => c.id));
 
 export function readCreatureCounts() {
-  const owned = readKnownProgress('maapetit-creature-owned-v1', KNOWN_CREATURE_IDS);
+  const owned = readKnownProgress('fnagent-creature-owned-v1', KNOWN_CREATURE_IDS);
   const counts = {} as Record<CreatureTab, { owned: number; total: number }>;
   for (const tab of CREATURE_TABS) {
     const items = creatures.filter((c) => c.kind === CREATURE_KINDS[tab]);
@@ -517,7 +517,7 @@ export function collectedIngredients(): { items: string[]; categories: Collected
   const names = new Set<string>();
   const categories: CollectedCategory[] = [];
   const stored = (group: 'creature' | 'crop' | 'flower', knownIds: ReadonlySet<Id>) => {
-    const raw = localStorage.getItem(`maapetit-${group}-owned-v1`);
+    const raw = localStorage.getItem(`fnagent-${group}-owned-v1`);
     if (raw === null) return null;
     const { ids, validStorage } = readStoredOwnedIds(group, raw, knownIds);
     return validStorage ? ids : null;
@@ -629,7 +629,7 @@ export function planAlbumSync(results: AlbumResults, overwrite: boolean): AlbumS
     const replaceGroup = overwrite && allGroupTabsPresent && !spec.keepUnseen;
     const droppedIds = overwrite && spec.keepUnseen ? present.flatMap((tab) => resolved[tab]!.missing) : [];
     const mergedIds = present.flatMap((tab) => resolved[tab]!.ids);
-    const key = `maapetit-${spec.group}-owned-v1`;
+    const key = `fnagent-${spec.group}-owned-v1`;
     const before = readAlbumProgress(key);
     groupSnapshots.push({ key, before });
     if (!replaceGroup && mergedIds.length === 0 && droppedIds.length === 0) continue;

@@ -91,7 +91,7 @@ describe('config secret boundaries', () => {
   });
 
   it('migrates legacy passwords and preserves opaque WebUI values', () => {
-    const pin = encodeLegacySecret('unsafe', 'MXU-INPUT-project-field-pin');
+    const pin = encodeLegacySecret('unsafe', 'FN-INPUT-project-field-pin');
     const load = (value: string) => decryptPasswordOptionValues({
       field: { type: 'input', values: { pin: '' }, encryptedValues: { pin: value } },
     }, options, 'project');
@@ -105,11 +105,11 @@ describe('config secret boundaries', () => {
     const instance = {
       name: 'test', preActions: [{ id: 'pre', program: 'demo', args: 'unsafe' }],
       selectedTasks: [{
-        id: 'task', taskName: '__MXU_WEBHOOK__', enabled: true,
+        id: 'task', taskName: '__FN_WEBHOOK__', enabled: true,
         optionValues: {
           field: { type: 'input', values: { visible: 'ok', pin: 'unsafe' }, encryptedValues: { old: 'unsafe' } },
-          __MXU_WEBHOOK_OPTION__: { type: 'input', values: { url: 'unsafe' } },
-          __MXU_LAUNCH_OPTION__: { type: 'input', values: { program: 'demo', args: 'unsafe' } },
+          __FN_WEBHOOK_OPTION__: { type: 'input', values: { url: 'unsafe' } },
+          __FN_LAUNCH_OPTION__: { type: 'input', values: { program: 'demo', args: 'unsafe' } },
         },
       }],
     } as unknown as Instance;
@@ -125,7 +125,7 @@ describe('config secret boundaries', () => {
     const text = await buildLegacyShareText({
       t: [{
         i: 'task',
-        tn: '__MXU_WEBHOOK__',
+        tn: '__FN_WEBHOOK__',
         e: true,
         ov: {
           field: {

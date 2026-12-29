@@ -15,7 +15,7 @@ import { loggers } from '@/utils/logger';
 
 const log = loggers.app;
 
-const PAGE_KEY = 'mxu-last-page';
+const PAGE_KEY = 'fncore-last-page';
 /** 仅桌面端提供的页面：浏览器端即使读到也不恢复，避免壳层高亮/门户异常。 */
 const BROWSER_EXCLUDED_PAGES = new Set<PageView>(['assist', 'minigames', 'album']);
 

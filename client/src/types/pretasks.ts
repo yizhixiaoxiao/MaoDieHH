@@ -20,10 +20,10 @@ import { createDefaultOptionValue, isScopeCompatible, sanitizeOptionValue } from
 import { loggers } from '@/utils/logger';
 
 /** pretask 伪任务在流程中的入口节点名（pretask 不进 Tasker，仅作占位） */
-export const PRETASK_ENTRY = 'MXU_PRETASK';
+export const PRETASK_ENTRY = 'FN_PRETASK';
 
 /** pretask 伪任务名前缀 */
-export const PRETASK_NAME_PREFIX = '__MXU_PRETASK__';
+export const PRETASK_NAME_PREFIX = '__FN_PRETASK__';
 
 /** pretask 条目的稳定标识（缺省 name 时回退到 exec） */
 export function pretaskItemId(item: PretaskItem): string {

@@ -61,7 +61,7 @@ function PeekCard({ entry: { catalog, item }, onClose, onSearchAggregator }: Pro
           aria-label={name}
           tabIndex={-1}
           data-living-peek={id}
-          className="mxu-overlay-surface max-h-[80vh] w-full max-w-md space-y-3 overflow-y-auto rounded-xl border border-border bg-bg-elevated p-4 text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
+          className="fncore-overlay-surface max-h-[80vh] w-full max-w-md space-y-3 overflow-y-auto rounded-xl border border-border bg-bg-elevated p-4 text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">

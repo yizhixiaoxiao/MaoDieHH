@@ -12,7 +12,7 @@ import { randomUUID } from '@/utils/randomUUID';
 import { fetchBackpack, saveBackpackScan, type BackpackView } from './backpackService';
 import { watchJournal } from './hostClient';
 
-const INSTANCE_ID = 'maapetit-bag-scan';
+const INSTANCE_ID = 'fnagent-bag-scan';
 
 interface BagReport {
   status?: 'running' | 'succeeded' | 'failed' | 'stopped';
@@ -127,7 +127,7 @@ export async function startBagScan(): Promise<void> {
   const controller = new AbortController();
   cancellation = controller;
   const { signal } = controller;
-  if (typeof document !== 'undefined') document.addEventListener('mxu-stop-tasks', stopBagScan);
+  if (typeof document !== 'undefined') document.addEventListener('fncore-stop-tasks', stopBagScan);
   useBag.setState({ busy: true, stopping: false, lines: [i18n.t('bag.connecting')] });
 
   let reading = false;
@@ -151,7 +151,7 @@ export async function startBagScan(): Promise<void> {
       instanceId: INSTANCE_ID,
       taskName: 'bag_scan',
       label: i18n.t('bag.task'),
-      entry: 'MaaPetit_BagScanNext',
+      entry: 'FieldNotes_BagScanNext',
       params: { session, tabs: sections },
       signal,
       allowWeb: true,
@@ -190,7 +190,7 @@ export async function startBagScan(): Promise<void> {
     notifyToast('error', message);
   } finally {
     finished = true;
-    if (typeof document !== 'undefined') document.removeEventListener('mxu-stop-tasks', stopBagScan);
+    if (typeof document !== 'undefined') document.removeEventListener('fncore-stop-tasks', stopBagScan);
     cancellation = null;
     useBag.setState({ busy: false, stopping: false });
   }

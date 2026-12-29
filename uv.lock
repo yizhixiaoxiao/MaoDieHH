@@ -61,7 +61,7 @@ wheels = [
 ]
 
 [[package]]
-name = "maapetit"
+name = "fnagent"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

@@ -1,7 +1,7 @@
 {
-  "name": "maapetit-client",
+  "name": "fnagent-client",
   "private": true,
-  "version": "2.7.1-maapetit.36",
+  "version": "2.7.1-fnagent.36",
   "type": "module",
   "scripts": {
     "dev": "vite",

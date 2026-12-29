@@ -7,7 +7,7 @@ import { isControllerAllowed, isResourceAllowed } from '@/stores/helpers';
 import { useShallow } from 'zustand/react/shallow';
 import { OptionEditor, SwitchGrid, switchHasNestedOptions } from '@/components/OptionEditor';
 import { isOptionModifiedFromDefault, splitPrimaryAndAdvancedOptions } from '@/utils/optionHelpers';
-import { findMxuOptionByKey } from '@/types/specialTasks';
+import { findFncoreOptionByKey } from '@/types/specialTasks';
 import { getInterfaceLangKey } from '@/i18n';
 
 /** 选项分组项类型 */
@@ -63,11 +63,11 @@ export function OptionListRenderer({
 
   const [advancedExpanded, setAdvancedExpanded] = useState(false);
 
-  // 获取选项定义（支持 MXU 特殊任务）
+  // 获取选项定义（支持 FN 特殊任务）
   const getOptionDef = useCallback(
     (optionKey: string) => {
-      const isMxuOption = optionKey.startsWith('__MXU_');
-      return isMxuOption ? findMxuOptionByKey(optionKey) : projectInterface?.option?.[optionKey];
+      const isFncoreOption = optionKey.startsWith('__FN_');
+      return isFncoreOption ? findFncoreOptionByKey(optionKey) : projectInterface?.option?.[optionKey];
     },
     [projectInterface?.option],
   );
@@ -132,13 +132,13 @@ export function OptionListRenderer({
       const optionDef = getOptionDef(optionKey);
       const value = optionValues[optionKey];
       const isChecked = value?.type === 'switch' ? value.value : false;
-      const isMxuOption = optionKey.startsWith('__MXU_');
+      const isFncoreOption = optionKey.startsWith('__FN_');
 
-      // 对于 MXU 内置选项，使用 t() 翻译；否则使用 resolveI18nText
-      const label = isMxuOption
+      // 对于 FN 内置选项，使用 t() 翻译；否则使用 resolveI18nText
+      const label = isFncoreOption
         ? t(optionDef?.label || optionKey)
         : resolveI18nText(optionDef?.label, langKey) || optionKey;
-      const description = isMxuOption
+      const description = isFncoreOption
         ? optionDef?.description
           ? t(optionDef.description)
           : undefined

@@ -179,7 +179,7 @@ function StarViewToggle({ value, withMap, onChange }: {
 }
 
 /** 生物图鉴的收集记录：星海页只读它（万象收藏同步也写这一份），标星屿去过不会改它 */
-const CREATURE_RECORD_KEY = 'maapetit-creature-owned-v1';
+const CREATURE_RECORD_KEY = 'fnagent-creature-owned-v1';
 const CREATURE_IDS: ReadonlySet<string> = new Set(creatures.map((creature) => creature.id));
 
 /**
@@ -776,7 +776,7 @@ export function StarseaWorkbenchModal({
   const detailSectionId = useId();
   // 只记星屿去没去过；批量标记也只改这一份，不会把岛上的生物记成已收集
   const { owned, saveFailed, toggle, mark } = useHandbookProgress(
-    'maapetit-starsea-visited-v1',
+    'fnagent-starsea-visited-v1',
     IDS,
     open,
     (isletId) => {
@@ -785,7 +785,7 @@ export function StarseaWorkbenchModal({
     },
   );
   const caught = useHandbookRecord(CREATURE_RECORD_KEY, CREATURE_IDS, open);
-  const chests = useHandbookProgress('maapetit-starsea-chest-v1', chestIsletIds, open);
+  const chests = useHandbookProgress('fnagent-starsea-chest-v1', chestIsletIds, open);
   const [unopenedOnly, setUnopenedOnly] = useState(false);
   const chestOf = (id: string): ChestMark | undefined =>
     chestIsletIds.has(id)

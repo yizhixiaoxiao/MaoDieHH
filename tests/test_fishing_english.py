@@ -11,11 +11,11 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from maapetit.agent.action import bazaar_bridge_fishing as bazaar
-from maapetit.agent.daily.runtime import OCRHit, Runtime
-from maapetit.agent import fish_rarity as catalog
-from maapetit.agent import fishing_stats as stats
-from maapetit.agent import fishing_vision as vision
+from fnagent.agent.action import bazaar_bridge_fishing as bazaar
+from fnagent.agent.daily.runtime import OCRHit, Runtime
+from fnagent.agent import fish_rarity as catalog
+from fnagent.agent import fishing_stats as stats
+from fnagent.agent import fishing_vision as vision
 
 
 class EnglishCatchTests(unittest.TestCase):

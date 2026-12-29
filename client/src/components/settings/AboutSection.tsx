@@ -60,8 +60,8 @@ export function AboutSection() {
   const translations = interfaceTranslations[langKey];
 
   const projectName =
-    resolveI18nText(projectInterface?.label, translations) || projectInterface?.name || 'MXU';
-  const officialRepositoryUrl = 'https://github.com/architect9331/MaaPetit';
+    resolveI18nText(projectInterface?.label, translations) || projectInterface?.name || 'FN';
+  const officialRepositoryUrl = 'https://github.com/architect9331/FieldNotes';
   const repositoryUrl = projectInterface?.github || officialRepositoryUrl;
   const docsCenterUrl = buildDocsUrl('', language);
   //   const version = projectInterface?.version || '0.1.0';
@@ -334,13 +334,13 @@ export function AboutSection() {
         </a>
         {' & '}
         <a
-          href="https://github.com/MistEO/MXU"
+          href="https://github.com/MistEO/FN"
           target="_blank"
           rel="noopener noreferrer"
-          onClick={(e) => handleOpenExternalLink(e, 'https://github.com/MistEO/MXU')}
+          onClick={(e) => handleOpenExternalLink(e, 'https://github.com/MistEO/FN')}
           className="text-accent font-medium hover:underline"
         >
-          MXU
+          FN
         </a>
       </footer>
 

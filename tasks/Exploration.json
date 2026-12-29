@@ -46,7 +46,7 @@
           "name": "tap",
           "label": "$option.AssistPickupMode.case.tap",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "mode": "tap"
               }
@@ -57,7 +57,7 @@
           "name": "hold",
           "label": "$option.AssistPickupMode.case.hold",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "mode": "hold"
               }
@@ -68,7 +68,7 @@
           "name": "step_forward",
           "label": "$option.AssistPickupMode.case.step_forward",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "mode": "step_forward"
               }
@@ -87,7 +87,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_pick": true
               }
@@ -98,7 +98,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_pick": false
               }
@@ -117,7 +117,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_harvest": true
               }
@@ -128,7 +128,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_harvest": false
               }
@@ -147,7 +147,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_snowball": true
               }
@@ -158,7 +158,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_snowball": false
               }
@@ -177,7 +177,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_open": true
               }
@@ -188,7 +188,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_PickupFilter": {
+            "FieldNotes_Assist_PickupFilter": {
               "custom_action_param": {
                 "allow_open": false
               }
@@ -209,7 +209,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_Assist_PickupFilter": {
+        "FieldNotes_Assist_PickupFilter": {
           "custom_action_param": {
             "blacklist": "{keywords}"
           }
@@ -228,7 +228,7 @@
         }
       ],
       "pipeline_override": {
-        "MaaPetit_Assist_PickupFilter": {
+        "FieldNotes_Assist_PickupFilter": {
           "custom_action_param": {
             "whitelist": "{keywords}"
           }
@@ -245,7 +245,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Dialogue": {
+            "FieldNotes_Assist_Dialogue": {
               "custom_action_param": {
                 "value": true
               }
@@ -256,7 +256,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Dialogue": {
+            "FieldNotes_Assist_Dialogue": {
               "custom_action_param": {
                 "value": false
               }
@@ -275,7 +275,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Pickup": {
+            "FieldNotes_Assist_Pickup": {
               "custom_action_param": {
                 "value": true
               }
@@ -286,7 +286,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Pickup": {
+            "FieldNotes_Assist_Pickup": {
               "custom_action_param": {
                 "value": false
               }
@@ -305,7 +305,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Fishing": {
+            "FieldNotes_Assist_Fishing": {
               "custom_action_param": {
                 "value": true
               }
@@ -316,7 +316,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Fishing": {
+            "FieldNotes_Assist_Fishing": {
               "custom_action_param": {
                 "value": false
               }
@@ -335,7 +335,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoEat": {
+            "FieldNotes_Assist_AutoEat": {
               "custom_action_param": {
                 "value": true
               }
@@ -346,7 +346,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoEat": {
+            "FieldNotes_Assist_AutoEat": {
               "custom_action_param": {
                 "value": false
               }
@@ -365,7 +365,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoJump": {
+            "FieldNotes_Assist_AutoJump": {
               "custom_action_param": {
                 "value": true
               }
@@ -376,7 +376,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoJump": {
+            "FieldNotes_Assist_AutoJump": {
               "custom_action_param": {
                 "value": false
               }
@@ -395,7 +395,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoSprint": {
+            "FieldNotes_Assist_AutoSprint": {
               "custom_action_param": {
                 "value": true
               }
@@ -406,7 +406,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoSprint": {
+            "FieldNotes_Assist_AutoSprint": {
               "custom_action_param": {
                 "value": false
               }
@@ -425,7 +425,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoCatch": {
+            "FieldNotes_Assist_AutoCatch": {
               "custom_action_param": {
                 "value": true
               }
@@ -436,7 +436,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoCatch": {
+            "FieldNotes_Assist_AutoCatch": {
               "custom_action_param": {
                 "value": false
               }
@@ -455,7 +455,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoBug": {
+            "FieldNotes_Assist_AutoBug": {
               "custom_action_param": {
                 "value": true
               }
@@ -466,7 +466,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_AutoBug": {
+            "FieldNotes_Assist_AutoBug": {
               "custom_action_param": {
                 "value": false
               }
@@ -485,7 +485,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_HarvestStats": {
+            "FieldNotes_Assist_HarvestStats": {
               "custom_action_param": {
                 "value": true
               }
@@ -496,7 +496,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_HarvestStats": {
+            "FieldNotes_Assist_HarvestStats": {
               "custom_action_param": {
                 "value": false
               }
@@ -515,7 +515,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Rhythm": {
+            "FieldNotes_Assist_Rhythm": {
               "custom_action_param": {
                 "value": true
               }
@@ -526,7 +526,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Rhythm": {
+            "FieldNotes_Assist_Rhythm": {
               "custom_action_param": {
                 "value": false
               }
@@ -545,7 +545,7 @@
           "name": "Yes",
           "label": "$option.common.on_recommended",
           "pipeline_override": {
-            "MaaPetit_Assist_Rhythm_Audio": {
+            "FieldNotes_Assist_Rhythm_Audio": {
               "custom_action_param": {
                 "value": true
               }
@@ -556,7 +556,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Rhythm_Audio": {
+            "FieldNotes_Assist_Rhythm_Audio": {
               "custom_action_param": {
                 "value": false
               }
@@ -575,7 +575,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Cooking": {
+            "FieldNotes_Assist_Cooking": {
               "custom_action_param": {
                 "value": true
               }
@@ -586,7 +586,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Cooking": {
+            "FieldNotes_Assist_Cooking": {
               "custom_action_param": {
                 "value": false
               }
@@ -605,7 +605,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Crafting": {
+            "FieldNotes_Assist_Crafting": {
               "custom_action_param": {
                 "value": true
               }
@@ -616,7 +616,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Crafting": {
+            "FieldNotes_Assist_Crafting": {
               "custom_action_param": {
                 "value": false
               }
@@ -635,7 +635,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_FertilizerReminder": {
+            "FieldNotes_Assist_FertilizerReminder": {
               "custom_action_param": {
                 "value": true
               }
@@ -646,7 +646,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_FertilizerReminder": {
+            "FieldNotes_Assist_FertilizerReminder": {
               "custom_action_param": {
                 "value": false
               }
@@ -665,7 +665,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Footprints": {
+            "FieldNotes_Assist_Footprints": {
               "custom_action_param": {
                 "value": true
               }
@@ -676,7 +676,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Footprints": {
+            "FieldNotes_Assist_Footprints": {
               "custom_action_param": {
                 "value": false
               }
@@ -695,7 +695,7 @@
           "name": "Yes",
           "label": "$option.common.on",
           "pipeline_override": {
-            "MaaPetit_Assist_Encyclopedia": {
+            "FieldNotes_Assist_Encyclopedia": {
               "custom_action_param": {
                 "value": true
               }
@@ -706,7 +706,7 @@
           "name": "No",
           "label": "$option.common.off",
           "pipeline_override": {
-            "MaaPetit_Assist_Encyclopedia": {
+            "FieldNotes_Assist_Encyclopedia": {
               "custom_action_param": {
                 "value": false
               }

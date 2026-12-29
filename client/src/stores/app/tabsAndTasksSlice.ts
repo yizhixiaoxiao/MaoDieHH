@@ -16,7 +16,7 @@ import type {
   OptionValue,
   SelectedTask,
 } from '@/types/interface';
-import { getMxuSpecialTask } from '@/types/specialTasks';
+import { getFncoreSpecialTask } from '@/types/specialTasks';
 import {
   getPretaskItems,
   buildPretaskDef,
@@ -384,8 +384,8 @@ export function createTabsAndTasksSlice(set: AppStore['setState'], get: AppStore
       }));
     },
 
-    // 通用 MXU 特殊任务添加函数
-    addMxuSpecialTask: (
+    // 通用 FN 特殊任务添加函数
+    addFncoreSpecialTask: (
       instanceId: string,
       taskName: string,
       initialValues?: Record<string, string>,
@@ -397,7 +397,7 @@ export function createTabsAndTasksSlice(set: AppStore['setState'], get: AppStore
       },
     ) => {
       // 从注册表获取特殊任务定义
-      const specialTask = getMxuSpecialTask(taskName);
+      const specialTask = getFncoreSpecialTask(taskName);
 
       if (!specialTask) {
         loggers.task.warn(`未找到特殊任务定义: ${taskName}`);
@@ -912,8 +912,8 @@ export function createTabsAndTasksSlice(set: AppStore['setState'], get: AppStore
           customName: t.customName,
           enabled: t.enabled,
           enabledByController: t.enabledByController ? { ...t.enabledByController } : undefined,
-          // 内置任务的选项由 MXU 单独定义，按项目选项清理会把它们全部丢弃。
-          optionValues: getMxuSpecialTask(t.taskName)
+          // 内置任务的选项由 FN 单独定义，按项目选项清理会把它们全部丢弃。
+          optionValues: getFncoreSpecialTask(t.taskName)
             ? { ...t.optionValues }
             : restoreOptionValuesFromConfig(t.optionValues, pi, pi?.name),
           expanded: t.expanded ?? false,

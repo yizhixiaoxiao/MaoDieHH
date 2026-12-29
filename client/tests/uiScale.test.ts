@@ -4,7 +4,7 @@ import { restoreUiScale, useUiScaleStore } from '@/stores/uiScaleStore';
 const setZoom = vi.hoisted(() => vi.fn());
 vi.mock('@tauri-apps/api/webview', () => ({ getCurrentWebview: () => ({ setZoom }) }));
 
-const key = 'maapetit.mainWindowScale';
+const key = 'fnagent.mainWindowScale';
 const apply = useUiScaleStore.getState().apply;
 
 beforeEach(() => {

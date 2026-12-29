@@ -20,7 +20,7 @@ vi.mock('dompurify', async (importOriginal) => {
   };
 });
 
-const storageKey = 'mxu.runtime-logs.v1';
+const storageKey = 'fncore.runtime-logs.v1';
 const contents = new Map<string, string>();
 const localStorage = {
   getItem: (key: string) => contents.get(key) ?? null,

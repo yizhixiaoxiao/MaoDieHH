@@ -44,7 +44,7 @@ export function CookingMaterialPicker({ options, ariaLabel, disabled, onChange }
         <div
           ref={menuRef} id={id} role="group" aria-label={ariaLabel} data-mp-select-menu="true"
           style={{ top: position.top, bottom: position.bottom, left: position.left, width: position.width, maxHeight: position.maxHeight }}
-          className={clsx('mxu-overlay-surface fixed flex flex-col rounded-panel border border-border-strong bg-bg-elevated p-1 text-xs shadow-[var(--mp-shadow-popover)]', portalZClass)}
+          className={clsx('fncore-overlay-surface fixed flex flex-col rounded-panel border border-border-strong bg-bg-elevated p-1 text-xs shadow-[var(--mp-shadow-popover)]', portalZClass)}
         >
           <input
             type="search" className="mp-input mp-control-sm mb-1 shrink-0" value={query}

@@ -1,5 +1,5 @@
 import type { ActionConfig, Instance, OptionDefinition, ProjectInterface, SelectedTask } from '@/types/interface';
-import type { MxuConfig } from '@/types/config';
+import type { FncoreConfig } from '@/types/config';
 import { isTauri } from '@/utils/paths';
 
 export const SEALED_SECRET_PREFIX = 'enc:v2:';
@@ -64,7 +64,7 @@ export interface SecretLockStatus {
 }
 
 export interface OpenConfigResponse {
-  config: MxuConfig;
+  config: FncoreConfig;
   lockedSecrets: LockedSecretEntry[];
   storeError?: string | null;
 }
@@ -343,8 +343,8 @@ export function stripLockedSecretsFromTask(
       ...(optVal.encryptedValues ? { encryptedValues: { ...optVal.encryptedValues } } : {}),
     };
 
-    if (optKey === '__MXU_WEBHOOK_OPTION__' || optKey === '__MXU_LAUNCH_OPTION__') {
-      const field = optKey === '__MXU_WEBHOOK_OPTION__' ? 'url' : 'args';
+    if (optKey === '__FN_WEBHOOK_OPTION__' || optKey === '__FN_LAUNCH_OPTION__') {
+      const field = optKey === '__FN_WEBHOOK_OPTION__' ? 'url' : 'args';
       if (
         isSpecialTaskLocked(lockedSecrets, instanceId, task.id, optKey) ||
         isDesktopSealedSecretValue(nextVal.values[field])
@@ -408,14 +408,14 @@ export function stripPlaintextSecretsForDegradedImport(
     for (const [optKey, optVal] of Object.entries(task.optionValues)) {
       if (optVal.type !== 'input') continue;
       let nextVal = optVal;
-      if (optKey === '__MXU_WEBHOOK_OPTION__' && nextVal.values?.url) {
+      if (optKey === '__FN_WEBHOOK_OPTION__' && nextVal.values?.url) {
         taskChanged = true;
         stripped = true;
         nextVal = {
           ...nextVal,
           values: { ...nextVal.values, url: '' },
         };
-      } else if (optKey === '__MXU_LAUNCH_OPTION__' && nextVal.values?.args) {
+      } else if (optKey === '__FN_LAUNCH_OPTION__' && nextVal.values?.args) {
         taskChanged = true;
         stripped = true;
         nextVal = {
@@ -519,8 +519,8 @@ export function findLockedRunBlocker(
         }
         if (optVal.type !== 'input') continue;
         if (
-          (optKey === '__MXU_WEBHOOK_OPTION__' && isDesktopSealedSecretValue(optVal.values?.url)) ||
-          (optKey === '__MXU_LAUNCH_OPTION__' && isDesktopSealedSecretValue(optVal.values?.args))
+          (optKey === '__FN_WEBHOOK_OPTION__' && isDesktopSealedSecretValue(optVal.values?.url)) ||
+          (optKey === '__FN_LAUNCH_OPTION__' && isDesktopSealedSecretValue(optVal.values?.args))
         ) {
           return {
             kind: 'specialTask',

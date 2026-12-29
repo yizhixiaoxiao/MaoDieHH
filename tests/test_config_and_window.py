@@ -6,10 +6,10 @@ from pathlib import Path
 import re
 import unittest
 
-from maapetit.agent import game_keys
+from fnagent.agent import game_keys
 import incremental
 import publish_release
-from maapetit.agent import start_game
+from fnagent.agent import start_game
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,7 +45,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
                 self.assertIn(option, all_options, f"{context} references unknown option {option!r}")
 
         self.assertNotIn("fishing_spot", all_tasks)
-        self.assertNotIn("MaaPetit_Fishing", pipeline_entries)
+        self.assertNotIn("FieldNotes_Fishing", pipeline_entries)
         self.assertNotIn("Fishing", {p["name"] for p in presets})
         pond, = (p for p in presets if p["name"] == "InlandLakeFishing")
         self.assertEqual(pond["task"], [
@@ -92,7 +92,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         class _FakeContext:
             def get_node_data(self, name: str):
                 called.append(name)
-                if name == "MaaPetit_Key_Skip":
+                if name == "FieldNotes_Key_Skip":
                     return {"action": {"param": {"custom_action_param": {"key": "space"}}}}
                 return None
 
@@ -102,7 +102,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         self.assertEqual(called, [])
 
         self.assertEqual(keys.get("skip"), game_keys.Binding("key", 32))
-        self.assertEqual(called, ["MaaPetit_Key_Skip"])
+        self.assertEqual(called, ["FieldNotes_Key_Skip"])
 
         pipeline_nodes = game_keys._pipeline_key_nodes()
         self.assertIsNotNone(pipeline_nodes)
@@ -118,12 +118,12 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         interface = json.loads((ROOT / "interface.json").read_text(encoding="utf-8"))
         iface_re = re.compile(interface["controller"][0]["win32"]["window_regex"])
 
-        close_src = (ROOT / "src" / "maapetit" / "agent" / "action" / "close_game.py").read_text(encoding="utf-8")
+        close_src = (ROOT / "src" / "fnagent" / "agent" / "action" / "close_game.py").read_text(encoding="utf-8")
         close_match = re.search(r'TITLE_PATTERN\s*=\s*re\.compile\(r"([^"]+)"\)', close_src)
         self.assertIsNotNone(close_match)
         close_re = re.compile(close_match.group(1))
 
-        ctrl_src = (ROOT / "src" / "maapetit" / "agent" / "navigation" / "controller.py").read_text(encoding="utf-8")
+        ctrl_src = (ROOT / "src" / "fnagent" / "agent" / "navigation" / "controller.py").read_text(encoding="utf-8")
         ctrl_match = re.search(r're\.fullmatch\(r"([^"]+)",\s*title\.value\)', ctrl_src)
         self.assertIsNotNone(ctrl_match)
         ctrl_re = re.compile(ctrl_match.group(1))
@@ -138,7 +138,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         ]
         bad_titles = [
             "",
-            "MaaPetit",
+            "FieldNotes",
             "PetitPlanet Launcher",
             "Petit Planet - Wiki",
             "星布谷地助手",
@@ -176,7 +176,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         import os
 
         prev_repo = os.environ.get("GITHUB_REPOSITORY")
-        os.environ["GITHUB_REPOSITORY"] = "architect9331/MaaPetit"
+        os.environ["GITHUB_REPOSITORY"] = "architect9331/FieldNotes"
         try:
             notes = publish_release.release_notes("0.1.11", "v0.1.11", "deadbeef")
         finally:
@@ -184,9 +184,9 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
                 os.environ.pop("GITHUB_REPOSITORY", None)
             else:
                 os.environ["GITHUB_REPOSITORY"] = prev_repo
-        self.assertIn("MaaPetit-v0.1.11-win-x86_64.zip", notes)
+        self.assertIn("FieldNotes-v0.1.11-win-x86_64.zip", notes)
         self.assertIn("| Windows |", notes)
-        self.assertIn("releases/download/v0.1.11/MaaPetit-v0.1.11-win-x86_64.zip", notes)
+        self.assertIn("releases/download/v0.1.11/FieldNotes-v0.1.11-win-x86_64.zip", notes)
         self.assertIn(".patch.zip", notes)
 
     def test_tauri_startup_avoids_local_appdata_dependencies(self) -> None:
@@ -221,7 +221,7 @@ class TestConfigAndWindowConsistency(unittest.TestCase):
         h_a = "a" * 64
         h_b = "b" * 64
         snap = incremental.validate_snapshot(
-            {"version": "0.1.17-beta.1", "files": {"interface.json": h_a, "MaaPetit.exe": h_b}}
+            {"version": "0.1.17-beta.1", "files": {"interface.json": h_a, "FieldNotes.exe": h_b}}
         )
         self.assertEqual(snap["version"], "0.1.17-beta.1")
 

@@ -1,6 +1,6 @@
 {
-  "MaaPetit_MusicPlay": {
+  "FieldNotes_MusicPlay": {
     "action": "Custom",
-    "custom_action": "maapetit.music_play"
+    "custom_action": "fnagent.music_play"
   }
 }

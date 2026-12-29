@@ -8,7 +8,7 @@ import type { AppState } from '@/stores/types';
 import type { SavedInstance } from '@/types/config';
 import type { OptionValue, ProjectInterface } from '@/types/interface';
 import { isPretaskName } from '@/types/pretasks';
-import { isMxuSpecialTask } from '@/types/specialTasks';
+import { isFncoreSpecialTask } from '@/types/specialTasks';
 import { isTaskAvailable } from '@/utils/developerTasks';
 import { isStartGameTaskName } from '@/utils/startGameTask';
 import type { TabExportPayload } from '@/utils/tabExportImport';
@@ -23,7 +23,7 @@ type Context = {
 function isHelper(name: string) {
   return (
     isPretaskName(name) ||
-    isMxuSpecialTask(name) ||
+    isFncoreSpecialTask(name) ||
     isStartGameTaskName(name) ||
     name === 'close_game'
   );
@@ -32,7 +32,7 @@ function isHelper(name: string) {
 /** Keep the original object when no migration was necessary. Never auto-select pond fishing. */
 export function migrateSpotFlow<T extends Flow>(flow: T, context: Context): T {
   const { projectInterface: pi, globalOptionValues, devMode } = context;
-  if (pi?.name !== 'MaaPetit' || pi.task.some((task) => task.name === 'fishing_spot')) return flow;
+  if (pi?.name !== 'FieldNotes' || pi.task.some((task) => task.name === 'fishing_spot')) return flow;
   if (!flow.tasks.some((task) => task.taskName === 'fishing_spot')) return flow;
 
   // 迁移早于常规导入的勾选恢复。最近关闭和分享导入也需要保留本次判断所用的勾选值。

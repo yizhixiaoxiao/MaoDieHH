@@ -28,7 +28,7 @@ vi.mock('@/services/configService', () => ({
 
 const testInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'MaaPetit',
+  name: 'FieldNotes',
   controller: [
     { name: 'petit_windows', type: 'Win32' },
     { name: 'petit_macos', type: 'MacOS' },
@@ -36,13 +36,13 @@ const testInterface: ProjectInterface = {
   resource: [{ name: 'default', path: ['./resource'] }],
   agent: {
     child_exec: './python/python.exe',
-    child_args: ['-u', '-m', 'maapetit.agent'],
+    child_args: ['-u', '-m', 'fnagent.agent'],
   },
   task: [
     {
       name: 'start_game',
       label: '启动游戏',
-      entry: 'MaaPetit_StartGame',
+      entry: 'FieldNotes_StartGame',
       group: ['game_control'],
       controller: ['petit_windows', 'petit_macos'],
       option: ['StartGameProgram', 'StartGameTimeout'],
@@ -51,14 +51,14 @@ const testInterface: ProjectInterface = {
     {
       name: 'claim_mail',
       label: '领取飞件箱',
-      entry: 'MaaPetit_ClaimMail',
+      entry: 'FieldNotes_ClaimMail',
       group: ['routine'],
       default_check: true,
     },
     {
       name: 'close_game',
       label: '关闭游戏',
-      entry: 'MaaPetit_CloseGame',
+      entry: 'FieldNotes_CloseGame',
       group: ['game_control'],
       default_check: false,
     },
@@ -72,7 +72,7 @@ const testInterface: ProjectInterface = {
       type: 'input',
       inputs: [{ name: 'seconds', default: '900', pipeline_type: 'int' }],
       pipeline_override: {
-        MaaPetit_StartGame: { custom_action_param: { timeout: '{seconds}' } },
+        FieldNotes_StartGame: { custom_action_param: { timeout: '{seconds}' } },
       },
     },
   },
@@ -92,13 +92,13 @@ describe('startGameTask helpers & legacy migration', () => {
 
   it('recognizes canonical and legacy pretask names for start_game', () => {
     expect(isStartGameTaskName('start_game')).toBe(true);
-    expect(isStartGameTaskName('__MXU_PRETASK__start_game')).toBe(true);
-    expect(isStartGameTaskName('__MXU_PRETASK__start_game_macos')).toBe(true);
+    expect(isStartGameTaskName('__FN_PRETASK__start_game')).toBe(true);
+    expect(isStartGameTaskName('__FN_PRETASK__start_game_macos')).toBe(true);
     expect(isStartGameTaskName('close_game')).toBe(false);
     expect(isStartGameTaskName(undefined)).toBe(false);
 
-    expect(normalizeLegacyTaskName('__MXU_PRETASK__start_game')).toBe('start_game');
-    expect(normalizeLegacyTaskName('__MXU_PRETASK__start_game_macos')).toBe('start_game');
+    expect(normalizeLegacyTaskName('__FN_PRETASK__start_game')).toBe('start_game');
+    expect(normalizeLegacyTaskName('__FN_PRETASK__start_game_macos')).toBe('start_game');
     expect(normalizeLegacyTaskName('start_game')).toBe('start_game');
     expect(normalizeLegacyTaskName('claim_mail')).toBe('claim_mail');
   });
@@ -125,7 +125,7 @@ describe('startGameTask helpers & legacy migration', () => {
     );
     expect(cmd.program).toBe('./python/python.exe');
     expect(cmd.timeout).toBe(240);
-    expect(cmd.args.slice(0, 2)).toEqual(['-m', 'maapetit.agent.start_game']);
+    expect(cmd.args.slice(0, 2)).toEqual(['-m', 'fnagent.agent.start_game']);
     expect(JSON.parse(cmd.args[2])).toEqual({
       StartGameProgram: { path: 'D:/Game/launcher.exe' },
       StartGameTimeout: { seconds: '240' },
@@ -162,7 +162,7 @@ describe('startGameTask helpers & legacy migration', () => {
             { id: 't2', taskName: 'close_game', enabled: true, optionValues: {} },
             {
               id: 't3',
-              taskName: '__MXU_PRETASK__start_game',
+              taskName: '__FN_PRETASK__start_game',
               enabled: true,
               optionValues: {
                 StartGameProgram: { type: 'input', values: { path: 'C:/HYP/launcher.exe' } },
@@ -180,7 +180,7 @@ describe('startGameTask helpers & legacy migration', () => {
           tasks: [
             {
               id: 't-mac',
-              taskName: '__MXU_PRETASK__start_game_macos',
+              taskName: '__FN_PRETASK__start_game_macos',
               enabled: true,
               optionValues: {
                 StartGameTimeout: { type: 'input', values: { seconds: '180' } },
@@ -224,7 +224,7 @@ describe('startGameTask helpers & legacy migration', () => {
           },
           {
             id: 't2',
-            taskName: '__MXU_PRETASK__start_game',
+            taskName: '__FN_PRETASK__start_game',
             enabled: true,
             expanded: false,
             optionValues: {
@@ -234,7 +234,7 @@ describe('startGameTask helpers & legacy migration', () => {
           },
           {
             id: 't3',
-            taskName: '__MXU_PRETASK__start_game_macos',
+            taskName: '__FN_PRETASK__start_game_macos',
             enabled: false,
             expanded: false,
             optionValues: {
@@ -246,13 +246,13 @@ describe('startGameTask helpers & legacy migration', () => {
         connected: false,
         resourceLoaded: false,
       },
-      'MaaPetit',
+      'FieldNotes',
       undefined,
       undefined,
       testInterface.option,
     );
 
-    const decoded = await importTabConfigFromText('MaaPetit', exported);
+    const decoded = await importTabConfigFromText('FieldNotes', exported);
     expect(decoded.tabName).toBe('旧版重启流');
     expect(decoded.payload.selectedTasks.map((t) => t.taskName)).toEqual([
       'close_game',
@@ -272,7 +272,7 @@ describe('startGameTask helpers & legacy migration', () => {
         },
         {
           id: 'raw-2',
-          taskName: '__MXU_PRETASK__start_game',
+          taskName: '__FN_PRETASK__start_game',
           enabled: true,
           optionValues: {
             StartGameProgram: { type: 'input', values: { path: 'D:/HYP/launcher.exe' } },
@@ -281,7 +281,7 @@ describe('startGameTask helpers & legacy migration', () => {
         },
         {
           id: 'raw-3',
-          taskName: '__MXU_PRETASK__start_game_macos',
+          taskName: '__FN_PRETASK__start_game_macos',
           enabled: true,
           optionValues: {
             StartGameTimeout: { type: 'input', values: { seconds: '240' } },
@@ -289,7 +289,7 @@ describe('startGameTask helpers & legacy migration', () => {
         },
       ],
       testInterface,
-      'MaaPetit',
+      'FieldNotes',
     );
     expect(tasks.map((t) => t.taskName)).toEqual(['close_game', 'start_game', 'start_game']);
     expect(tasks[1].optionValues.StartGameProgram).toEqual({
@@ -322,8 +322,8 @@ describe('startGameTask helpers & legacy migration', () => {
         'petit_windows',
         'default',
       ),
-    ) as Array<{ MaaPetit_StartGame?: { custom_action_param?: { timeout?: unknown } } }>;
-    expect(emptyTimeoutOverride[0]?.MaaPetit_StartGame?.custom_action_param?.timeout).toBe(900);
+    ) as Array<{ FieldNotes_StartGame?: { custom_action_param?: { timeout?: unknown } } }>;
+    expect(emptyTimeoutOverride[0]?.FieldNotes_StartGame?.custom_action_param?.timeout).toBe(900);
 
     const minFilledInterface: ProjectInterface = {
       ...testInterface,

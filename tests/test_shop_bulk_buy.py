@@ -9,9 +9,9 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from maapetit.agent.network_recovery import NetworkRecovered
-from maapetit.agent.action import shop_bulk_buy as shop_bulk_buy_mod
-from maapetit.agent.action.shop_bulk_buy import (
+from fnagent.agent.network_recovery import NetworkRecovered
+from fnagent.agent.action import shop_bulk_buy as shop_bulk_buy_mod
+from fnagent.agent.action.shop_bulk_buy import (
     ITEM_CN_NAME,
     ITEM_ORDER,
     ShopBulkBuyAction,
@@ -19,8 +19,8 @@ from maapetit.agent.action.shop_bulk_buy import (
     _parse_shop_params,
     run_shop_bulk_buy,
 )
-from maapetit.agent.cooking_vision import CookingVision
-from maapetit.agent.daily.runtime import OCRHit
+from fnagent.agent.cooking_vision import CookingVision
+from fnagent.agent.daily.runtime import OCRHit
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -606,7 +606,7 @@ class TestShopBulkBuy(unittest.TestCase):
             clock["t"] += 0.25
             return clock["t"]
 
-        with patch("maapetit.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick):
+        with patch("fnagent.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick):
             res_ok = run_shop_bulk_buy(
                 rt_slow,
                 {"from_ui": True, "items": {"meat": True, "egg": True, "milk": True}, "loops": 2},
@@ -705,7 +705,7 @@ class TestShopBulkBuy(unittest.TestCase):
             clock["t"] += 0.8
             return clock["t"]
 
-        with patch("maapetit.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick_fast):
+        with patch("fnagent.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick_fast):
             res_vanish = run_shop_bulk_buy(
                 rt_vanish,
                 {"from_ui": True, "items": {"meat": True, "egg": False, "milk": False}, "loops": 2},
@@ -719,7 +719,7 @@ class TestShopBulkBuy(unittest.TestCase):
 
         # 4. Coin insufficient timeout returns succeeded=False (not True)
         rt_ins = self._make_runtime(grid, reward, modals, stuck_modal_insufficient=True)
-        with patch("maapetit.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick_fast):
+        with patch("fnagent.agent.action.shop_bulk_buy.task_time.monotonic", side_effect=_tick_fast):
             res_ins = run_shop_bulk_buy(
                 rt_ins,
                 {"from_ui": True, "items": {"meat": True, "egg": False, "milk": False}, "loops": 1},
@@ -921,7 +921,7 @@ class TestShopBulkBuy(unittest.TestCase):
         }
         fresh_vision = ShopBulkBuyVision()
         rt = self._make_runtime(grid, reward, modals)
-        with patch("maapetit.agent.action.shop_bulk_buy.CookingVision", wraps=CookingVision) as cv_cls:
+        with patch("fnagent.agent.action.shop_bulk_buy.CookingVision", wraps=CookingVision) as cv_cls:
             res = run_shop_bulk_buy(
                 rt,
                 {"from_ui": True, "items": {"meat": True, "egg": True, "milk": False}, "loops": 2},
@@ -934,14 +934,14 @@ class TestShopBulkBuy(unittest.TestCase):
         rt_spy = self._make_runtime(grid, reward, modals)
         argv = SimpleNamespace(
             custom_action_param='{"from_ui": true, "items": {"meat": true}, "loops": 1}',
-            node_name="MaaPetit_ShopBulkBuy",
+            node_name="FieldNotes_ShopBulkBuy",
         )
         action = ShopBulkBuyAction()
         with (
-            patch("maapetit.agent.action.shop_bulk_buy.Runtime", return_value=rt_spy) as rt_cls,
-            patch("maapetit.agent.action.shop_bulk_buy.NetworkReconnectGuard.from_context", return_value=None) as ng_cls,
-            patch("maapetit.agent.action.shop_bulk_buy.record_task_metrics") as metrics_mock,
-            patch("maapetit.agent.action.shop_bulk_buy.CookingVision", return_value=self.cooking_vision),
+            patch("fnagent.agent.action.shop_bulk_buy.Runtime", return_value=rt_spy) as rt_cls,
+            patch("fnagent.agent.action.shop_bulk_buy.NetworkReconnectGuard.from_context", return_value=None) as ng_cls,
+            patch("fnagent.agent.action.shop_bulk_buy.record_task_metrics") as metrics_mock,
+            patch("fnagent.agent.action.shop_bulk_buy.CookingVision", return_value=self.cooking_vision),
         ):
             ok = ShopBulkBuyAction.run.__wrapped__(action, SimpleNamespace(), argv)
         self.assertTrue(ok)

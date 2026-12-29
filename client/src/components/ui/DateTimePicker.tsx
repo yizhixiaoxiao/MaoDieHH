@@ -204,7 +204,7 @@ export function DateTimePicker({ value, onChange, label, triggerIcon, tooltip, r
     {visible && createPortal(
       <div className={hasWallpaper ? 'has-background-image' : undefined}>
         <div id={id} ref={menuRef} role="dialog" aria-label={caption}
-          className={'mp-date-popup mxu-overlay-surface ' + portalZClass} onKeyDown={handleKeys}
+          className={'mp-date-popup fncore-overlay-surface ' + portalZClass} onKeyDown={handleKeys}
           style={{ top: tight ? '50%' : position.top, bottom: tight ? undefined : position.bottom,
             translate: tight ? '0 -50%' : undefined, left: position.left, width: position.width,
             maxHeight: tight ? 'calc(100dvh - 80px)' : position.maxHeight,

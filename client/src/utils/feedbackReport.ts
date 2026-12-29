@@ -6,7 +6,7 @@ import { feedbackNotificationSecrets, sanitizeNotificationText } from './notific
 import { STARTUP_FREE_NOTICE_LOG_ID } from './runtimeLogPersistence';
 
 export const feedbackUrl =
-  'https://github.com/architect9331/MaaPetit/issues/new?template=bug_report.yml';
+  'https://github.com/architect9331/FieldNotes/issues/new?template=bug_report.yml';
 
 const reportRadius = 10;
 const recentLimit = 2 * reportRadius + 1;
@@ -93,8 +93,8 @@ export function captureFeedback(
   const values = new Map(context.entries.map(({ key, value }) => [key, value]));
   const system = ['os', 'osVersion', 'arch'].map((key) => values.get(key)).filter(Boolean).join(' ');
   const environment = [
-    ['MaaPetit', values.get('projectVersion')],
-    ['MXU', values.get('clientVersion')],
+    ['FieldNotes', values.get('projectVersion')],
+    ['FN', values.get('clientVersion')],
     ['MaaFramework', values.get('maafwVersion')],
     ['OS', system],
     ['Elevated', values.get('elevated')],

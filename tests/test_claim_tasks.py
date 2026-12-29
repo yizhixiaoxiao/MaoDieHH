@@ -8,8 +8,8 @@ from unittest import mock
 
 import numpy as np
 
-from maapetit.agent.action import claim_tasks
-from maapetit.agent.claim_assist import (
+from fnagent.agent.action import claim_tasks
+from fnagent.agent.claim_assist import (
     ENCYCLOPEDIA_HEADER_ROI,
     ENCYCLOPEDIA_RETURN_PT,
     ENCYCLOPEDIA_SETTLE_CONFIRM_ROI,

@@ -13,11 +13,11 @@
     },
     {
       "name": "literal sentinel keys",
-      "body": "{\"__MXU_PH_TITLE__\":\"{content}\",\"__MXU_PH_CONTENT__\":\"{time}\",\"__MXU_PH_TIME__\":\"{title}\"}",
+      "body": "{\"__FN_PH_TITLE__\":\"{content}\",\"__FN_PH_CONTENT__\":\"{time}\",\"__FN_PH_TIME__\":\"{title}\"}",
       "expected": {
-        "__MXU_PH_TITLE__": "body\\{title} {content} {time}\t🦀",
-        "__MXU_PH_CONTENT__": "2026-12-21 10:00:00",
-        "__MXU_PH_TIME__": "title \"one\" → {time}\r\n🐟"
+        "__FN_PH_TITLE__": "body\\{title} {content} {time}\t🦀",
+        "__FN_PH_CONTENT__": "2026-12-21 10:00:00",
+        "__FN_PH_TIME__": "title \"one\" → {time}\r\n🐟"
       }
     },
     {

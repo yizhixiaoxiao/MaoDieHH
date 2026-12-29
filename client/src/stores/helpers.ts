@@ -404,12 +404,12 @@ export const isBackgroundModeEnabled = (
   return false;
 };
 
-/** 判断任务在后台运行模式下是否允许执行（MXU 内置/前置任务及纯界面领奖任务允许，3D 寻路/钓鱼等仅限前台） */
+/** 判断任务在后台运行模式下是否允许执行（FN 内置/前置任务及纯界面领奖任务允许，3D 寻路/钓鱼等仅限前台） */
 export const isTaskBackgroundAllowed = (
   taskName: string | undefined,
   backgroundMode: boolean,
 ): boolean => {
   if (!backgroundMode || !taskName) return true;
-  if (taskName.startsWith('__MXU_')) return true;
+  if (taskName.startsWith('__FN_')) return true;
   return BACKGROUND_SUPPORTED_TASKS.has(taskName);
 };

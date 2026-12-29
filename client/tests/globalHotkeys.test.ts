@@ -195,7 +195,7 @@ describe('focused desktop task shortcuts', () => {
       constructor(type: string, init: CustomEventInit) { super(type); this.detail = init.detail; }
     });
     events = [];
-    for (const type of ['mxu-start-tasks', 'mxu-stop-tasks']) {
+    for (const type of ['fncore-start-tasks', 'fncore-stop-tasks']) {
       doc.addEventListener(type, () => events.push(type));
     }
     const { createRoot } = await import('react-dom/client');
@@ -235,7 +235,7 @@ describe('focused desktop task shortcuts', () => {
       instances: [{ ...initialState.instances[0], isRunning: true }],
     }));
     expect(press('F11', sprint)).toBe(true);
-    expect(events).toEqual(['mxu-stop-tasks']);
+    expect(events).toEqual(['fncore-stop-tasks']);
   });
 
   it('registers and releases Shift+Fn aliases incrementally when running toggles without cycling primary hotkeys', async () => {
@@ -261,7 +261,7 @@ describe('focused desktop task shortcuts', () => {
     expect(press('s', { ctrlKey: false, metaKey: true })).toBe(true);
     expect(press('d')).toBe(true);
     expect(press('i', { shiftKey: true })).toBe(true);
-    expect(events).toEqual(['mxu-start-tasks', 'mxu-stop-tasks']);
+    expect(events).toEqual(['fncore-start-tasks', 'fncore-stop-tasks']);
   });
 
   it('falls back only for the key whose native registration failed', async () => {
@@ -270,7 +270,7 @@ describe('focused desktop task shortcuts', () => {
     await vi.waitFor(() => expect(useAppStore.getState().globalHotkeyError?.combo).toBe('Ctrl+S'));
     expect(press('p', { shiftKey: true })).toBe(true);
     expect(press('s')).toBe(true);
-    expect(events).toEqual(['mxu-stop-tasks']);
+    expect(events).toEqual(['fncore-stop-tasks']);
   });
 
   it('leaves Ctrl+F to Settings search and restores the binding on the main page', async () => {
@@ -280,7 +280,7 @@ describe('focused desktop task shortcuts', () => {
     expect(events).toEqual([]);
     useAppStore.setState({ currentPage: 'main' });
     expect(press('f')).toBe(true);
-    expect(events).toEqual(['mxu-stop-tasks']);
+    expect(events).toEqual(['fncore-stop-tasks']);
   });
 
   it('keeps the existing Web behavior for browser combinations', async () => {

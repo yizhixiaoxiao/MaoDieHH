@@ -15,9 +15,9 @@ vi.mock('@/utils/paths', async () => {
 
 import { setCredential, deleteCredential } from '@/services/credentialService';
 import { refreshConfiguration, saveConfig, configChange, needsConfigRefresh } from '@/services/configService';
-import type { MxuConfig } from '@/types/config';
+import type { FncoreConfig } from '@/types/config';
 
-const config: MxuConfig = { version: '1.0', instances: [], settings: { theme: 'light', language: 'system' } };
+const config: FncoreConfig = { version: '1.0', instances: [], settings: { theme: 'light', language: 'system' } };
 
 const receipt = (revision: number) => ({ revision, lockedSecrets: [] });
 
@@ -50,7 +50,7 @@ it('does not save Telegram or Bark credentials in browser storage on a failed de
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
   try {
     const telegram = { type: 'telegram' as const, id: 'tg', enabled: false, botToken: 'private', chatId: '123', messageThreadId: '' };
-    const bark = { type: 'bark' as const, id: 'bk', enabled: false, deviceKey: '', group: 'MaaPetit', level: 'active' as const };
+    const bark = { type: 'bark' as const, id: 'bk', enabled: false, deviceKey: '', group: 'FieldNotes', level: 'active' as const };
     const { defaultExternalNotificationSettings } = await import('@/types/config');
     for (const channel of [telegram, bark]) {
       const externalNotification = { ...defaultExternalNotificationSettings, configs: [channel] };

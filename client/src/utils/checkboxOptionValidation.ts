@@ -7,7 +7,7 @@ import type {
   SelectedTask,
 } from '@/types/interface';
 import { getPretaskItem, isPretaskName } from '@/types/pretasks';
-import { getMxuSpecialTask, isMxuSpecialTask } from '@/types/specialTasks';
+import { getFncoreSpecialTask, isFncoreSpecialTask } from '@/types/specialTasks';
 import type { TFunction } from 'i18next';
 import { findSwitchCase } from './optionHelpers';
 
@@ -49,7 +49,7 @@ export function formatCheckboxCountViolation(
   const selectedTask = violation.taskId
     ? tasks.find((task) => task.id === violation.taskId)
     : undefined;
-  const specialTask = selectedTask ? getMxuSpecialTask(selectedTask.taskName) : undefined;
+  const specialTask = selectedTask ? getFncoreSpecialTask(selectedTask.taskName) : undefined;
   const pretask =
     selectedTask && isPretaskName(selectedTask.taskName)
       ? getPretaskItem(projectInterface, selectedTask.taskName)
@@ -187,7 +187,7 @@ export function validateInstanceCheckboxCounts(
 
   const violations: CheckboxCountViolation[] = [];
   const ordinaryTasks = tasks.filter(
-    (task) => !isMxuSpecialTask(task.taskName) && !isPretaskName(task.taskName),
+    (task) => !isFncoreSpecialTask(task.taskName) && !isPretaskName(task.taskName),
   );
 
   if (
@@ -208,7 +208,7 @@ export function validateInstanceCheckboxCounts(
   }
 
   for (const task of tasks) {
-    const specialTask = getMxuSpecialTask(task.taskName);
+    const specialTask = getFncoreSpecialTask(task.taskName);
     if (specialTask) {
       violations.push(
         ...validateOptionKeys(

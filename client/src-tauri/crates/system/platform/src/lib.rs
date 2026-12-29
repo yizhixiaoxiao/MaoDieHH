@@ -36,7 +36,7 @@ pub fn build_user_agent() -> String {
         .get()
         .map(AsRef::as_ref)
         .unwrap_or("Headless");
-    format!("MXU/{} ({}; {}) {}", version, os, arch, runtime)
+    format!("FN/{} ({}; {}) {}", version, os, arch, runtime)
 }
 
 
@@ -51,9 +51,9 @@ pub fn build_user_agent() -> String {
 /// `JOB_OBJECT_LIMIT_BREAKAWAY_OK`），导致 `CreateProcessW` 返回
 /// `ERROR_ACCESS_DENIED (os error 5)`。
 ///
-/// 手动启动 MXU 时，MXU 不在任何 Job Object 中，该标志没有 Job 可脱离，
+/// 手动启动 FN 时，FN 不在任何 Job Object 中，该标志没有 Job 可脱离，
 /// 被 Windows 静默忽略，因此不会报错——但这只是巧合，不代表该标志真正生效。
-/// 计划任务启动时，MXU 被关在限制性 Job 中，该标志才真正触发错误。
+/// 计划任务启动时，FN 被关在限制性 Job 中，该标志才真正触发错误。
 ///
 /// `cmd /c` 本身已改变了 PPID 链，进程树隔离目的已达成，因此移除该标志。
 pub fn build_launch_command(

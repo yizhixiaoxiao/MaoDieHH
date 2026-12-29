@@ -40,9 +40,9 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
-from maapetit.agent.img_types import Frame
-from maapetit.agent.next.l2.cooking_resources import ICON_NAMES
-from maapetit.agent.next.l2.item_pictures import CELL, COMPARED, DISC_COLOURS, icon_picture
+from fnagent.agent.img_types import Frame
+from fnagent.agent.next.l2.cooking_resources import ICON_NAMES
+from fnagent.agent.next.l2.item_pictures import CELL, COMPARED, DISC_COLOURS, icon_picture
 
 type Icon = NDArray[np.integer[Any] | np.floating[Any]]
 
@@ -97,7 +97,7 @@ def fetch(name: str, path: str, offline: bool) -> Icon | None:
         return None
     for _ in range(3):
         try:
-            with urlopen(Request(WIKI + path, headers={"User-Agent": "MaaPetit-IconCache/1.0"}), timeout=25) as response:
+            with urlopen(Request(WIKI + path, headers={"User-Agent": "FieldNotes-IconCache/1.0"}), timeout=25) as response:
                 data = response.read(MAX_BYTES + 1)
         except OSError:
             continue

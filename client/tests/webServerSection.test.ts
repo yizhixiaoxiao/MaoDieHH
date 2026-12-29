@@ -37,67 +37,67 @@ describe('Web server addresses', () => {
   });
 
   it('displays actual bound port when fallback occurred without overwriting configured port', () => {
-    const fallbackInfo: WebServerInfo = { ...info, port: 12702 };
-    expect(getEffectivePortDisplay(fallbackInfo, 12701, false)).toEqual({
-      port: 12702,
-      fallbackFrom: 12701,
+    const fallbackInfo: WebServerInfo = { ...info, port: 18732 };
+    expect(getEffectivePortDisplay(fallbackInfo, 18731, false)).toEqual({
+      port: 18732,
+      fallbackFrom: 18731,
     });
-    expect(getEffectivePortDisplay(fallbackInfo, 12702, false)).toEqual({
-      port: 12702,
+    expect(getEffectivePortDisplay(fallbackInfo, 18732, false)).toEqual({
+      port: 18732,
       fallbackFrom: null,
     });
     expect(getEffectivePortDisplay(fallbackInfo, 12705, true)).toEqual({
       port: 12705,
       fallbackFrom: null,
     });
-    expect(getEffectivePortDisplay({ ...info, running: false, port: null }, 12701, false)).toEqual({
-      port: 12701,
+    expect(getEffectivePortDisplay({ ...info, running: false, port: null }, 18731, false)).toEqual({
+      port: 18731,
       fallbackFrom: null,
     });
     // Upward fallback is bounded by backend MAX_PORT_ATTEMPTS (10: configured..configured+9).
-    expect(getEffectivePortDisplay({ ...info, port: 12710 }, 12701, false)).toEqual({
+    expect(getEffectivePortDisplay({ ...info, port: 12710 }, 18731, false)).toEqual({
       port: 12710,
-      fallbackFrom: 12701,
+      fallbackFrom: 18731,
     });
-    expect(getEffectivePortDisplay({ ...info, port: 12711 }, 12701, false)).toEqual({
-      port: 12701,
+    expect(getEffectivePortDisplay({ ...info, port: 12711 }, 18731, false)).toEqual({
+      port: 18731,
       fallbackFrom: null,
     });
     // Configured port higher than running port (e.g. pending restart after remount) is never a fallback.
-    expect(getEffectivePortDisplay({ ...info, port: 12701 }, 12705, false)).toEqual({
+    expect(getEffectivePortDisplay({ ...info, port: 18731 }, 12705, false)).toEqual({
       port: 12705,
       fallbackFrom: null,
     });
   });
 
   it('keeps fallback port edits clean without spurious config writes or restart prompts', () => {
-    const fallbackInfo: WebServerInfo = { ...info, port: 12702 };
+    const fallbackInfo: WebServerInfo = { ...info, port: 18732 };
 
     // Focusing and blurring without changing the displayed fallback port is a no-op.
     expect(
       resolvePortInputCommit({
-        rawInput: '12702',
-        configuredPort: 12701,
+        rawInput: '18732',
+        configuredPort: 18731,
         info: fallbackInfo,
         portEditedByUser: false,
       }),
-    ).toEqual({ action: 'noop', nextInput: '12702' });
+    ).toEqual({ action: 'noop', nextInput: '18732' });
 
     // Invalid input resets back to the displayed effective port.
     expect(
       resolvePortInputCommit({
         rawInput: '99999',
-        configuredPort: 12701,
+        configuredPort: 18731,
         info: fallbackInfo,
         portEditedByUser: false,
       }),
-    ).toEqual({ action: 'reset', nextInput: '12702' });
+    ).toEqual({ action: 'reset', nextInput: '18732' });
 
     // Explicitly changing port to 12705 commits and requires restart.
     expect(
       resolvePortInputCommit({
         rawInput: '12705',
-        configuredPort: 12701,
+        configuredPort: 18731,
         info: fallbackInfo,
         portEditedByUser: false,
       }),
@@ -109,18 +109,18 @@ describe('Web server addresses', () => {
       needsRestart: true,
     });
 
-    // Reverting from 12705 back to the active running port 12702 clears the edit flag.
+    // Reverting from 12705 back to the active running port 18732 clears the edit flag.
     expect(
       resolvePortInputCommit({
-        rawInput: '12702',
+        rawInput: '18732',
         configuredPort: 12705,
         info: fallbackInfo,
         portEditedByUser: true,
       }),
     ).toEqual({
       action: 'commit',
-      nextInput: '12702',
-      nextConfiguredPort: 12702,
+      nextInput: '18732',
+      nextConfiguredPort: 18732,
       nextPortEdited: false,
       needsRestart: false,
     });

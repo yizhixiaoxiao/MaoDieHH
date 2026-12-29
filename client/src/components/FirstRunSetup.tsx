@@ -32,8 +32,8 @@ import type { PresetItem } from '@/types/interface';
 
 /** Raise this and the copy in App.tsx when the notice changes materially. */
 const SETUP_VERSION = 1;
-const REPO_URL = 'https://github.com/architect9331/MaaPetit';
-const WIZARD_TEMP_IDS_STORAGE_KEY = 'maapetit-first-run-wizard-ids';
+const REPO_URL = 'https://github.com/architect9331/FieldNotes';
+const WIZARD_TEMP_IDS_STORAGE_KEY = 'fnagent-first-run-wizard-ids';
 
 function readPersistedWizardIds(): string[] {
   try {
@@ -365,7 +365,7 @@ export function FirstRunSetup() {
       >
         <TitleBar />
         <div
-          className="mxu-overlay-surface flex flex-col w-full max-w-[700px] max-h-full rounded-xl border border-border bg-bg-elevated shadow-[var(--mp-shadow-dialog)] overflow-hidden outline-none focus:outline-none"
+          className="fncore-overlay-surface flex flex-col w-full max-w-[700px] max-h-full rounded-xl border border-border bg-bg-elevated shadow-[var(--mp-shadow-dialog)] overflow-hidden outline-none focus:outline-none"
         >
           <div
             data-testid="first-run-scroll-body"
@@ -420,7 +420,7 @@ export function FirstRunSetup() {
                       {!logoError ? (
                         <img
                           src="/favicon.png"
-                          alt="MaaPetit"
+                          alt="FieldNotes"
                           className="w-full h-full object-cover"
                           onError={() => setLogoError(true)}
                         />
@@ -433,7 +433,7 @@ export function FirstRunSetup() {
                         id="first-run-title"
                         className="text-title leading-tight font-semibold text-text-primary"
                       >
-                        {t('firstRun.welcomeTitle', '欢迎使用 MaaPetit')}
+                        {t('firstRun.welcomeTitle', '欢迎使用 FieldNotes')}
                       </h1>
                       <p className="text-body text-text-secondary mt-0.5 max-w-[420px]">
                         {t('firstRun.welcomeSubtitle', {

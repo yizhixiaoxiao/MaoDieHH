@@ -1,0 +1,1 @@
+"""FieldNotes custom recognition modules."""

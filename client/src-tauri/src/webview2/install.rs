@@ -40,7 +40,7 @@ fn get_arch_info() -> Result<(&'static str, &'static str), String> {
 
 /// 获取 WebView2 固定版本运行时的目录路径（exe 同级 cache 目录下）
 pub fn get_webview2_runtime_dir() -> Result<PathBuf, String> {
-    let project_dir = maapetit_storage::get_exe_directory()?;
+    let project_dir = fnagent_storage::get_exe_directory()?;
     Ok(project_dir.join("cache").join("webview2_runtime"))
 }
 
@@ -156,7 +156,7 @@ fn extract_cab_to_runtime(
     let expand_exe = get_expand_exe_path()?;
 
     let temp_dir = std::env::temp_dir();
-    let extract_temp = temp_dir.join(format!("mxu_webview2_extract_{}", std::process::id()));
+    let extract_temp = temp_dir.join(format!("fncore_webview2_extract_{}", std::process::id()));
 
     let _ = std::fs::remove_dir_all(&extract_temp);
     std::fs::create_dir_all(&extract_temp).map_err(|e| format!("创建临时目录失败: {}", e))?;

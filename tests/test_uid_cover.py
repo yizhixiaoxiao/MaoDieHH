@@ -9,13 +9,13 @@ from unittest.mock import MagicMock, patch
 import numpy as np
 import pytest
 
-from maapetit.agent import stats_accounts, uid_cover
-from maapetit.agent.action import glenn_food
-from maapetit.agent.action.tree_chopping_orchard import Controller
-from maapetit.agent.game_view import parse_game_frame
-from maapetit.agent.glenn_food_view import ShopView
-from maapetit.agent.stats_accounts import detect_account_key, uncovered_frame
-from maapetit.agent.task_control import TaskStopped
+from fnagent.agent import stats_accounts, uid_cover
+from fnagent.agent.action import glenn_food
+from fnagent.agent.action.tree_chopping_orchard import Controller
+from fnagent.agent.game_view import parse_game_frame
+from fnagent.agent.glenn_food_view import ShopView
+from fnagent.agent.stats_accounts import detect_account_key, uncovered_frame
+from fnagent.agent.task_control import TaskStopped
 
 ROOT = Path(__file__).resolve().parents[1]
 FRAME_POOL, DXGI_WINDOW, SCREEN_DC = 2, 8, 32
@@ -71,7 +71,7 @@ def behind(picture, shown=True):
 
 
 def test_the_cover_is_looked_up_by_the_class_the_client_registers():
-    source = ROOT / "client/src-tauri/crates/maapetit-maa/src/commands/uid_mask.rs"
+    source = ROOT / "client/src-tauri/crates/fnagent-maa/src/commands/uid_mask.rs"
     assert re.findall(r'const CLASS: .*w!\("(\w+)"\)', source.read_text(encoding="utf-8")) == [uid_cover.COVER_CLASS]
 
 
@@ -196,7 +196,7 @@ def test_a_refused_windows_call_gives_no_picture(failing, monkeypatch):
 def test_the_window_picture_leaves_out_the_window_on_top():
     from ctypes import c_int, windll, wintypes
 
-    from maapetit.agent.recipe_hint_window import (
+    from fnagent.agent.recipe_hint_window import (
         api, configure_dpi, destroy, restore_dpi, service_messages, show_window, u,
     )
 

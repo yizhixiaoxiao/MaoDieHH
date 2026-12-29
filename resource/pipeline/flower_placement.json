@@ -1,6 +1,6 @@
 {
-  "MaaPetit_FlowerPlacement": {
+  "FieldNotes_FlowerPlacement": {
     "action": "Custom",
-    "custom_action": "maapetit.flower_placement"
+    "custom_action": "fnagent.flower_placement"
   }
 }

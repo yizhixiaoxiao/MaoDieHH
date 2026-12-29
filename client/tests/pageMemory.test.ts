@@ -21,7 +21,7 @@ afterEach(() => {
 it('remembers the page the user was on in sessionStorage', () => {
   saveLastPage('flower');
 
-  expect(contents.get('mxu-last-page')).toBe('flower');
+  expect(contents.get('fncore-last-page')).toBe('flower');
   expect(loadLastPage()).toBe('flower');
 });
 
@@ -30,10 +30,10 @@ it('returns null when nothing was remembered', () => {
 });
 
 it('ignores page names that no longer exist', () => {
-  contents.set('mxu-last-page', 'removed-page');
+  contents.set('fncore-last-page', 'removed-page');
 
   expect(loadLastPage()).toBeNull();
-  expect(contents.has('mxu-last-page')).toBe(false);
+  expect(contents.has('fncore-last-page')).toBe(false);
 });
 
 it('accepts browser-reachable root pages', () => {
@@ -46,15 +46,15 @@ it('accepts browser-reachable root pages', () => {
 it('does not remember desktop-only pages in the browser', () => {
   saveLastPage('assist');
   saveLastPage('minigames');
-  expect(contents.has('mxu-last-page')).toBe(false);
+  expect(contents.has('fncore-last-page')).toBe(false);
 
-  contents.set('mxu-last-page', 'minigames');
+  contents.set('fncore-last-page', 'minigames');
   expect(loadLastPage()).toBeNull();
-  expect(contents.has('mxu-last-page')).toBe(false);
+  expect(contents.has('fncore-last-page')).toBe(false);
 
-  contents.set('mxu-last-page', 'album');
+  contents.set('fncore-last-page', 'album');
   expect(loadLastPage()).toBeNull();
-  expect(contents.has('mxu-last-page')).toBe(false);
+  expect(contents.has('fncore-last-page')).toBe(false);
 });
 
 it('rejects values that are not page names', () => {
@@ -75,12 +75,12 @@ it('forgets the page on request', () => {
 });
 
 it('is disabled in the Tauri desktop runtime', () => {
-  contents.set('mxu-last-page', 'flower');
+  contents.set('fncore-last-page', 'flower');
   vi.stubGlobal('window', { __TAURI__: {} });
 
   expect(loadLastPage()).toBeNull();
   expect(() => saveLastPage('settings')).not.toThrow();
-  expect(contents.get('mxu-last-page')).toBe('flower');
+  expect(contents.get('fncore-last-page')).toBe('flower');
   expect(() => clearLastPage()).not.toThrow();
 });
 

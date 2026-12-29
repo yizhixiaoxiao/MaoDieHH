@@ -10,10 +10,10 @@ from unittest.mock import Mock
 import cv2
 import numpy as np
 
-from maapetit.agent.daily.exploration import ARROW_ROI, DialogueDetector, Exploration, QUOTE_ROI
-from maapetit.agent.daily.runtime import Runtime
-from maapetit.agent import fishing_vision as fv_mod
-from maapetit.agent.game_view import (
+from fnagent.agent.daily.exploration import ARROW_ROI, DialogueDetector, Exploration, QUOTE_ROI
+from fnagent.agent.daily.runtime import Runtime
+from fnagent.agent import fishing_vision as fv_mod
+from fnagent.agent.game_view import (
     DisplayProfile,
     GameFrameSizeError,
     GameViewport,
@@ -28,8 +28,8 @@ from maapetit.agent.game_view import (
     require_game_frame,
     scale_bottom_anchored_roi,
 )
-from maapetit.agent.jump_vision import has_jump_prompt
-from maapetit.agent.vision import anisotropic_scale, prepared_template
+from fnagent.agent.jump_vision import has_jump_prompt
+from fnagent.agent.vision import anisotropic_scale, prepared_template
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -67,7 +67,7 @@ class TestDisplayProfiles(unittest.TestCase):
         )
 
     def test_empty_capture_retries_once_only_when_enabled(self):
-        from maapetit.agent.navigation.models import NavigationError
+        from fnagent.agent.navigation.models import NavigationError
 
         for enabled, attempts in ((False, 1), (True, 2)):
             context = self.make_context(np.empty((0, 0, 3), dtype=np.uint8), None)
@@ -620,7 +620,7 @@ class TestUltrawideEndToEnd(unittest.TestCase):
         return capture
 
     def test_cook_start_button_is_detected_and_clicked_at_the_right_pixel(self):
-        from maapetit.agent.cooking_vision import COOK_START_BTN_ROI, CookingVision
+        from fnagent.agent.cooking_vision import COOK_START_BTN_ROI, CookingVision
 
         template = cv2.imdecode(
             np.fromfile(str(ROOT / "resource" / "image" / "cooking" / "cook_start_btn.png"), np.uint8),
@@ -656,7 +656,7 @@ class TestUltrawideEndToEnd(unittest.TestCase):
         self.assertAlmostEqual(clicked[1], expected[1], delta=2)
 
     def test_idle_rod_icon_is_matched_inside_the_mapped_hud_roi(self):
-        from maapetit.agent.fishing_vision import (
+        from fnagent.agent.fishing_vision import (
             FishingVision, ROD_ACTION_CC_THRESHOLD, ROD_ACTION_ROI,
         )
 
@@ -679,7 +679,7 @@ class TestUltrawideEndToEnd(unittest.TestCase):
         self.assertLess(unscaled.rod_action_score(normalized), ROD_ACTION_CC_THRESHOLD)
 
     def test_pickup_prompt_is_found_in_the_centred_band(self):
-        from maapetit.agent.daily.exploration import INTERACT_F_ROI, PICKUP_PILL_X, PICKUP_PILL_W, PickupDetector
+        from fnagent.agent.daily.exploration import INTERACT_F_ROI, PICKUP_PILL_X, PICKUP_PILL_W, PickupDetector
 
         f_tpl = cv2.imdecode(
             np.fromfile(str(ROOT / "resource" / "image" / "exploration" / "interact_f.png"), np.uint8),
@@ -834,7 +834,7 @@ class TestCoastalPatrolUltrawide(unittest.TestCase):
         return ref
 
     def test_coastal_reference_frame_restores_the_centred_16x9_band(self) -> None:
-        from maapetit.agent.coastal_vision import coastal_reference_frame
+        from fnagent.agent.coastal_vision import coastal_reference_frame
 
         reference = self._smooth_reference()
         squeezed = self._squeeze(reference)
@@ -847,7 +847,7 @@ class TestCoastalPatrolUltrawide(unittest.TestCase):
         self.assertIsNone(coastal_reference_frame(None, self.H_SCALE))
 
     def test_coastal_vision_segmentation_and_offline_detectors_use_reference_view_on_ultrawide(self) -> None:
-        from maapetit.agent import coastal_vision as cv_mod
+        from fnagent.agent import coastal_vision as cv_mod
 
         # Ocean on the left half, sand on the right half (reference view coordinates).
         scene = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -944,7 +944,7 @@ class TestCoastalPatrolUltrawide(unittest.TestCase):
         self.assertAlmostEqual(float(recorder.kwargs["horizontal_scale"]), self.H_SCALE, places=6)
 
     def test_aim_and_cast_reticle_forwards_ultrawide_scale_and_reference_coords(self) -> None:
-        from maapetit.agent import coastal_vision as cv_mod
+        from fnagent.agent import coastal_vision as cv_mod
 
         frame = self._squeeze(self._textured_reference())
         clock = [0.0]
@@ -972,8 +972,8 @@ class TestCoastalPatrolUltrawide(unittest.TestCase):
         adapter = SimpleNamespace(release=lambda: None, check=lambda: None)
         fvision = SimpleNamespace(tool_tab_ready=False, rod_action_ready=False)
         with (
-            unittest.mock.patch("maapetit.agent.navigation.controller.relative_camera", return_value=True),
-            unittest.mock.patch("maapetit.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
+            unittest.mock.patch("fnagent.agent.navigation.controller.relative_camera", return_value=True),
+            unittest.mock.patch("fnagent.agent.task_control.task_time.monotonic", side_effect=lambda: clock[0]),
             unittest.mock.patch.object(fv_mod, "set_left_hold", return_value=True),
         ):
             result = cv_mod.aim_and_cast_reticle(
@@ -992,9 +992,9 @@ class TestCoastalPatrolUltrawide(unittest.TestCase):
         self.assertAlmostEqual(float(coastal.kwargs["horizontal_scale"]), self.H_SCALE, places=6)
 
     def test_coastal_fishing_walk_forwards_ultrawide_scale_to_vision(self) -> None:
-        from maapetit.agent.action import coastal_fishing as cf_mod
-        from maapetit.agent.action.coastal_patrol import movement as movement_mod
-        from maapetit.agent.game_keys import Binding
+        from fnagent.agent.action import coastal_fishing as cf_mod
+        from fnagent.agent.action.coastal_patrol import movement as movement_mod
+        from fnagent.agent.game_keys import Binding
 
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
         mask = np.zeros((720, 1280), dtype=np.uint8)
@@ -1049,9 +1049,9 @@ class TestCoastalPatrolUltrawide(unittest.TestCase):
 
     def test_coastal_fishing_reads_ultrawide_scale_only_after_first_capture(self) -> None:
         """Runtime starts with no viewport; the first 21:9 capture must flip the scale for vision."""
-        from maapetit.agent.action import coastal_fishing as cf_mod
-        from maapetit.agent.action.coastal_patrol import movement as movement_mod
-        from maapetit.agent.game_keys import Binding
+        from fnagent.agent.action import coastal_fishing as cf_mod
+        from fnagent.agent.action.coastal_patrol import movement as movement_mod
+        from fnagent.agent.game_keys import Binding
 
         hs = self.H_SCALE
         frame = np.zeros((720, 1280, 3), dtype=np.uint8)
@@ -1103,7 +1103,7 @@ class TestCoastalPatrolUltrawide(unittest.TestCase):
         self.assertAlmostEqual(float(recorded[0]["horizontal_scale"]), hs, places=6)
 
     def test_coastal_pier_pose_forwards_ultrawide_scale_to_bev_extractor(self) -> None:
-        from maapetit.agent import coastal_pier_pose as pp_mod
+        from fnagent.agent import coastal_pier_pose as pp_mod
 
         localizer = pp_mod.CoastalPierLocalizer()
         localizer._atlas = pp_mod._LoadedPierAtlas(
@@ -1125,7 +1125,7 @@ class TestCoastalPatrolUltrawide(unittest.TestCase):
         self.assertAlmostEqual(float(tracked.call_args.kwargs["horizontal_scale"]), self.H_SCALE, places=6)
 
     def test_map_return_coast_checker_and_sweep_use_ultrawide_reference_view(self) -> None:
-        from maapetit.agent.navigation import map_return as mr_mod
+        from fnagent.agent.navigation import map_return as mr_mod
 
         reference = np.zeros((720, 1280, 3), dtype=np.uint8)
         reference[:, :640] = (150, 110, 40)
@@ -1159,10 +1159,10 @@ class TestCoastalPatrolUltrawide(unittest.TestCase):
         with (
             unittest.mock.patch.object(mr_mod, "relative_camera"),
             unittest.mock.patch(
-                "maapetit.agent.coastal_vision.extend_ocean_with_surf",
+                "fnagent.agent.coastal_vision.extend_ocean_with_surf",
                 side_effect=lambda *_a, **kwargs: (calls.append(kwargs), mask)[1],
             ),
-            unittest.mock.patch("maapetit.agent.coastal_vision.detect_ocean_side", return_value="left"),
+            unittest.mock.patch("fnagent.agent.coastal_vision.detect_ocean_side", return_value="left"),
         ):
             side = mr_mod._scan_arrival_ocean_side(
                 runtime,
@@ -1211,7 +1211,7 @@ class TestRadiantHarvestUltrawide(unittest.TestCase):
         return frame
 
     def test_friend_toast_pixel_filter_survives_ultrawide_squeeze(self) -> None:
-        from maapetit.agent.fishing_vision import is_friend_catch_toast
+        from fnagent.agent.fishing_vision import is_friend_catch_toast
         from tests.test_harvest_stats import _make_friend_toast_frame, _make_toast_frame
 
         friend_ref = _make_friend_toast_frame(text_variant=0, bottom_friend=True, upper_row=False)
@@ -1226,13 +1226,13 @@ class TestRadiantHarvestUltrawide(unittest.TestCase):
         )
 
     def test_friend_subline_check_uses_mapped_hud_roi_on_ultrawide(self) -> None:
-        from maapetit.agent.fishing_vision import (
+        from fnagent.agent.fishing_vision import (
             CATCH_TOAST_BOTTOM_ROW_MIN_Y,
             CATCH_TOAST_ROI,
             CATCH_TOAST_BOTTOM_BADGE_CY,
             has_friend_subline_in_toast_slot,
         )
-        from maapetit.agent.game_view import hud_roi
+        from fnagent.agent.game_view import hud_roi
 
         hs = self.H_SCALE
         mapped_roi = hud_roi(CATCH_TOAST_ROI, hs)
@@ -1250,11 +1250,11 @@ class TestRadiantHarvestUltrawide(unittest.TestCase):
         self.assertFalse(has_friend_subline_in_toast_slot(hits, roi=CATCH_TOAST_ROI, **kwargs))
 
     def test_harvest_toast_radiant_and_rarity_are_detected_on_ultrawide(self) -> None:
-        from maapetit.agent.harvest_vision import (
+        from fnagent.agent.harvest_vision import (
             ResidentHarvestWatcher,
             _compute_toast_text_mask,
         )
-        from maapetit.agent.fishing_vision import CATCH_TOAST_STACK_ROI
+        from fnagent.agent.fishing_vision import CATCH_TOAST_STACK_ROI
 
         frame = self._toast_frame()
         squeezed = self._squeeze_hud_left(frame)
@@ -1296,8 +1296,8 @@ class TestRadiantHarvestUltrawide(unittest.TestCase):
         self.assertGreater(int(np.count_nonzero(mask)), 0)
 
     def test_harvest_dialogue_radiant_uses_centred_panel_roi_on_ultrawide(self) -> None:
-        from maapetit.agent.harvest_vision import ResidentHarvestWatcher
-        from maapetit.agent.fishing_vision import DIALOGUE_TEXT_ROI
+        from fnagent.agent.harvest_vision import ResidentHarvestWatcher
+        from fnagent.agent.fishing_vision import DIALOGUE_TEXT_ROI
 
         class _Hit:
             def __init__(self, text: str, box: tuple[int, int, int, int], score: float = 0.99) -> None:

@@ -10,8 +10,8 @@ import unittest
 from unittest import mock
 from urllib.parse import unquote
 
-from maapetit import mcp as mcp_server
-from maapetit.mcp import config_store, shared
+from fnagent import mcp as mcp_server
+from fnagent.mcp import config_store, shared
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -554,7 +554,7 @@ class DocsStructureTests(unittest.TestCase):
             sample_doc = sample_root / "docs" / "sample.md"
             sample_doc.parent.mkdir(parents=True)
             sample_doc.write_text(
-                "Removed `commands/redeem_codes.rs`, `crates/maapetit-core/src/hdr/`, and `ai/mcp_server.py`.\n",
+                "Removed `commands/redeem_codes.rs`, `crates/fnagent-core/src/hdr/`, and `ai/mcp_server.py`.\n",
                 encoding="utf-8",
             )
             sample_errors = _find_inline_source_path_errors([sample_doc], sample_root, set())
@@ -571,7 +571,7 @@ class InlineSourcePathCheckerTests(unittest.TestCase):
     def test_valid_prefixed_and_relative_paths_pass(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            target = root / "src" / "maapetit" / "mcp" / "server.py"
+            target = root / "src" / "fnagent" / "mcp" / "server.py"
             target.parent.mkdir(parents=True)
             target.write_text("ok\n", encoding="utf-8")
             crate = root / "client" / "src-tauri" / "crates" / "demo" / "src" / "agent.rs"
@@ -579,7 +579,7 @@ class InlineSourcePathCheckerTests(unittest.TestCase):
             crate.write_text("ok\n", encoding="utf-8")
             doc = self._write_doc(
                 root,
-                "See `src/maapetit/mcp/server.py`, `crates/demo/src/agent.rs`, and `mcp/server.py`.\n",
+                "See `src/fnagent/mcp/server.py`, `crates/demo/src/agent.rs`, and `mcp/server.py`.\n",
             )
             files, entries = _collect_repo_inventory(root)
             errors = _find_inline_source_path_errors([doc], root, files, entries)
@@ -691,7 +691,7 @@ class InlineSourcePathCheckerTests(unittest.TestCase):
             root = Path(tmp)
             first = root / "client" / "src-tauri" / "crates" / "a" / "src" / "lib.rs"
             second = root / "client" / "src-tauri" / "crates" / "b" / "src" / "lib.rs"
-            unique = root / "src" / "maapetit" / "agent" / "main.py"
+            unique = root / "src" / "fnagent" / "agent" / "main.py"
             for path in (first, second, unique):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("ok\n", encoding="utf-8")
@@ -886,13 +886,13 @@ class McpReadManualTests(unittest.TestCase):
 
     def test_app_root_prefers_env_override(self):
         import os
-        from maapetit.paths import app_root
+        from fnagent.paths import app_root
 
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp).resolve()
-            with mock.patch.dict(os.environ, {"MAAPETIT_ROOT": str(target)}, clear=False):
+            with mock.patch.dict(os.environ, {"FN_ROOT": str(target)}, clear=False):
                 self.assertEqual(app_root(), target)
-            with mock.patch.dict(os.environ, {"MAAPETIT_ROOT": "", "MAAPETIT_DEV_HOME": str(target)}, clear=False):
+            with mock.patch.dict(os.environ, {"FN_ROOT": "", "FN_DEV_HOME": str(target)}, clear=False):
                 self.assertEqual(app_root(), target)
 
     def test_mcp_help_uses_utf8_and_keeps_the_legacy_warning_on_stderr(self):
@@ -902,7 +902,7 @@ class McpReadManualTests(unittest.TestCase):
 
         for legacy in (False, True):
             with self.subTest(legacy=legacy):
-                entry = [str(ROOT / "ai" / "mcp_server.py")] if legacy else ["-m", "maapetit.mcp"]
+                entry = [str(ROOT / "ai" / "mcp_server.py")] if legacy else ["-m", "fnagent.mcp"]
                 result = subprocess.run(
                     [sys.executable, *entry, "--help"], cwd=ROOT,
                     env={**os.environ, "PYTHONIOENCODING": "cp1252"},
@@ -914,7 +914,7 @@ class McpReadManualTests(unittest.TestCase):
                 self.assertNotIn("deprecated", result.stdout.lower())
                 if legacy:
                     self.assertIn("deprecated", result.stderr.lower())
-                    self.assertIn("python -m maapetit.mcp", result.stderr)
+                    self.assertIn("python -m fnagent.mcp", result.stderr)
                 else:
                     self.assertNotIn("deprecated", result.stderr.lower())
 
@@ -927,7 +927,7 @@ class McpRequestTests(unittest.TestCase):
             "name": "set_game_keys", "arguments": {"option": "GameKey_Skip", "value": "space"},
         }}
         with tempfile.TemporaryDirectory() as tmp:
-            config = Path(tmp) / "mxu-MaaPetit.json"
+            config = Path(tmp) / "fncore-FieldNotes.json"
             backups = Path(tmp) / "ai-backups"
             with (
                 mock.patch.multiple(shared, CONFIG=config, BACKUPS=backups, ALLOW_WRITE=True),
@@ -975,7 +975,7 @@ class McpRequestTests(unittest.TestCase):
             for message in messages
         ]
         result = subprocess.run(
-            [sys.executable, "-m", "maapetit.mcp"], cwd=ROOT,
+            [sys.executable, "-m", "fnagent.mcp"], cwd=ROOT,
             input="\n".join(lines) + "\n", capture_output=True, encoding="utf-8", timeout=15,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -1016,7 +1016,7 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
         import os
 
         with tempfile.TemporaryDirectory() as tmp:
-            config = Path(tmp) / "mxu-MaaPetit.json"
+            config = Path(tmp) / "fncore-FieldNotes.json"
             backups = Path(tmp) / "ai-backups"
             task = {"id": "t", "taskName": "claim_mail", "enabled": True}
             config.write_text(json.dumps({"instances": [{"name": "A", "tasks": [task]}]}), encoding="utf-8")
@@ -1057,30 +1057,30 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
                     self.assertTrue(failed["isError"])
                     self.assertIn("replace failed", failed["content"][0]["text"])
                 self.assertEqual(config.read_bytes(), original)
-                self.assertFalse(list(Path(tmp).glob(".mxu-ai-*")))
+                self.assertFalse(list(Path(tmp).glob(".fncore-ai-*")))
                 self.assertFalse(mcp_server.handle(request)["isError"])
                 self.assertFalse(mcp_server.read_json(config)["instances"][0]["tasks"][0]["enabled"])
 
-    def test_linux_running_detects_maapetit_and_mxu_in_proc(self):
+    def test_linux_running_detects_fnagent_and_fncore_in_proc(self):
         with tempfile.TemporaryDirectory() as tmp:
             proc = Path(tmp)
             # Unrelated process
             (proc / "1001").mkdir()
             (proc / "1001" / "comm").write_text("python3\n", encoding="utf-8")
-            (proc / "1001" / "cmdline").write_bytes(b"/usr/bin/python3\x00-m\x00maapetit.mcp\x00")
+            (proc / "1001" / "cmdline").write_bytes(b"/usr/bin/python3\x00-m\x00fnagent.mcp\x00")
             self.assertFalse(mcp_server._linux_running(proc))
 
-            # Release binary MaaPetit
+            # Release binary FieldNotes
             (proc / "1002").mkdir()
-            (proc / "1002" / "comm").write_text("MaaPetit\n", encoding="utf-8")
+            (proc / "1002" / "comm").write_text("FieldNotes\n", encoding="utf-8")
             self.assertTrue(mcp_server._linux_running(proc))
 
         with tempfile.TemporaryDirectory() as tmp:
             proc = Path(tmp)
-            # Dev binary mxu via cmdline
+            # Dev binary fncore via cmdline
             (proc / "2002").mkdir()
             (proc / "2002" / "comm").write_text("other\n", encoding="utf-8")
-            (proc / "2002" / "cmdline").write_bytes(b"/tmp/target/debug/mxu\x00--dev\x00")
+            (proc / "2002" / "cmdline").write_bytes(b"/tmp/target/debug/fncore\x00--dev\x00")
             self.assertTrue(mcp_server._linux_running(proc))
 
         # Vanished PID (missing comm/cmdline) is treated as exited, not running
@@ -1133,7 +1133,7 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
             self.assertFalse(mcp_server.running())
             self.assertFalse(run.call_args.kwargs.get("text"))
 
-            run.return_value.stdout = b"MaaPetit.exe             1234 Console    1    80,000 K\r\n"
+            run.return_value.stdout = b"FieldNotes.exe             1234 Console    1    80,000 K\r\n"
             self.assertTrue(mcp_server.running())
 
             run.return_value.stdout = b""
@@ -1152,7 +1152,7 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            path = root / "mxu-MaaPetit.json"
+            path = root / "fncore-FieldNotes.json"
             path.write_text('{"revision": "before"}', encoding="utf-8")
             backups = root / "ai-backups"
             backups.mkdir()
@@ -1160,14 +1160,14 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
             future = path.stat().st_mtime + 3600
             history = []
             for i in range(shared.MAX_BACKUPS):
-                item = backups / f"mxu-MaaPetit-20260101-120000-{255 - i:06x}.json"
+                item = backups / f"fncore-FieldNotes-20260101-120000-{255 - i:06x}.json"
                 item.write_text(json.dumps({"revision": i}), encoding="utf-8")
                 stamp = future + i * 2
                 os.utime(item, (stamp, stamp))
                 history.append(item)
             with mock.patch.multiple(shared, ROOT=root, CONFIG=path, BACKUPS=backups), \
-                 mock.patch("maapetit.mcp.config_store.datetime") as clock, \
-                 mock.patch("maapetit.mcp.config_store.uuid4") as uid:
+                 mock.patch("fnagent.mcp.config_store.datetime") as clock, \
+                 mock.patch("fnagent.mcp.config_store.uuid4") as uid:
                 clock.now.return_value = datetime(2026, 1, 1, 12)
                 uid.return_value.hex = "000000"
                 current = root / mcp_server.save_config({"revision": "after"})
@@ -1179,11 +1179,11 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
     def test_failed_save_preserves_backup_history_until_a_successful_retry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            config = root / "mxu-MaaPetit.json"
+            config = root / "fncore-FieldNotes.json"
             config.write_bytes(b'{"revision": 1}')
             backups = root / "ai-backups"
             backups.mkdir()
-            old = backups / "mxu-MaaPetit-20260101-120000-abcdef.json"
+            old = backups / "fncore-FieldNotes-20260101-120000-abcdef.json"
             old.write_bytes(b'{"revision": 0}')
             with mock.patch.multiple(shared, ROOT=root, CONFIG=config, BACKUPS=backups, MAX_BACKUPS=1):
                 for operation in ("tempfile.mkstemp", "json.dump", "os.replace"):
@@ -1194,7 +1194,7 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
                         self.assertEqual(config.read_bytes(), b'{"revision": 1}')
                         self.assertEqual(list(backups.iterdir()), [old])
                         self.assertEqual(old.read_bytes(), b'{"revision": 0}')
-                        self.assertFalse(list(root.glob(".mxu-ai-*")))
+                        self.assertFalse(list(root.glob(".fncore-ai-*")))
 
                 # Cleanup cannot turn an already committed change into a failed write.
                 with mock.patch.object(Path, "unlink", side_effect=PermissionError("locked")):
@@ -1211,11 +1211,11 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            config = root / "mxu-MaaPetit.json"
+            config = root / "fncore-FieldNotes.json"
             config.write_bytes(b'{"revision": 0}')
             with mock.patch.multiple(shared, ROOT=root, CONFIG=config, BACKUPS=root / "ai-backups"), \
-                 mock.patch("maapetit.mcp.config_store.datetime") as clock, \
-                 mock.patch("maapetit.mcp.config_store.uuid4") as uid:
+                 mock.patch("fnagent.mcp.config_store.datetime") as clock, \
+                 mock.patch("fnagent.mcp.config_store.uuid4") as uid:
                 clock.now.return_value = datetime(2026, 1, 1, 12)
                 uid.return_value.hex = "abcdef"
                 backup = root / mcp_server.save_config({"revision": 1})
@@ -1223,12 +1223,12 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
                     mcp_server.save_config({"revision": 2})
                 self.assertEqual(mcp_server.read_json(backup), {"revision": 0})
                 self.assertEqual(mcp_server.read_json(config), {"revision": 1})
-                self.assertFalse(list(root.glob(".mxu-ai-*")))
+                self.assertFalse(list(root.glob(".fncore-ai-*")))
 
     def test_backup_refuses_lossy_rollback_and_keeps_sealed_fields(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            config = root / "mxu-MaaPetit.json"
+            config = root / "fncore-FieldNotes.json"
             original = {
                 "settings": {"theme": "dark", "mirrorChyan": {"githubPat": "unsafe"},
                              "externalNotification": {"configs": [{"body": "enc:v1:unsafe",
@@ -1254,7 +1254,7 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
     def test_retired_webhooks_are_removed_from_live_and_backup_configs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            path = root / "mxu-MaaPetit.json"
+            path = root / "fncore-FieldNotes.json"
             config = {"settings": {
                 "runResultWebhook": "old",
                 "externalNotification": {
@@ -1272,7 +1272,7 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
 
     def test_visible_blocks_developer_only_and_route_test_tasks(self):
         self.assertFalse(mcp_server.visible({"name": "x", "group": ["daily"], "developer_only": True}))
-        self.assertFalse(mcp_server.visible({"name": "y", "group": ["routine"], "entry": "MaaPetit_RouteTest"}))
+        self.assertFalse(mcp_server.visible({"name": "y", "group": ["routine"], "entry": "FieldNotes_RouteTest"}))
         self.assertTrue(mcp_server.visible({"name": "z", "group": ["routine"]}))
 
         listed_names = {t["name"] for t in mcp_server.list_tasks({})}
@@ -1281,7 +1281,7 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
 
     def test_write_tools_block_developer_tasks_and_setup_status_filters_them(self):
         with tempfile.TemporaryDirectory() as tmp:
-            cfg_path = Path(tmp) / "mxu-MaaPetit.json"
+            cfg_path = Path(tmp) / "fncore-FieldNotes.json"
             cfg_data = {
                 "settings": {"setupVersion": "0.2.5"},
                 "instances": [{
@@ -1324,12 +1324,12 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
     def test_start_game_is_listed_as_normal_task_and_accepts_legacy_pretask_alias(self):
         listed = {item["name"]: item for item in mcp_server.list_tasks({})}
         self.assertIn("start_game", listed)
-        self.assertNotIn("__MXU_PRETASK__start_game", listed)
+        self.assertNotIn("__FN_PRETASK__start_game", listed)
         self.assertEqual(listed["start_game"]["group"], ["game_control"])
         self.assertTrue(listed["start_game"]["default_enabled"])
 
         opts_canonical = mcp_server.get_task_options({"task": "start_game"})
-        opts_legacy = mcp_server.get_task_options({"task": "__MXU_PRETASK__start_game"})
+        opts_legacy = mcp_server.get_task_options({"task": "__FN_PRETASK__start_game"})
         self.assertEqual(
             [opt["key"] for opt in opts_canonical["options"]],
             ["StartGameProgram", "StartGameTimeout"],
@@ -1337,7 +1337,7 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
         self.assertEqual(opts_legacy, opts_canonical)
 
         with tempfile.TemporaryDirectory() as tmp:
-            cfg_path = Path(tmp) / "mxu-MaaPetit.json"
+            cfg_path = Path(tmp) / "fncore-FieldNotes.json"
             cfg_data = {
                 "settings": {"setupVersion": "0.2.6"},
                 "instances": [{
@@ -1346,7 +1346,7 @@ class McpProcessAndDeveloperGuardTests(unittest.TestCase):
                     "tasks": [
                         {
                             "id": "sg1",
-                            "taskName": "__MXU_PRETASK__start_game",
+                            "taskName": "__FN_PRETASK__start_game",
                             "enabled": True,
                             "optionValues": {
                                 "StartGameTimeout": {"type": "input", "values": {"seconds": "240"}},

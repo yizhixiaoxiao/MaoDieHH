@@ -10,7 +10,7 @@ import type {
   OptionValue,
   OptionDefinition,
 } from '@/types/interface';
-import { isMxuSpecialTask, getMxuSpecialTask } from '@/types/specialTasks';
+import { isFncoreSpecialTask, getFncoreSpecialTask } from '@/types/specialTasks';
 import { resolveCompatTaskDef } from '@/types/pretasks';
 import { loggers } from './logger';
 import { findSwitchCase } from './optionHelpers';
@@ -550,9 +550,9 @@ export const generateTaskPipelineOverride = (
   resourceName?: string,
   globalOptionValues?: Record<string, OptionValue>,
 ): string => {
-  // 处理 MXU 内置特殊任务
-  if (isMxuSpecialTask(selectedTask.taskName)) {
-    return generateMxuSpecialTaskOverride(selectedTask);
+  // 处理 FN 内置特殊任务
+  if (isFncoreSpecialTask(selectedTask.taskName)) {
+    return generateFncoreSpecialTaskOverride(selectedTask);
   }
 
   if (!projectInterface) return '[]';
@@ -709,15 +709,15 @@ const mergeCustomActionParameters = (
 };
 
 /**
- * 生成 MXU 内置特殊任务的 pipeline override
+ * 生成 FN 内置特殊任务的 pipeline override
  * 复用通用的 collectOptionOverrides 处理所有选项类型（input/select/switch 及嵌套选项）
  *
  * 重要：MaaFramework 对同一节点的同名字段（如 custom_action_param）执行完整替换而非深合并。
  * 因此此处先在前端将所有 override 深合并为一个对象，再作为单元素数组发送给 MaaFramework，
  * 确保多个选项贡献的 custom_action_param 字段不会互相覆盖。
  */
-const generateMxuSpecialTaskOverride = (selectedTask: SelectedTask): string => {
-  const specialTask = getMxuSpecialTask(selectedTask.taskName);
+const generateFncoreSpecialTaskOverride = (selectedTask: SelectedTask): string => {
+  const specialTask = getFncoreSpecialTask(selectedTask.taskName);
   if (!specialTask) {
     loggers.task.warn(`未找到特殊任务定义: ${selectedTask.taskName}`);
     return '[]';

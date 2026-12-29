@@ -36,15 +36,15 @@ class ReleaseCacheTests(unittest.TestCase):
     def test_save_and_validate_client_cache_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            exe = root / "mxu.exe"
-            exe.with_name("maapetitd.exe").write_bytes(b"MZ-daemon")
+            exe = root / "fncore.exe"
+            exe.with_name("fnagentd.exe").write_bytes(b"MZ-daemon")
             exe.write_bytes(b"MZ-fake-desktop-client")
             licenses = self._make_fake_licenses(root / "stage")
             cache_dir = root / "client-cache"
 
             release.save_client_cache(cache_dir, exe, licenses)
             cached_exe, cached_licenses = release.validate_client_cache(cache_dir)
-            self.assertEqual(cached_exe.with_name("maapetitd.exe").read_bytes(), b"MZ-daemon")
+            self.assertEqual(cached_exe.with_name("fnagentd.exe").read_bytes(), b"MZ-daemon")
 
             self.assertEqual(cached_exe.read_bytes(), b"MZ-fake-desktop-client")
             self.assertTrue((cached_licenses / "index.json").is_file())
@@ -53,8 +53,8 @@ class ReleaseCacheTests(unittest.TestCase):
     def test_validate_client_cache_rejects_missing_or_version_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            exe = root / "mxu.exe"
-            exe.with_name("maapetitd.exe").write_bytes(b"MZ-daemon")
+            exe = root / "fncore.exe"
+            exe.with_name("fnagentd.exe").write_bytes(b"MZ-daemon")
             exe.write_bytes(b"MZ-original")
             licenses = self._make_fake_licenses(root / "stage")
             cache_dir = root / "client-cache"
@@ -68,8 +68,8 @@ class ReleaseCacheTests(unittest.TestCase):
                 release.validate_client_cache(cache_dir)
 
             release.save_client_cache(cache_dir, exe, licenses)
-            (cache_dir / "mxu.exe").unlink()
-            with self.assertRaisesRegex(ValueError, "missing mxu.exe"):
+            (cache_dir / "fncore.exe").unlink()
+            with self.assertRaisesRegex(ValueError, "missing fncore.exe"):
                 release.validate_client_cache(cache_dir)
 
     def test_validate_client_cache_rejects_modified_compile_time_embedded_inputs(self):
@@ -80,15 +80,15 @@ class ReleaseCacheTests(unittest.TestCase):
             embedded = {
                 "build/update-mirrors.json": ('{"repository":"a/b"}', '{"repository":"a/c"}'),
                 "resource/data/diagnostic_images.json": ('{"mask":1}', '{"mask":2}'),
-                "src/maapetit/agent/no_catch_minutes.json": ("5", "6"),
+                "src/fnagent/agent/no_catch_minutes.json": ("5", "6"),
             }
             for rel, (initial, _) in embedded.items():
                 path = fake_root / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(initial, encoding="utf-8")
 
-            exe = Path(tmp) / "mxu.exe"
-            exe.with_name("maapetitd.exe").write_bytes(b"MZ-daemon")
+            exe = Path(tmp) / "fncore.exe"
+            exe.with_name("fnagentd.exe").write_bytes(b"MZ-daemon")
             exe.write_bytes(b"MZ-embedded-test")
             licenses = self._make_fake_licenses(Path(tmp) / "stage")
             cache_dir = Path(tmp) / "client-cache"
@@ -192,8 +192,8 @@ class ReleaseCacheTests(unittest.TestCase):
             fake_root = Path(tmp) / "repo"
             fake_root.mkdir(parents=True, exist_ok=True)
             (fake_root / "interface.json").write_text(json.dumps({"version": "0.1.0"}), encoding="utf-8")
-            exe = fake_root / "mxu.exe"
-            exe.with_name("maapetitd.exe").write_bytes(b"MZ-daemon")
+            exe = fake_root / "fncore.exe"
+            exe.with_name("fnagentd.exe").write_bytes(b"MZ-daemon")
             exe.write_bytes(b"MZ")
             stages: list[Path] = []
 
@@ -217,7 +217,7 @@ class ReleaseCacheTests(unittest.TestCase):
     def test_is_local_helper_allows_root_agents_md_and_filters_personal_overrides(self):
         fake_root = Path("/repo")
         self.assertFalse(release.is_local_helper(fake_root / "AGENTS.md", root=fake_root))
-        self.assertFalse(release.is_local_helper(fake_root / "ai/skills/maapetit-setup/SKILL.md", root=fake_root))
+        self.assertFalse(release.is_local_helper(fake_root / "ai/skills/fnagent-setup/SKILL.md", root=fake_root))
         self.assertTrue(release.is_local_helper(fake_root / "AGENTS.override.md", root=fake_root))
         self.assertTrue(release.is_local_helper(fake_root / "AGENTS.local.md", root=fake_root))
         self.assertTrue(release.is_local_helper(fake_root / "docs/AGENTS.md", root=fake_root))

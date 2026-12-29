@@ -494,7 +494,7 @@ export function SettingsPage({ onClose }: SettingsPageProps) {
       {/* Undo 删除提示 */}
       {undoDeletedAccent && (
         <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50">
-          <div className="mxu-overlay-surface flex items-center gap-3 px-4 py-2.5 rounded-xl border border-border bg-bg-elevated shadow-[var(--mp-shadow-popover)]">
+          <div className="fncore-overlay-surface flex items-center gap-3 px-4 py-2.5 rounded-xl border border-border bg-bg-elevated shadow-[var(--mp-shadow-popover)]">
             <span className="text-sm text-text-secondary">
               {t('settings.customAccentDeleted', { name: undoDeletedAccent.name })}
             </span>

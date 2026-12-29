@@ -64,7 +64,7 @@ export function GiftTagPeek({ tag, label, onClose, living, onOpenLiving }: Props
           aria-label={title}
           tabIndex={-1}
           data-gift-tag-peek={tag.name}
-          className="mxu-overlay-surface flex max-h-[80vh] w-full max-w-xl flex-col gap-3 rounded-xl border border-border bg-bg-elevated p-4 text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
+          className="fncore-overlay-surface flex max-h-[80vh] w-full max-w-xl flex-col gap-3 rounded-xl border border-border bg-bg-elevated p-4 text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">

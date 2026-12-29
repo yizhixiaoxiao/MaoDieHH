@@ -14,7 +14,7 @@ import type { FileLoggerStatus } from '../src/utils/fileLogWriter';
 
 const projectInterface: ProjectInterface = {
   interface_version: 2,
-  name: 'MaaPetit',
+  name: 'FieldNotes',
   version: '0.2.2',
   controller: [
     { name: 'win', type: 'Win32' },
@@ -68,7 +68,7 @@ const logFileStatus: FileLoggerStatus = {
 
 const input: ClientConfigSnapshotInput = {
   projectInterface,
-  projectName: 'MaaPetit',
+  projectName: 'FieldNotes',
   projectVersion: '0.2.2',
   clientVersion: '0.2.2',
   mode: 'prod',

@@ -10,48 +10,48 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from maapetit.agent.action.album_sync import Reader
-from maapetit.agent.action.claim_tasks import _wait_redeem_submit_ready
-from maapetit.agent.action.daily_tasks import InspectUIAction
-from maapetit.agent.action.npc_chat import _compact_text, _is_chat_text, _is_exit_text, _is_submenu_text
-from maapetit.agent.action.recipe_hint import recipe_key
-from maapetit.agent.action.shop_bulk_buy import ITEM_EXACT_NAMES, _clean_ocr_label
-from maapetit.agent.creature_catalog import lookup_creature, match_known_creature_in_text
-from maapetit.agent.daily.catalog import (
+from fnagent.agent.action.album_sync import Reader
+from fnagent.agent.action.claim_tasks import _wait_redeem_submit_ready
+from fnagent.agent.action.daily_tasks import InspectUIAction
+from fnagent.agent.action.npc_chat import _compact_text, _is_chat_text, _is_exit_text, _is_submenu_text
+from fnagent.agent.action.recipe_hint import recipe_key
+from fnagent.agent.action.shop_bulk_buy import ITEM_EXACT_NAMES, _clean_ocr_label
+from fnagent.agent.creature_catalog import lookup_creature, match_known_creature_in_text
+from fnagent.agent.daily.catalog import (
     DEFAULT_DIALOGUE_CHOICE_BLACKLIST,
     classify_daily_mission,
     resident_name_matches_text,
     route_for_daily_mission,
 )
-from maapetit.agent.daily.exploration import PickupDetector, match_dialogue_choice_blacklist
-from maapetit.agent.daily.runtime import OCRHit, Runtime
-from maapetit.agent.daily.t1_modules import _extract_ratio_near_crop
-from maapetit.agent.daily.ui import GameUI
-from maapetit.agent.fish_rarity import lookup_species_rarity, normalize_fish_lookup_name
-from maapetit.agent.fishing_vision import (
+from fnagent.agent.daily.exploration import PickupDetector, match_dialogue_choice_blacklist
+from fnagent.agent.daily.runtime import OCRHit, Runtime
+from fnagent.agent.daily.t1_modules import _extract_ratio_near_crop
+from fnagent.agent.daily.ui import GameUI
+from fnagent.agent.fish_rarity import lookup_species_rarity, normalize_fish_lookup_name
+from fnagent.agent.fishing_vision import (
     extract_catch_info,
     is_radiant_catch_text,
 )
-from maapetit.agent.harvest_vision import extract_creature_dialogue_info
-from maapetit.agent.network_recovery import classify_network_disconnect_hits
-from maapetit.agent.recipe_survey import (
+from fnagent.agent.harvest_vision import extract_creature_dialogue_info
+from fnagent.agent.network_recovery import classify_network_disconnect_hits
+from fnagent.agent.recipe_survey import (
     PICKER_LABEL_ROI,
     PICKER_NAME_ROI,
     read_card,
     read_exploration_picker,
 )
-from maapetit.agent.redeem_codes import classify_redeem_message
-from maapetit.agent.stamina.engine import _find_miracle_confirm_hit
-from maapetit.agent.stamina.vision import (
+from fnagent.agent.redeem_codes import classify_redeem_message
+from fnagent.agent.stamina.engine import _find_miracle_confirm_hit
+from fnagent.agent.stamina.vision import (
     is_miracle_food_confirm_texts,
     is_overeat_confirm_texts,
 )
-from maapetit.agent.ui_overlays import (
+from fnagent.agent.ui_overlays import (
     _has_summary_text,
     _matches_blocking_overlay_texts,
 )
-from maapetit.agent.visit_status import has_visit_skip_prompt, star_visit_rejection, visit_rejection, visit_status_text
-from maapetit.agent.zh_text import (
+from fnagent.agent.visit_status import has_visit_skip_prompt, star_visit_rejection, visit_rejection, visit_status_text
+from fnagent.agent.zh_text import (
     normalize_zh_ocr,
     normalize_zh_recipe_name,
     to_simplified,
@@ -89,19 +89,19 @@ class ZhTwOcrTests(unittest.TestCase):
 
     def test_pipeline_json_matches_zh_tw_prompts(self):
         common = json.loads((ROOT / "resource/pipeline/common.json").read_text(encoding="utf-8"))
-        main_expected = common["MaaPetit_MainDetected"]["expected"]
+        main_expected = common["FieldNotes_MainDetected"]["expected"]
         for label in ("手機", "地圖", "絡米足跡", "活動中心", "星訂單", "備忘錄", "相機"):
             self.assertIn(label, main_expected)
-        reward_expected = common["MaaPetit_RewardLayer"]["expected"]
+        reward_expected = common["FieldNotes_RewardLayer"]["expected"]
         for label in ("點擊螢幕繼續", "點擊畫面繼續", "點擊空白處繼續", "獲得物品", "領取獎勵"):
             self.assertIn(label, reward_expected)
 
         start_game = json.loads((ROOT / "resource/pipeline/start_game.json").read_text(encoding="utf-8"))
-        self.assertRegex("點擊螢幕進入遊戲", start_game["MaaPetit_StartGame_Enter"]["expected"])
-        self.assertRegex("點擊開始遊戲", start_game["MaaPetit_StartGame_Enter"]["expected"])
-        self.assertRegex("載入中", start_game["MaaPetit_StartGame_Loading"]["expected"])
-        self.assertRegex("資源檔案需要更新", start_game["MaaPetit_StartGame_UpdateBody"]["expected"])
-        self.assertRegex("登入", start_game["MaaPetit_StartGame_Login"]["expected"])
+        self.assertRegex("點擊螢幕進入遊戲", start_game["FieldNotes_StartGame_Enter"]["expected"])
+        self.assertRegex("點擊開始遊戲", start_game["FieldNotes_StartGame_Enter"]["expected"])
+        self.assertRegex("載入中", start_game["FieldNotes_StartGame_Loading"]["expected"])
+        self.assertRegex("資源檔案需要更新", start_game["FieldNotes_StartGame_UpdateBody"]["expected"])
+        self.assertRegex("登入", start_game["FieldNotes_StartGame_Login"]["expected"])
 
     def test_runtime_find_text_matches_zh_tw_plain_and_regex(self):
         hits = [
@@ -372,9 +372,9 @@ class ZhTwOcrTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp)
             with (
-                patch("maapetit.agent.action.daily_tasks.Executors", return_value=fake_rt),
-                patch("maapetit.agent.action.daily_tasks.data_directory", return_value=data_dir),
-                patch("maapetit.agent.action.daily_tasks.save_image", side_effect=lambda p, _img, **_kw: p),
+                patch("fnagent.agent.action.daily_tasks.Executors", return_value=fake_rt),
+                patch("fnagent.agent.action.daily_tasks.data_directory", return_value=data_dir),
+                patch("fnagent.agent.action.daily_tasks.save_image", side_effect=lambda p, _img, **_kw: p),
             ):
                 argv = SimpleNamespace(
                     node_name="InspectUI",

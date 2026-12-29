@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from maapetit import mcp as mcp_server
-from maapetit.mcp import config_store, shared, task_schema
+from fnagent import mcp as mcp_server
+from fnagent.mcp import config_store, shared, task_schema
 
 
 def _base_config(tasks: list[dict] | None = None) -> dict:
@@ -161,7 +161,7 @@ class McpSchemaAndDispatchTests(unittest.TestCase):
 class McpTaskEnabledTests(unittest.TestCase):
     def setUp(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.path = root / "config" / "mxu-MaaPetit.json"
+        self.path = root / "config" / "fncore-FieldNotes.json"
         self.path.parent.mkdir()
         (root / "interface.json").write_text(json.dumps({
             "controller": [{"name": "first"}, {"name": "second"}],
@@ -303,7 +303,7 @@ class McpListPresetsTests(unittest.TestCase):
                 "label": "混合预设",
                 "description": "测试脱敏与过滤",
                 "task": [
-                    {"name": "__MXU_PRETASK__start_game", "enabled": True},
+                    {"name": "__FN_PRETASK__start_game", "enabled": True},
                     {"name": "daily_routine", "enabled": True},
                     {
                         "name": "shop_item_scan",
@@ -365,7 +365,7 @@ class McpApplyPresetTests(unittest.TestCase):
     def test_apply_preset_replace_writes_desktop_compatible_tasks_and_preserves_page_metadata(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "fncore-FieldNotes.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -437,7 +437,7 @@ class McpApplyPresetTests(unittest.TestCase):
     def test_apply_preset_append_preserves_existing_tasks_secrets_and_skips_duplicates(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "fncore-FieldNotes.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -545,7 +545,7 @@ class McpApplyPresetTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "fncore-FieldNotes.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -660,7 +660,7 @@ class McpApplyPresetTests(unittest.TestCase):
         ):
             with self.subTest(order=order_name), tempfile.TemporaryDirectory() as tmp:
                 root = Path(tmp)
-                cfg_path = root / "config" / "mxu-MaaPetit.json"
+                cfg_path = root / "config" / "fncore-FieldNotes.json"
                 backups = root / "config" / "ai-backups"
                 cfg_path.parent.mkdir(parents=True, exist_ok=True)
                 cfg_path.write_text(json.dumps(_base_config(pair), ensure_ascii=False), encoding="utf-8")
@@ -706,7 +706,7 @@ class McpApplyPresetTests(unittest.TestCase):
     def test_apply_preset_rejects_unknown_preset_page_and_mode_without_modifying_disk(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "fncore-FieldNotes.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             cfg_path.write_text(json.dumps(_base_config(), ensure_ascii=False), encoding="utf-8")
@@ -740,14 +740,14 @@ class McpApplyPresetTests(unittest.TestCase):
 class McpSavedTaskSelectionTests(unittest.TestCase):
     def setUp(self):
         root = Path(self.enterContext(tempfile.TemporaryDirectory()))
-        self.path = root / "config" / "mxu-MaaPetit.json"
+        self.path = root / "config" / "fncore-FieldNotes.json"
         self.path.parent.mkdir()
         self.backups = self.path.parent / "ai-backups"
         self.config = _base_config([
             {"id": "original", "taskName": "start_game", "enabled": True,
              "optionValues": {"StartGameTimeout": {"type": "input", "values": {"seconds": "60"}}}},
             {"id": "hidden", "taskName": "daily_routine", "enabled": True, "optionValues": {}},
-            {"id": "copy", "taskName": "__MXU_PRETASK__start_game_macos", "enabled": True,
+            {"id": "copy", "taskName": "__FN_PRETASK__start_game_macos", "enabled": True,
              "optionValues": {"StartGameTimeout": {"type": "input", "values": {"seconds": "120"}}}},
             {"id": "mail", "taskName": "claim_mail", "enabled": True, "optionValues": {}},
         ])
@@ -791,7 +791,7 @@ class McpSavedTaskSelectionTests(unittest.TestCase):
         self.assertEqual(current["StartGameTimeout"]["values"], {"seconds": "120"})
         toggle = self.call("set_task_enabled", task_id="copy", enabled=False)
         self.assertFalse(toggle["isError"], toggle)
-        edit = self.call("set_task_option", task="__MXU_PRETASK__start_game", task_id="copy", index=1,
+        edit = self.call("set_task_option", task="__FN_PRETASK__start_game", task_id="copy", index=1,
                          option="StartGameTimeout", value={"seconds": "180"})
         self.assertFalse(edit["isError"], edit)
         expected = self.config["instances"][0]["tasks"][2]
@@ -930,11 +930,11 @@ class McpRemoveTaskTests(unittest.TestCase):
     def test_remove_task_by_name_id_index_and_legacy_alias(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "fncore-FieldNotes.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
-                {"id": "sg1", "taskName": "__MXU_PRETASK__start_game", "enabled": True, "optionValues": {}},
+                {"id": "sg1", "taskName": "__FN_PRETASK__start_game", "enabled": True, "optionValues": {}},
                 {"id": "dev1", "taskName": "daily_routine", "enabled": False, "optionValues": {}},
                 {"id": "f1", "taskName": "fishing_coastal", "enabled": True, "optionValues": {}},
                 {"id": "f2", "taskName": "fishing_coastal", "enabled": False, "optionValues": {}},
@@ -973,7 +973,7 @@ class McpRemoveTaskTests(unittest.TestCase):
     def test_remove_task_rejects_invalid_locators_bounds_conflicts_and_dev_tasks(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "fncore-FieldNotes.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -1009,11 +1009,11 @@ class McpReorderTasksTests(unittest.TestCase):
     def test_reorder_tasks_supports_index_order_id_order_name_order_and_move(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "fncore-FieldNotes.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
-                {"id": "t1", "taskName": "__MXU_PRETASK__start_game", "enabled": True, "optionValues": {}},
+                {"id": "t1", "taskName": "__FN_PRETASK__start_game", "enabled": True, "optionValues": {}},
                 {"id": "dev1", "taskName": "daily_routine", "enabled": False, "optionValues": {}},
                 {
                     "id": "t2",
@@ -1047,7 +1047,7 @@ class McpReorderTasksTests(unittest.TestCase):
                 # 3. Reorder by unique task names (accepting legacy alias).
                 r3 = mcp_server.reorder_tasks({
                     "page": "默认配置",
-                    "order": ["__MXU_PRETASK__start_game", "close_game", "star_visit"],
+                    "order": ["__FN_PRETASK__start_game", "close_game", "star_visit"],
                 })
                 self.assertEqual([t["id"] for t in r3["tasks"]], ["t1", "t3", "t2"])
 
@@ -1075,7 +1075,7 @@ class McpReorderTasksTests(unittest.TestCase):
     def test_reorder_tasks_with_duplicate_task_names_allows_ids_and_rejects_names(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "fncore-FieldNotes.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([
@@ -1102,7 +1102,7 @@ class McpReorderTasksTests(unittest.TestCase):
     def test_reorder_tasks_strictly_rejects_duplicates_missing_oob_and_invalid_args(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            cfg_path = root / "config" / "mxu-MaaPetit.json"
+            cfg_path = root / "config" / "fncore-FieldNotes.json"
             backups = root / "config" / "ai-backups"
             cfg_path.parent.mkdir(parents=True, exist_ok=True)
             initial = _base_config([

@@ -156,7 +156,7 @@ export function DialogFrame({
           aria-describedby={description ? descriptionId : undefined}
           style={panelStyle}
           className={clsx(
-            'mp-dialog-panel mxu-overlay-surface flex flex-col overflow-hidden outline-none focus:outline-none',
+            'mp-dialog-panel fncore-overlay-surface flex flex-col overflow-hidden outline-none focus:outline-none',
             className,
           )}
         >

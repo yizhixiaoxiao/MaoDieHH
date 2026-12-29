@@ -9,9 +9,9 @@ import numpy as np
 import pytest
 from maa.define import OCRResult, Rect
 
-from maapetit.agent.action import album_sync as album
-from maapetit.agent.game_view import DisplayProfile, GameViewport, parse_game_frame
-from maapetit.agent.task_control import TaskStopped
+from fnagent.agent.action import album_sync as album
+from fnagent.agent.game_view import DisplayProfile, GameViewport, parse_game_frame
+from fnagent.agent.task_control import TaskStopped
 
 
 def test_ocr_uses_active_context_without_cloning_and_supports_fallbacks():
@@ -26,7 +26,7 @@ def test_ocr_uses_active_context_without_cloning_and_supports_fallbacks():
 
     assert reader.read_name(np.zeros((20, 100, 3), dtype=np.uint8)) == ""
     entry, frame, override = context.run_recognition.call_args.args
-    assert entry == "MaaPetit_Daily_OCR"
+    assert entry == "FieldNotes_Daily_OCR"
     assert frame.shape == (60, 300, 3)
     assert override[entry]["roi"] == [0, 0, 300, 60]
 

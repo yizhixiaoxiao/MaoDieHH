@@ -15,7 +15,7 @@ import type {
   InstanceRuntimeInfo,
   ReleaseControllerOutcome,
 } from '@/types/maa';
-import { MXU_LAUNCH_ENTRY, MXU_NOTIFY_ENTRY, MXU_WEBHOOK_ENTRY } from '@/types/specialTasks';
+import { FN_LAUNCH_ENTRY, FN_NOTIFY_ENTRY, FN_WEBHOOK_ENTRY } from '@/types/specialTasks';
 import { loggers } from '@/utils/logger';
 import { redactSecretsInText } from '@/utils/passwordOptionValues';
 import { isTauri } from '@/utils/paths';
@@ -26,7 +26,7 @@ import { useAppStore } from '@/stores/appStore';
 
 const log = loggers.maa;
 // 这些入口的参数可能包含命令行、通知正文或带凭据的 URL，只记录入口。
-const privateQueueEntries = new Set([MXU_LAUNCH_ENTRY, MXU_NOTIFY_ENTRY, MXU_WEBHOOK_ENTRY]);
+const privateQueueEntries = new Set([FN_LAUNCH_ENTRY, FN_NOTIFY_ENTRY, FN_WEBHOOK_ENTRY]);
 
 export interface MacOSPermissions {
   screen_capture: boolean;
@@ -648,9 +648,9 @@ export const maaService = {
     runId?: string,
     savedRevision?: number,
   ): Promise<number[]> {
-    if (document.documentElement.dataset.maapetitStarting === 'yes')
+    if (document.documentElement.dataset.fnagentStarting === 'yes')
       throw new Error('已有任务正在启动，请稍候。');
-    document.documentElement.dataset.maapetitStarting = 'yes';
+    document.documentElement.dataset.fnagentStarting = 'yes';
     try {
       const state = await this.getAllStates();
       if (!state) throw new Error('无法确认任务运行状态，请稍后重试。');
@@ -711,7 +711,7 @@ export const maaService = {
     });
     log.info('任务已提交, taskIds:', taskIds);
     return taskIds;
-    } finally { delete document.documentElement.dataset.maapetitStarting; }
+    } finally { delete document.documentElement.dataset.fnagentStarting; }
   },
 
   /**
@@ -932,7 +932,7 @@ export const maaService = {
    */
   async restartAsAdmin(): Promise<void> {
     if (!isTauri()) {
-      throw new Error('请在运行 MaaPetit 的电脑上以管理员权限重启');
+      throw new Error('请在运行 FieldNotes 的电脑上以管理员权限重启');
     }
     await invoke('restart_as_admin');
   },
@@ -1008,7 +1008,7 @@ export const maaService = {
     taskId?: string,
   ): Promise<number> {
     if (!isTauri()) {
-      if (!args.includes('maapetit.agent.start_game')) throw new Error('未知预任务');
+      if (!args.includes('fnagent.agent.start_game')) throw new Error('未知预任务');
       const options = JSON.parse(args[args.length - 1]);
       return apiPost<number>(`/maa/instances/${encodeURIComponent(instanceId)}/prepare`, {
         run: runId,

@@ -51,7 +51,7 @@ export function DebugSection() {
       backendArch: state.backendArch,
     })),
   );
-  const [mxuVersion, setMxuVersion] = useState<string | null>(null);
+  const [fncoreVersion, setFncoreVersion] = useState<string | null>(null);
   const [maafwVersion, setMaafwVersion] = useState<string | null>(null);
   const [exeDir, setExeDir] = useState<string | null>(null);
   const [cwd, setCwd] = useState<string | null>(null);
@@ -75,12 +75,12 @@ export function DebugSection() {
       if (isTauri()) {
         try {
           const { getVersion } = await import('@tauri-apps/api/app');
-          setMxuVersion(await getVersion());
+          setFncoreVersion(await getVersion());
         } catch {
-          setMxuVersion(__MXU_VERSION__ || null);
+          setFncoreVersion(__FN_VERSION__ || null);
         }
       } else {
-        setMxuVersion(__MXU_VERSION__ || null);
+        setFncoreVersion(__FN_VERSION__ || null);
       }
 
       try {
@@ -357,7 +357,7 @@ export function DebugSection() {
         <div className="grid grid-cols-1 sm:grid-cols-2 text-xs">
           <div className="px-4 py-2 border-b sm:border-r border-border flex items-center justify-between gap-3 min-w-0">
             <span className="text-text-muted shrink-0">
-              {t('debug.appVersion', { name: projectInterface?.name || 'MaaPetit' })}
+              {t('debug.appVersion', { name: projectInterface?.name || 'FieldNotes' })}
             </span>
             <span className="font-mono text-text-primary truncate">{version}</span>
           </div>
@@ -366,8 +366,8 @@ export function DebugSection() {
             <span className="font-mono text-text-primary truncate">{maafwVersion || '—'}</span>
           </div>
           <div className="px-4 py-2 border-b sm:border-r border-border flex items-center justify-between gap-3 min-w-0">
-            <span className="text-text-muted shrink-0">{t('debug.mxuVersion')}</span>
-            <span className="font-mono text-text-primary truncate">{mxuVersion || '—'}</span>
+            <span className="text-text-muted shrink-0">{t('debug.fncoreVersion')}</span>
+            <span className="font-mono text-text-primary truncate">{fncoreVersion || '—'}</span>
           </div>
           <div className="px-4 py-2 border-b border-border flex items-center justify-between gap-3 min-w-0">
             <span className="text-text-muted shrink-0">{t('debug.tauriVersion')}</span>

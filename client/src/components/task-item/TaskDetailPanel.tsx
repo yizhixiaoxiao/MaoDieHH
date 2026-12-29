@@ -18,7 +18,7 @@ import { useResolvedContent } from '@/services/contentResolver';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { taskStartService } from '@/services/taskStartService';
 import type { SelectedTask } from '@/types/interface';
-import { isMxuSpecialTask, getMxuSpecialTask } from '@/types/specialTasks';
+import { isFncoreSpecialTask, getFncoreSpecialTask } from '@/types/specialTasks';
 import { isPretaskName, getPretaskItem, buildPretaskDef } from '@/types/pretasks';
 import { getInterfaceLangKey } from '@/i18n';
 import { getTaskDocsPath, openDocsPage } from '@/utils/docsLinks';
@@ -93,22 +93,22 @@ export function TaskDetailPanel({
     ? instanceTaskRunStatus[instanceId]?.[task.id] || 'idle'
     : 'idle';
 
-  const isMxuTask = task ? isMxuSpecialTask(task.taskName) : false;
+  const isFncoreTask = task ? isFncoreSpecialTask(task.taskName) : false;
   const isPretask = task ? isPretaskName(task.taskName) : false;
-  const mxuSpecialTask = task && isMxuTask ? getMxuSpecialTask(task.taskName) : null;
+  const fncoreSpecialTask = task && isFncoreTask ? getFncoreSpecialTask(task.taskName) : null;
   const pretaskItem =
     task && isPretask ? getPretaskItem(projectInterface, task.taskName) : undefined;
   const taskDef = !task
     ? undefined
-    : isMxuTask
-      ? mxuSpecialTask?.taskDef
+    : isFncoreTask
+      ? fncoreSpecialTask?.taskDef
       : isPretask
         ? pretaskItem
           ? buildPretaskDef(pretaskItem)
           : undefined
         : projectInterface?.task.find((item) => item.name === task.taskName);
 
-  const rawDescription = isMxuTask
+  const rawDescription = isFncoreTask
     ? taskDef?.description
       ? t(taskDef.description)
       : undefined
@@ -152,7 +152,7 @@ export function TaskDetailPanel({
   if (isResourceIncompatible) incompatibleReasons.push(t('taskItem.incompatibleResource'));
   if (isBackgroundIncompatible) incompatibleReasons.push(t('taskRuntime.foregroundOnly'));
 
-  const originalLabel = isMxuTask
+  const originalLabel = isFncoreTask
     ? t(taskDef?.label || task.taskName)
     : resolveI18nText(taskDef?.label, langKey) || task.taskName;
   const displayName = task.customName || originalLabel;

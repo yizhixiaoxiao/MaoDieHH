@@ -8,7 +8,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_IslandMapInit",
+      "entry": "FieldNotes_IslandMapInit",
       "controller": [
         "petit_windows"
       ],
@@ -28,7 +28,7 @@
         "periodic"
       ],
       "default_check": false,
-      "entry": "MaaPetit_IslandMapUpdate",
+      "entry": "FieldNotes_IslandMapUpdate",
       "controller": [
         "petit_windows"
       ],

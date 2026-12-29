@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } fr
 import clsx from 'clsx';
 import { ModalPortal } from './Modal';
 
-export const popoverSurface = 'mxu-overlay-surface fixed rounded-lg border border-border bg-bg-elevated shadow-[var(--mp-shadow-popover)]';
+export const popoverSurface = 'fncore-overlay-surface fixed rounded-lg border border-border bg-bg-elevated shadow-[var(--mp-shadow-popover)]';
 
 function positionDropdown(anchor: HTMLElement, panel: HTMLElement) {
   return autoUpdate(anchor, panel, () => {

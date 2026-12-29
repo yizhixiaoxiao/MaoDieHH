@@ -9,7 +9,7 @@ import viVN from './locales/vi-VN';
 
 /**
  * 语言资源注册表
- * - key: MXU 使用的语言代码（BCP 47 格式）
+ * - key: FN 使用的语言代码（BCP 47 格式）
  * - interfaceKey: interface.json 翻译文件中使用的语言键
  * - translation: 客户端 UI 语言包
  */
@@ -93,7 +93,7 @@ function browserStorage(): Storage | null {
 export const getStoredLanguagePreference = (): LanguagePreference | null => {
   let stored: string | null = null;
   try {
-    stored = browserStorage()?.getItem('mxu-language') ?? null;
+    stored = browserStorage()?.getItem('fncore-language') ?? null;
   } catch {
     return null;
   }
@@ -134,7 +134,7 @@ export const setLanguage = (pref: LanguagePreference) => {
   const resolved = uiLanguage(pref);
   void i18n.changeLanguage(resolved);
   try {
-    browserStorage()?.setItem('mxu-language', pref);
+    browserStorage()?.setItem('fncore-language', pref);
   } catch {
     // Restricted storage must not break the in-memory switch.
   }

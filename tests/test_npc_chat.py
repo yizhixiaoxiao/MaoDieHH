@@ -1,4 +1,4 @@
-"""Unit and config integration tests for `maapetit.npc_chat` (stdlib unittest only)."""
+"""Unit and config integration tests for `fnagent.npc_chat` (stdlib unittest only)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -58,11 +58,11 @@ def _install_optional_runtime_stubs() -> None:
 
 _install_optional_runtime_stubs()
 
-from maapetit.agent import registration  # noqa: E402
-from maapetit.agent.daily.catalog import RESIDENT_NAME_ALIASES, resident_name_candidates  # noqa: E402
-from maapetit.agent.task_control import TaskStopped  # noqa: E402
-from maapetit.agent.action import npc_chat  # noqa: E402
-from maapetit.agent.action.npc_chat import (  # noqa: E402
+from fnagent.agent import registration  # noqa: E402
+from fnagent.agent.daily.catalog import RESIDENT_NAME_ALIASES, resident_name_candidates  # noqa: E402
+from fnagent.agent.task_control import TaskStopped  # noqa: E402
+from fnagent.agent.action import npc_chat  # noqa: E402
+from fnagent.agent.action.npc_chat import (  # noqa: E402
     CHOICE_ROI,
     ChoiceItem,
     collect_dialogue_choices,
@@ -226,14 +226,14 @@ def _menu_frame(
 
 
 def _load_mcp_server_module():
-    from maapetit import mcp as mcp_module
+    from fnagent import mcp as mcp_module
     return mcp_module
 
 
 class TestNpcChatRegistrationAndAliases(unittest.TestCase):
     def test_action_registered(self):
-        self.assertIn("maapetit.npc_chat", registration._ACTION_TYPES)
-        self.assertIs(registration._ACTION_TYPES["maapetit.npc_chat"], npc_chat.NpcChatAction)
+        self.assertIn("fnagent.npc_chat", registration._ACTION_TYPES)
+        self.assertIs(registration._ACTION_TYPES["fnagent.npc_chat"], npc_chat.NpcChatAction)
 
     def test_bidirectional_aliases_and_param_validation(self):
         # 场景 10：异体字双向解析 + 参数校验
@@ -815,8 +815,8 @@ class TestNpcChatConfigIntegration(unittest.TestCase):
             self.assertIsInstance(parsed, dict)
 
         common = json.loads((ROOT / "resource/pipeline/common.json").read_text(encoding="utf-8"))
-        node = common["MaaPetit_NpcChat"]
-        self.assertEqual(node["custom_action"], "maapetit.npc_chat")
+        node = common["FieldNotes_NpcChat"]
+        self.assertEqual(node["custom_action"], "fnagent.npc_chat")
         self.assertEqual(node["timeout"], 7200000)
         self.assertEqual(node["custom_action_param"]["target_mode"], "云果")
         self.assertEqual(node["custom_action_param"]["max_rounds"], 5)

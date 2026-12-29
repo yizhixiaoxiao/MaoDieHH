@@ -46,7 +46,7 @@ const mocks = vi.hoisted(() => ({
     selectedController: {},
     projectInterface: {
       interface_version: 2,
-      name: 'MaaPetit',
+      name: 'FieldNotes',
       controller: [{ name: 'Win32', type: 'Win32' }],
       resource: [{ name: 'Base', path: ['resource'] }],
       task: [],
@@ -205,13 +205,13 @@ describe('albumService lifecycle', () => {
   function sentParams() {
     const [, tasks] = mocks.maaService.startTasks.mock.calls[0] as unknown as [string, { pipeline_override: string }[]];
     const overrides = JSON.parse(tasks[0].pipeline_override);
-    return overrides[overrides.length - 1].MaaPetit_AlbumScanNext.custom_action_param;
+    return overrides[overrides.length - 1].FieldNotes_AlbumScanNext.custom_action_param;
   }
 
   it('counts unique known IDs by tab and handles a fully skipped scan without writing', async () => {
     const insect = creatures.find((item) => item.kind === 'insect')!;
     const raw = JSON.stringify([insect.id, insect.id, 'unknown']);
-    storage.setItem('maapetit-creature-owned-v1', raw);
+    storage.setItem('fnagent-creature-owned-v1', raw);
     useAlbum.setState({ sections: ['creature'], skipUnchanged: true });
     toggleCreatureTab('fish');
     toggleCreatureTab('star');
@@ -222,14 +222,14 @@ describe('albumService lifecycle', () => {
     expect(sentParams().tabs).toEqual(['land']);
     expect(sentParams().known_counts).toEqual(readCreatureCounts());
     expect(readCreatureCounts()).toMatchObject({ fish: { owned: 0 }, land: { owned: 1 }, star: { owned: 0 } });
-    expect(storage.getItem('maapetit-creature-owned-v1')).toBe(raw);
+    expect(storage.getItem('fnagent-creature-owned-v1')).toBe(raw);
     expect(useAlbum.getState().lastPlan).toBeNull();
     expect(mocks.toastError).not.toHaveBeenCalled();
     await vi.waitFor(() => expect(mocks.toastSuccess).toHaveBeenCalledOnce());
   });
 
   it('preserves unselected tabs on partial overwrite and replay with mixed-script OCR', async () => {
-    const key = 'maapetit-creature-owned-v1';
+    const key = 'fnagent-creature-owned-v1';
     const insect = creatures.find((item) => item.kind === 'insect')!;
     const fish = creatures.find((item) => item.names['zh-CN'] === '银鲳')!;
     storage.setItem(key, JSON.stringify([insect.id]));
@@ -346,18 +346,18 @@ describe('albumService lifecycle', () => {
   it('merges changed tabs only when another tab is skipped', async () => {
     const fish = creatures.find((item) => item.kind === 'fish')!;
     const shore = creatures.find((item) => item.kind === 'shore')!;
-    storage.setItem('maapetit-creature-owned-v1', JSON.stringify([fish.id]));
+    storage.setItem('fnagent-creature-owned-v1', JSON.stringify([fish.id]));
     useAlbum.setState({ sections: ['creature'], skipUnchanged: true, creatureTabs: ['fish', 'star'] });
     mocks.waitForTaskResult.mockResolvedValueOnce('succeeded');
     mocks.apiGet.mockResolvedValue({ status: 'succeeded', lines: [], skipped: { fish: 1 },
       results: { star: { count: 1, names: [shore.names['zh-CN']] } } });
     await startAlbum();
     expect(useAlbum.getState().lastPlan?.completedTabs).toEqual(['star']);
-    expect(JSON.parse(storage.getItem('maapetit-creature-owned-v1')!)).toEqual([fish.id, shore.id]);
+    expect(JSON.parse(storage.getItem('fnagent-creature-owned-v1')!)).toEqual([fish.id, shore.id]);
   });
 
   it('reviews only scanned tabs and discards stale choices when the next scan skips all tabs', async () => {
-    const key = 'maapetit-creature-owned-v1';
+    const key = 'fnagent-creature-owned-v1';
     const fish = creatures.find((item) => item.kind === 'fish')!;
     storage.setItem(key, JSON.stringify([fish.id]));
     useAlbum.setState({ sections: ['creature'], creatureTabs: ['fish', 'star'], skipUnchanged: true });
@@ -398,20 +398,20 @@ describe('albumService lifecycle', () => {
 
     await startAlbum();
 
-    expect(mocks.maaService.beginManual).toHaveBeenCalledWith('maapetit-album-sync');
+    expect(mocks.maaService.beginManual).toHaveBeenCalledWith('fnagent-album-sync');
     expect(mocks.maaService.connectController).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'fnagent-album-sync',
       { type: 'Win32' },
       'run-album-42',
     );
-    expect(mocks.syncDisplayProfile).toHaveBeenCalledWith('maapetit-album-sync');
+    expect(mocks.syncDisplayProfile).toHaveBeenCalledWith('fnagent-album-sync');
     expect(mocks.maaService.loadResource).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'fnagent-album-sync',
       ['resource'],
       'run-album-42',
     );
     expect(mocks.maaService.startTasks).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'fnagent-album-sync',
       expect.any(Array),
       expect.any(Array),
       '',
@@ -423,17 +423,17 @@ describe('albumService lifecycle', () => {
     );
     expect(mocks.appState.registerTaskIdName).toHaveBeenCalledWith(301, expect.any(String));
     expect(mocks.stopInstanceTasks).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'fnagent-album-sync',
       'run-album-42',
       'collect',
     );
-    expect(mocks.maaService.destroyInstance).toHaveBeenCalledWith('maapetit-album-sync');
+    expect(mocks.maaService.destroyInstance).toHaveBeenCalledWith('fnagent-album-sync');
     expect(mocks.toastError).not.toHaveBeenCalled();
-    expect(JSON.parse(storage.getItem('maapetit-cuisine-owned-v1')!)).toEqual([sampleDishes[0].id]);
+    expect(JSON.parse(storage.getItem('fnagent-cuisine-owned-v1')!)).toEqual([sampleDishes[0].id]);
   });
 
   it('reports all blocked tabs on scan and replay without overwriting manual progress', async () => {
-    const key = 'maapetit-creature-owned-v1';
+    const key = 'fnagent-creature-owned-v1';
     storage.setItem(key, '["41052"]');
     const results = {
       fish: { count: 2, names: ['银鯧', '赤紅'] },
@@ -456,20 +456,20 @@ describe('albumService lifecycle', () => {
         expect.stringContaining('覆盖模式已拦截'),
       ]);
       expect(storage.getItem(key)).toBe('["41052"]');
-      expect(storage.getItem('maapetit-cuisine-owned-v1')).toBeNull();
+      expect(storage.getItem('fnagent-cuisine-owned-v1')).toBeNull();
     }
 
     useAlbum.setState({ overwrite: false });
     await retryAlbum();
     expect(JSON.parse(storage.getItem(key)!)).toContain('41052');
-    expect(JSON.parse(storage.getItem('maapetit-cuisine-owned-v1')!)).toEqual(['海鲜大铺面']);
+    expect(JSON.parse(storage.getItem('fnagent-cuisine-owned-v1')!)).toEqual(['海鲜大铺面']);
     expect(useAlbum.getState().lastPlan?.totalUnmatched).toBe(1);
   });
 
   it('rechecks choices in stages, keeps the cache unchanged and asks before deleting', async () => {
-    const key = 'maapetit-flower-owned-v1';
+    const key = 'fnagent-flower-owned-v1';
     storage.setItem(key, '["daisy:white"]');
-    storage.setItem('maapetit-album-session-v1', 'a'.repeat(32));
+    storage.setItem('fnagent-album-session-v1', 'a'.repeat(32));
     useAlbum.setState({ overwrite: true });
     const results = {
       fish: { count: 2, names: ['银鯧', '赤紅'] },
@@ -483,7 +483,7 @@ describe('albumService lifecycle', () => {
     await applyAlbumChoices(first, new Map([[0, '黄雏菊']]));
     expect(useAlbum.getState().review).toBe(first);
     await applyAlbumChoices(first, new Map([[0, '赤魟']]));
-    expect(storage.getItem('maapetit-creature-owned-v1')).toBeNull();
+    expect(storage.getItem('fnagent-creature-owned-v1')).toBeNull();
     const second = useAlbum.getState().review!;
     expect(second.rows.map((r) => r.raw)).toEqual(['錯雏菊']);
     await applyAlbumChoices(second, new Map([[0, '黄雏菊']]));
@@ -492,15 +492,15 @@ describe('albumService lifecycle', () => {
     expect(useAlbum.getState().pendingPlan?.totalRemoved).toBe(1);
     await confirmPendingAlbumOverwrite();
     expect(JSON.parse(storage.getItem(key)!)).toEqual(['daisy:yellow']);
-    expect(JSON.parse(storage.getItem('maapetit-creature-owned-v1')!)).toHaveLength(2);
+    expect(JSON.parse(storage.getItem('fnagent-creature-owned-v1')!)).toHaveLength(2);
     expect(results.fish.names).toEqual(['银鯧', '赤紅']);
     expect(results.flower.names).toEqual(['錯雏菊']);
   });
 
   it('only adds selected names, rejecting duplicate or stale choices and unrelated guesses', async () => {
-    const key = 'maapetit-flower-owned-v1';
+    const key = 'fnagent-flower-owned-v1';
     storage.setItem(key, '[]');
-    storage.setItem('maapetit-album-session-v1', 'b'.repeat(32));
+    storage.setItem('fnagent-album-session-v1', 'b'.repeat(32));
     const results = { flower: { count: 4, names: ['白雏菊', '錯雏菊', '某雏菊', '无相关候选XYZ'] } };
     mocks.apiGet.mockResolvedValue({ status: 'succeeded', lines: [], results });
     await retryAlbum();
@@ -535,7 +535,7 @@ describe('albumService lifecycle', () => {
   });
 
   it('offers cached names on task failure but only adds the choices, never replacing progress', async () => {
-    const key = 'maapetit-flower-owned-v1';
+    const key = 'fnagent-flower-owned-v1';
     storage.setItem(key, '["daisy:white"]');
     useAlbum.setState({ overwrite: true });
     mocks.waitForTaskResult.mockResolvedValueOnce('failed');
@@ -554,9 +554,9 @@ describe('albumService lifecycle', () => {
   });
 
   it('remembers only opted-in successful choices and never bypasses overwrite checks', async () => {
-    const key = 'maapetit-flower-owned-v1';
+    const key = 'fnagent-flower-owned-v1';
     storage.setItem(key, '[]');
-    storage.setItem('maapetit-album-session-v1', 'a'.repeat(32));
+    storage.setItem('fnagent-album-session-v1', 'a'.repeat(32));
     const results = { flower: { count: 1, names: ['錯雏菊'] } };
     mocks.apiGet.mockResolvedValue({ status: 'succeeded', lines: [], results });
     await retryAlbum();
@@ -583,8 +583,8 @@ describe('albumService lifecycle', () => {
   });
 
   it('does not learn a selection when saving progress fails', async () => {
-    storage.setItem('maapetit-flower-owned-v1', '[]');
-    storage.setItem('maapetit-album-session-v1', 'a'.repeat(32));
+    storage.setItem('fnagent-flower-owned-v1', '[]');
+    storage.setItem('fnagent-album-session-v1', 'a'.repeat(32));
     const results = { flower: { count: 1, names: ['錯雏菊'] } };
     mocks.apiGet.mockResolvedValue({ status: 'succeeded', lines: [], results });
     await retryAlbum();
@@ -593,11 +593,11 @@ describe('albumService lifecycle', () => {
     await applyAlbumChoices(review, new Map([[0, '黄雏菊']]), true);
     expect(useAlbum.getState().review).toBe(review);
     expect(correctionCount()).toBe(0);
-    expect(storage.getItem('maapetit-flower-owned-v1')).toBe('[]');
+    expect(storage.getItem('fnagent-flower-owned-v1')).toBe('[]');
   });
 
   it('ignores malformed, stale, wrong-tab, ambiguous and colliding memories', () => {
-    const key = 'maapetit-album-corrections-v1';
+    const key = 'fnagent-album-corrections-v1';
     const row = { tab: 'flower' as const, raw: '錯雏菊', index: 0, candidates: ['黄雏菊'] };
     const item = { tab: row.tab, raw: row.raw, label: '黄雏菊' };
     const results = { flower: { count: 2, names: [row.raw, '某雏菊'] } };
@@ -632,11 +632,11 @@ describe('albumService lifecycle', () => {
     await pending;
 
     expect(mocks.stopInstanceTasks).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'fnagent-album-sync',
       'run-album-42',
       'stop',
     );
-    expect(mocks.maaService.destroyInstance).toHaveBeenCalledWith('maapetit-album-sync');
+    expect(mocks.maaService.destroyInstance).toHaveBeenCalledWith('fnagent-album-sync');
     expect(mocks.toastError).not.toHaveBeenCalled();
     expect(useAlbum.getState().busy).toBe(false);
     expect(useAlbum.getState().stopping).toBe(false);
@@ -644,7 +644,7 @@ describe('albumService lifecycle', () => {
 
   it('shows warning toast when overwrite requires confirmation so closed-dialog users are notified', async () => {
     storage.setItem(
-      'maapetit-cuisine-owned-v1',
+      'fnagent-cuisine-owned-v1',
       JSON.stringify([sampleDishes[0].id, sampleDishes[1].id]),
     );
     const plan = planAlbumSync({ dishes: { count: 1, names: [sampleDishes[0].name] } }, true);
@@ -674,7 +674,7 @@ describe('albumService lifecycle', () => {
     await startAlbum();
 
     expect(mocks.maaService.keepPreparationAlive).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'fnagent-album-sync',
       'run-album-42',
     );
     expect(stopKeepAlive).toHaveBeenCalled();
@@ -716,7 +716,7 @@ describe('albumService lifecycle', () => {
     expect(mocks.toastError).toHaveBeenCalledWith('IPC stop failed');
   });
 
-  it('aborts active album sync on global mxu-stop-tasks event', async () => {
+  it('aborts active album sync on global fncore-stop-tasks event', async () => {
     const doc = new EventTarget();
     vi.stubGlobal('document', doc);
     mocks.waitForTaskResult.mockImplementationOnce(
@@ -730,11 +730,11 @@ describe('albumService lifecycle', () => {
     await vi.waitFor(() => {
       expect(mocks.maaService.startTasks).toHaveBeenCalledTimes(1);
     });
-    doc.dispatchEvent(new Event('mxu-stop-tasks'));
+    doc.dispatchEvent(new Event('fncore-stop-tasks'));
     await pending;
 
     expect(mocks.stopInstanceTasks).toHaveBeenCalledWith(
-      'maapetit-album-sync',
+      'fnagent-album-sync',
       'run-album-42',
       'stop',
     );
@@ -743,7 +743,7 @@ describe('albumService lifecycle', () => {
 
   it('clears stale pendingPlan on option toggle and refreshes on localStorage drift before overwrite', async () => {
     storage.setItem(
-      'maapetit-cuisine-owned-v1',
+      'fnagent-cuisine-owned-v1',
       JSON.stringify([sampleDishes[0].id, sampleDishes[1].id]),
     );
     const results = { dishes: { count: 1, names: [sampleDishes[0].name] } };
@@ -754,23 +754,23 @@ describe('albumService lifecycle', () => {
     // Manual edit in workbench while waiting for confirmation adds a third dish.
     const thirdDish = CUISINE_RECIPES[2];
     storage.setItem(
-      'maapetit-cuisine-owned-v1',
+      'fnagent-cuisine-owned-v1',
       JSON.stringify([sampleDishes[0].id, sampleDishes[1].id, thirdDish.id]),
     );
 
     // First confirmation detects drift and recalculates removal count (2) instead of blindly writing.
     await confirmPendingAlbumOverwrite();
     expect(useAlbum.getState().pendingPlan?.totalRemoved).toBe(2);
-    expect(JSON.parse(storage.getItem('maapetit-cuisine-owned-v1')!)).toHaveLength(3);
+    expect(JSON.parse(storage.getItem('fnagent-cuisine-owned-v1')!)).toHaveLength(3);
 
     // Second confirmation with stable storage commits cleanly.
     await confirmPendingAlbumOverwrite();
     expect(useAlbum.getState().pendingPlan).toBeNull();
-    expect(JSON.parse(storage.getItem('maapetit-cuisine-owned-v1')!)).toEqual([sampleDishes[0].id]);
+    expect(JSON.parse(storage.getItem('fnagent-cuisine-owned-v1')!)).toEqual([sampleDishes[0].id]);
 
     // Option toggles clear pending overwrite confirmations.
     storage.setItem(
-      'maapetit-cuisine-owned-v1',
+      'fnagent-cuisine-owned-v1',
       JSON.stringify([sampleDishes[0].id, sampleDishes[1].id]),
     );
     await applyAlbumPlan(planAlbumSync(results, true), ['扫描完成'], results);
@@ -796,32 +796,32 @@ describe('albumService lifecycle', () => {
   it('detects drift in an unchanged group during multi-section overwrite confirmation', async () => {
     // Dishes has 1 removal; flower initially matches local storage (0 diff -> not in plan.changes).
     storage.setItem(
-      'maapetit-cuisine-owned-v1',
+      'fnagent-cuisine-owned-v1',
       JSON.stringify([sampleDishes[0].id, sampleDishes[1].id]),
     );
-    storage.setItem('maapetit-flower-owned-v1', JSON.stringify(['daisy:white']));
+    storage.setItem('fnagent-flower-owned-v1', JSON.stringify(['daisy:white']));
     const results = {
       dishes: { count: 1, names: [sampleDishes[0].name] },
       flower: { count: 1, names: ['白雏菊'] },
     };
     const plan = planAlbumSync(results, true);
-    expect(plan.changes.map((c) => c.key)).toEqual(['maapetit-cuisine-owned-v1']);
+    expect(plan.changes.map((c) => c.key)).toEqual(['fnagent-cuisine-owned-v1']);
     await applyAlbumPlan(plan, ['扫描完成'], results);
 
     // User manually ticks another flower while overwrite confirmation is waiting.
-    storage.setItem('maapetit-flower-owned-v1', JSON.stringify(['daisy:white', 'daisy:yellow']));
+    storage.setItem('fnagent-flower-owned-v1', JSON.stringify(['daisy:white', 'daisy:yellow']));
     await confirmPendingAlbumOverwrite();
     // Drift in the previously-unchanged flower group is detected and recalculated (now 2 removals total)!
     expect(useAlbum.getState().pendingPlan?.totalRemoved).toBe(2);
-    expect(JSON.parse(storage.getItem('maapetit-flower-owned-v1')!)).toEqual([
+    expect(JSON.parse(storage.getItem('fnagent-flower-owned-v1')!)).toEqual([
       'daisy:white',
       'daisy:yellow',
     ]);
   });
 
   it('prunes committed candidates on failed-scan review, preserves lastPlan, and shows cached log on replay failure', async () => {
-    storage.setItem('maapetit-flower-owned-v1', '[]');
-    storage.setItem('maapetit-album-session-v1', 'c'.repeat(32));
+    storage.setItem('fnagent-flower-owned-v1', '[]');
+    storage.setItem('fnagent-album-session-v1', 'c'.repeat(32));
     useAlbum.setState({ overwrite: true });
     mocks.apiGet.mockResolvedValue({
       status: 'failed',
@@ -846,8 +846,8 @@ describe('albumService lifecycle', () => {
   });
 
   it('prevents staged apply from remembering originally duplicate raw strings and blocks alias duplicates', async () => {
-    storage.setItem('maapetit-flower-owned-v1', '[]');
-    storage.setItem('maapetit-album-session-v1', 'd'.repeat(32));
+    storage.setItem('fnagent-flower-owned-v1', '[]');
+    storage.setItem('fnagent-album-session-v1', 'd'.repeat(32));
     // Same raw OCR string appears twice -> ambiguous, must never be remembered even across stages.
     const dupResults = { flower: { count: 2, names: ['錯雏菊', '錯雏菊'] } };
     mocks.apiGet.mockResolvedValue({ status: 'succeeded', lines: [], results: dupResults });
@@ -875,11 +875,11 @@ describe('albumService lifecycle', () => {
       ],
     };
     useAlbum.setState({ review: aliasReview, overwrite: false });
-    storage.setItem('maapetit-flower-owned-v1', '[]');
+    storage.setItem('fnagent-flower-owned-v1', '[]');
     await applyAlbumChoices(aliasReview, new Map([[0, '白大花马齿苋'], [1, '白马齿苋']]));
     // Rejected as canonical duplicate -> review stays untouched and nothing written.
     expect(useAlbum.getState().review).toBe(aliasReview);
-    expect(storage.getItem('maapetit-flower-owned-v1')).toBe('[]');
+    expect(storage.getItem('fnagent-flower-owned-v1')).toBe('[]');
   });
 });
 
@@ -983,7 +983,7 @@ describe('albumService writes into the game account', () => {
   it('reports a failed record write instead of success and keeps the other groups unchanged', async () => {
     const { state, writes, storage: dishStorage } = accountDishStorage('CN:100001', { 'CN:100001': [dishA.id, dishB.id] });
     setDishProgressStorage(dishStorage);
-    storage.setItem('maapetit-crop-owned-v1', JSON.stringify([]));
+    storage.setItem('fnagent-crop-owned-v1', JSON.stringify([]));
     const results = {
       dishes: { count: 1, names: [dishA.name] },
       crop: { count: 1, names: ['小麦'] },
@@ -994,7 +994,7 @@ describe('albumService writes into the game account', () => {
     state.failWrite = new Error('record write failed');
     await confirmPendingAlbumOverwrite();
     expect(writes).toEqual([]);
-    expect(storage.getItem('maapetit-crop-owned-v1')).toBe('[]');
+    expect(storage.getItem('fnagent-crop-owned-v1')).toBe('[]');
     expect(ingredientSync.calls).toEqual([]);
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
     await vi.waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('record write failed'));

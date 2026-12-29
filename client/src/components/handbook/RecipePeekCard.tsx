@@ -73,7 +73,7 @@ export function RecipePeekCard({ recipeId, onClose, onOpenWorkbench }: Props) {
           aria-modal="true"
           aria-label={name}
           tabIndex={-1}
-          className="mxu-overlay-surface w-full max-w-md space-y-3 rounded-xl border border-border bg-bg-elevated p-4 text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
+          className="fncore-overlay-surface w-full max-w-md space-y-3 rounded-xl border border-border bg-bg-elevated p-4 text-text-primary shadow-[var(--mp-shadow-dialog)] outline-none"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2">

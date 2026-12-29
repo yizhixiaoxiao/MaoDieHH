@@ -20,8 +20,8 @@ export function carriesCredentials(value: unknown): boolean {
         Object.entries(channel).some(([name, item]) =>
           !['id', 'type', 'enabled', 'format', 'legacyChannelIndex'].includes(name) && supplied(item)));
     }
-    if (key === '__MXU_WEBHOOK_OPTION__') return supplied(field?.values?.url);
-    if (key === '__MXU_LAUNCH_OPTION__') return supplied(field?.values?.args);
+    if (key === '__FN_WEBHOOK_OPTION__') return supplied(field?.values?.url);
+    if (key === '__FN_LAUNCH_OPTION__') return supplied(field?.values?.args);
     if (key === 'preAction') return supplied(field?.args);
     if (key === 'preActions') return Array.isArray(field) && field.some(item => supplied(item?.args));
     if (key === 'proxy') return supplied(field?.url);

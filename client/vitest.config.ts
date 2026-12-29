@@ -39,7 +39,7 @@ export default defineConfig({
     ],
   },
   define: {
-    __MXU_VERSION__: JSON.stringify('test'),
+    __FN_VERSION__: JSON.stringify('test'),
   },
   test: {
     environment: 'node',

@@ -3,16 +3,16 @@ import type { ProjectInterface, SelectedTask } from '@/types/interface';
 export const START_GAME_TASK_NAME = 'start_game';
 
 export const LEGACY_START_GAME_PRETASK_NAMES = [
-  '__MXU_PRETASK__start_game',
-  '__MXU_PRETASK__start_game_macos',
+  '__FN_PRETASK__start_game',
+  '__FN_PRETASK__start_game_macos',
 ] as const;
 
 /** 判断任务名是否为「启动游戏」（含旧版 pretask 伪任务名）。 */
 export function isStartGameTaskName(taskName: string | undefined): boolean {
   return (
     taskName === START_GAME_TASK_NAME ||
-    taskName === '__MXU_PRETASK__start_game' ||
-    taskName === '__MXU_PRETASK__start_game_macos'
+    taskName === '__FN_PRETASK__start_game' ||
+    taskName === '__FN_PRETASK__start_game_macos'
   );
 }
 
@@ -34,7 +34,7 @@ export function getStartGameTimeoutSeconds(task: SelectedTask): number {
 }
 
 /**
- * 构造桌面端交互式连接阶段执行 `maapetit.agent.start_game` 所需的解释器与参数。
+ * 构造桌面端交互式连接阶段执行 `fnagent.agent.start_game` 所需的解释器与参数。
  * 复用 `interface.json` 声明的 agent Python 入口，并按原 pretask 协议追加单行紧凑 JSON 选项。
  */
 export function buildStartGameLaunchCommand(
@@ -52,7 +52,7 @@ export function buildStartGameLaunchCommand(
   });
   return {
     program,
-    args: ['-m', 'maapetit.agent.start_game', serialized],
+    args: ['-m', 'fnagent.agent.start_game', serialized],
     timeout,
   };
 }

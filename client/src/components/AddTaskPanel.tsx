@@ -29,12 +29,12 @@ import {
 import { Tooltip } from './ui/Tooltip';
 import { TaskMedallion } from './TaskItem';
 import type { TaskItem, ActionConfig, GroupItem, PretaskItem } from '@/types/interface';
-import type { MxuSpecialTaskDefinition } from '@/types/specialTasks';
+import type { FncoreSpecialTaskDefinition } from '@/types/specialTasks';
 import {
-  getAllMxuSpecialTasks,
-  MXU_LAUNCH_TASK_NAME,
-  MXU_KILLPROC_TASK_NAME,
-  MXU_WEBHOOK_TASK_NAME,
+  getAllFncoreSpecialTasks,
+  FN_LAUNCH_TASK_NAME,
+  FN_KILLPROC_TASK_NAME,
+  FN_WEBHOOK_TASK_NAME,
 } from '@/types/specialTasks';
 import { getPretaskItems, pretaskName, pretaskItemId, buildPretaskDef } from '@/types/pretasks';
 import { isStartGameTaskName } from '@/utils/startGameTask';
@@ -200,7 +200,7 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
     devMode,
     activeInstance,
     addTaskToInstance,
-    addMxuSpecialTask,
+    addFncoreSpecialTask,
     resolveI18nText,
     language,
     basePath,
@@ -220,7 +220,7 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
       devMode: state.devMode,
       activeInstance: state.instances.find((i) => i.id === state.activeInstanceId) || null,
       addTaskToInstance: state.addTaskToInstance,
-      addMxuSpecialTask: state.addMxuSpecialTask,
+      addFncoreSpecialTask: state.addFncoreSpecialTask,
       resolveI18nText: state.resolveI18nText,
       interfaceTranslations: state.interfaceTranslations,
       language: state.language,
@@ -238,7 +238,7 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
 
   // Webhook 保留在注册表中以兼容已有任务，但不再提供新增入口。
   const specialTasks = useMemo(
-    () => getAllMxuSpecialTasks().filter((task) => task.taskName !== MXU_WEBHOOK_TASK_NAME),
+    () => getAllFncoreSpecialTasks().filter((task) => task.taskName !== FN_WEBHOOK_TASK_NAME),
     [],
   );
 
@@ -337,10 +337,10 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
   };
 
   /**
-   * 通用的 MXU 特殊任务添加处理函数
+   * 通用的 FN 特殊任务添加处理函数
    * @param specialTask 特殊任务定义
    */
-  const handleAddSpecialTask = async (specialTask: MxuSpecialTaskDefinition) => {
+  const handleAddSpecialTask = async (specialTask: FncoreSpecialTaskDefinition) => {
     if (!instance) return;
 
     // 移动端收起添加任务面板；桌面端 02c 右栏保持打开以便连续添加
@@ -352,15 +352,15 @@ export function AddTaskPanel({ desktopMode = false, onDone }: AddTaskPanelProps 
     const connectedPath = instance.savedDevice?.connectedProgramPath;
     let initialValues: Record<string, string> | undefined;
     if (connectedPath) {
-      if (specialTask.taskName === MXU_LAUNCH_TASK_NAME) {
+      if (specialTask.taskName === FN_LAUNCH_TASK_NAME) {
         initialValues = { program: connectedPath };
-      } else if (specialTask.taskName === MXU_KILLPROC_TASK_NAME) {
+      } else if (specialTask.taskName === FN_KILLPROC_TASK_NAME) {
         initialValues = { process_name: getProcessNameFromPath(connectedPath) };
       }
     }
 
     // 添加特殊任务到列表
-    const taskId = addMxuSpecialTask(instance.id, specialTask.taskName, initialValues);
+    const taskId = addFncoreSpecialTask(instance.id, specialTask.taskName, initialValues);
 
     // 如果实例正在运行，立即调用 PostTask 追加到执行队列
     if (instance.isRunning && instance.activeRunId) {

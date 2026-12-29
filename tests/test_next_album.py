@@ -1,4 +1,4 @@
-"""The refactored 万象收藏 scan (``maapetit.next.album_scan``), from the parameters to the report.
+"""The refactored 万象收藏 scan (``fnagent.next.album_scan``), from the parameters to the report.
 
 A small stand-in for the game sits below L1: it draws the album's pages, answers clicks and drags,
 and "reads" text by finding which drawn name a picture shows. Real recordings and the real OCR
@@ -14,18 +14,18 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import album_sync as old
-from maapetit.agent.game_view import GameViewport
-from maapetit.agent.img_types import OCRHit
-from maapetit.agent.navigation.models import GameWindowClosed
-from maapetit.agent.next.l1 import Observation
-from maapetit.agent.next.l1.runtime_adapter import RuntimeOps
-from maapetit.agent.next.l2 import album
-from maapetit.agent.next.l2 import ALBUM_SECTIONS, AlbumStrip, AlbumTitle, AlbumVision, DetectionFailed
-from maapetit.agent.next.l3 import AlbumMacros, load_pictures, pictures_for
-from maapetit.agent.next.l4 import album_scan, scan_report
-from maapetit.agent.next.l4.album_scan import ALL_TABS, AlbumPlan, AlbumReport, album_scan_task
-from maapetit.agent.task_control import TaskStopped
+from fnagent.agent.action import album_sync as old
+from fnagent.agent.game_view import GameViewport
+from fnagent.agent.img_types import OCRHit
+from fnagent.agent.navigation.models import GameWindowClosed
+from fnagent.agent.next.l1 import Observation
+from fnagent.agent.next.l1.runtime_adapter import RuntimeOps
+from fnagent.agent.next.l2 import album
+from fnagent.agent.next.l2 import ALBUM_SECTIONS, AlbumStrip, AlbumTitle, AlbumVision, DetectionFailed
+from fnagent.agent.next.l3 import AlbumMacros, load_pictures, pictures_for
+from fnagent.agent.next.l4 import album_scan, scan_report
+from fnagent.agent.next.l4.album_scan import ALL_TABS, AlbumPlan, AlbumReport, album_scan_task
+from fnagent.agent.task_control import TaskStopped
 
 SESSION = "0123456789abcdef" * 2
 PAPER, INK, GREY = (227, 242, 243), (50, 60, 70), (150, 150, 150)

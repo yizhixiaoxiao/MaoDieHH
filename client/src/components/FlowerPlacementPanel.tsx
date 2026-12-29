@@ -67,15 +67,15 @@ async function startTask(label: string, params: Record<string, unknown>, onSucce
   const stop = () => active.abort();
   usePlacement.setState({ active, message: '' });
   const { unsubscribe, failureDetail } = trackFlowerProgress(message => usePlacement.setState({ message }));
-  document.addEventListener('mxu-stop-tasks', stop);
+  document.addEventListener('fncore-stop-tasks', stop);
   try {
     await runWorkbenchTask({
       instanceId: FLOWER_INSTANCE_ID, taskName: 'flower_placement', label,
-      entry: 'MaaPetit_FlowerPlacement', signal: active.signal, params, onSuccess,
+      entry: 'FieldNotes_FlowerPlacement', signal: active.signal, params, onSuccess,
       failureDetail,
     });
   } finally {
-    document.removeEventListener('mxu-stop-tasks', stop);
+    document.removeEventListener('fncore-stop-tasks', stop);
     unsubscribe();
     usePlacement.setState({ active: null, ...(active.signal.aborted ? { message: '' } : {}) });
   }

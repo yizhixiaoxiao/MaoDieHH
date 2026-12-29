@@ -31,16 +31,16 @@ import {
 } from '@/utils/photoAlbum';
 
 export type PhotoAlbumSource = 'game' | ScreenshotSource;
-const STORAGE_SOURCE_KEY = 'maapetit.photoAlbum.source';
-const STORAGE_FOLDER_KEY = 'maapetit.photoAlbum.fishingFolder';
-const STORAGE_CUSTOM_DIR_KEY = 'maapetit.photoAlbum.customDir';
-const STORAGE_FEAST_FOLDER_KEY = 'maapetit.photoAlbum.feastFolder';
-const STORAGE_FEAST_CUSTOM_KEY = 'maapetit.photoAlbum.feastCustomDir';
-const STORAGE_GAME_DIR_KEY = 'maapetit.photoAlbum.gameDir';
-const STORAGE_EXPORT_DIR_KEY = 'maapetit.photoAlbum.exportDir';
-const STORAGE_QUALITY_KEY = 'maapetit.photoAlbum.quality';
-const STORAGE_INCREMENTAL_KEY = 'maapetit.photoAlbum.incremental';
-const STORAGE_UID_SUBFOLDER_KEY = 'maapetit.photoAlbum.uidSubfolder';
+const STORAGE_SOURCE_KEY = 'fnagent.photoAlbum.source';
+const STORAGE_FOLDER_KEY = 'fnagent.photoAlbum.fishingFolder';
+const STORAGE_CUSTOM_DIR_KEY = 'fnagent.photoAlbum.customDir';
+const STORAGE_FEAST_FOLDER_KEY = 'fnagent.photoAlbum.feastFolder';
+const STORAGE_FEAST_CUSTOM_KEY = 'fnagent.photoAlbum.feastCustomDir';
+const STORAGE_GAME_DIR_KEY = 'fnagent.photoAlbum.gameDir';
+const STORAGE_EXPORT_DIR_KEY = 'fnagent.photoAlbum.exportDir';
+const STORAGE_QUALITY_KEY = 'fnagent.photoAlbum.quality';
+const STORAGE_INCREMENTAL_KEY = 'fnagent.photoAlbum.incremental';
+const STORAGE_UID_SUBFOLDER_KEY = 'fnagent.photoAlbum.uidSubfolder';
 
 export interface PhotoAlbumAccount {
   uid: string;
@@ -243,7 +243,7 @@ export function savePhotoAlbumPref(
 }
 
 /**
- * Default export directory (`<Pictures>/MaaPetit_Photos`, falling back to `<AppData>/exports/photos`).
+ * Default export directory (`<Pictures>/FieldNotes_Photos`, falling back to `<AppData>/exports/photos`).
  */
 export async function getDefaultExportDir(): Promise<string> {
   if (!isTauri()) return '';
@@ -251,7 +251,7 @@ export async function getDefaultExportDir(): Promise<string> {
     const { pictureDir } = await import('@tauri-apps/api/path');
     const pic = await pictureDir();
     if (pic) {
-      return joinNative(pic, 'MaaPetit_Photos');
+      return joinNative(pic, 'FieldNotes_Photos');
     }
   } catch {
     // Fallback below.
@@ -576,7 +576,7 @@ export async function exportLocalPhotos(
       const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
         byte.toString(16).padStart(2, '0'),
       ).join('');
-      const tmpPath = joinNative(targetDir, 'maapetit-' + token + '.tmp');
+      const tmpPath = joinNative(targetDir, 'fnagent-' + token + '.tmp');
       await writeFile(tmpPath, decoded.bytes, { createNew: true });
       try {
         const published = await invoke<boolean>('publish_album_photo', {

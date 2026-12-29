@@ -767,7 +767,7 @@ describe('album sync writes dishes into the record', () => {
     setDishProgressStorage(cuisineDishProgressStorage);
     const plan = planAlbumSync({ crop: { count: 1, names: ['小麦'] }, dishes: { count: 1, names: [dishA.name] } }, false);
     await expect(commitAlbumSync(plan)).rejects.toThrow();
-    expect(storage.getItem('maapetit-crop-owned-v1')).toBeNull();
+    expect(storage.getItem('fnagent-crop-owned-v1')).toBeNull();
     expect(backend.patches).toEqual([]);
   });
 
@@ -778,7 +778,7 @@ describe('album sync writes dishes into the record', () => {
     vi.mocked(updateCuisineRecord).mockRejectedValueOnce(new Error('connection lost'));
     const plan = planAlbumSync({ crop: { count: 1, names: ['小麦'] }, dishes: { count: 1, names: [dishB.name] } }, false);
     await expect(commitAlbumSync(plan)).rejects.toThrow('connection lost');
-    expect(storage.getItem('maapetit-crop-owned-v1')).toBeNull();
+    expect(storage.getItem('fnagent-crop-owned-v1')).toBeNull();
     expect(ownedRecipeIds(useCuisineRecordStore.getState().view!.record)).toEqual(new Set([dishA.id]));
     expect(backend.records.get('CN:100001')!.collected_recipes!.items).toEqual([dishA.id]);
   });

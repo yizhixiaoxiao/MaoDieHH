@@ -12,9 +12,9 @@ from unittest.mock import patch
 
 import numpy as np
 
-from maapetit.agent.action import claim_tasks
-from maapetit.agent.daily.clock import SERVER_TIMEZONE, get_daily_progress
-from maapetit.agent import account_state, claim_assist, redeem_codes
+from fnagent.agent.action import claim_tasks
+from fnagent.agent.daily.clock import SERVER_TIMEZONE, get_daily_progress
+from fnagent.agent import account_state, claim_assist, redeem_codes
 
 
 class TestRedeemCatalogAndExpiry(unittest.TestCase):
@@ -151,7 +151,7 @@ class TestRedeemCatalogAndExpiry(unittest.TestCase):
                     return payload_bytes
 
             with (
-                patch.dict(os.environ, {"MAAPETIT_DATA_DIR": str(custom_data_dir)}),
+                patch.dict(os.environ, {"FN_DATA_DIR": str(custom_data_dir)}),
                 patch.object(redeem_codes, "app_root", return_value=fake_app_root),
                 patch.object(redeem_codes.urllib.request, "urlopen", return_value=_FakeResponse()),
             ):
@@ -180,16 +180,16 @@ class TestRedeemCatalogAndExpiry(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             fake_home = Path(tmp) / "home"
             explicit_root = Path(tmp) / "explicit"
-            bundle_root = Path(tmp) / "Applications" / "MaaPetit.app" / "Contents" / "Resources"
+            bundle_root = Path(tmp) / "Applications" / "FieldNotes.app" / "Contents" / "Resources"
             with (
-                patch.dict(os.environ, {"MAAPETIT_DATA_DIR": ""}, clear=False),
+                patch.dict(os.environ, {"FN_DATA_DIR": ""}, clear=False),
                 patch.object(redeem_codes, "app_root", return_value=bundle_root),
-                patch("maapetit.agent.runtime_paths.Path.home", return_value=fake_home),
+                patch("fnagent.agent.runtime_paths.Path.home", return_value=fake_home),
             ):
-                os.environ.pop("MAAPETIT_DATA_DIR", None)
+                os.environ.pop("FN_DATA_DIR", None)
                 self.assertEqual(
                     redeem_codes.redeem_cache_path(),
-                    fake_home / "Library/Application Support/MXU" / "config" / "redeem_codes_cache.json",
+                    fake_home / "Library/Application Support/FN" / "config" / "redeem_codes_cache.json",
                 )
                 self.assertEqual(
                     redeem_codes.redeem_cache_path(explicit_root),
@@ -358,7 +358,7 @@ class TestRedeemMultiAccountIsolation(unittest.TestCase):
 
             argv = SimpleNamespace(
                 custom_action_param="{}",
-                node_name="maapetit.redeem_codes",
+                node_name="fnagent.redeem_codes",
                 task_detail=SimpleNamespace(task_id=1),
             )
             with (

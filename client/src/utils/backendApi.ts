@@ -36,7 +36,7 @@ export function getApiBase(): string {
   // Fallback：直连后端（file:// 或未设置 host）
   const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
   const hostname = window.location.hostname || '127.0.0.1';
-  const port = backendPort || 12701;
+  const port = backendPort || 18731;
   return `${protocol}//${hostname}:${port}/api`;
 }
 

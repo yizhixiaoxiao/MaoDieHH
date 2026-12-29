@@ -33,7 +33,7 @@ const CODE_B = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg';
 
 const lanInfo: WebServerInfo = {
   running: true,
-  port: 12701,
+  port: 18731,
   allowLanAccess: true,
   lanAddresses: [
     { ip: '192.168.1.50', name: 'Wi-Fi' },
@@ -42,7 +42,7 @@ const lanInfo: WebServerInfo = {
 };
 
 describe('pairingUrl validation and target derivation', () => {
-  it('accepts only non-loopback IPv4 ranges supported by maapetit-web', () => {
+  it('accepts only non-loopback IPv4 ranges supported by fnagent-web', () => {
     for (const ok of ['10.0.0.1', '172.16.0.5', '172.31.255.254', '192.168.1.50', '169.254.1.2', '100.64.0.1', '100.127.255.1']) {
       expect(isSupportedLanIpv4(ok), ok).toBe(true);
     }
@@ -54,14 +54,14 @@ describe('pairingUrl validation and target derivation', () => {
   it('derives LAN pairing target only from healthy active non-loopback LAN listeners', () => {
     expect(getLanPairingTarget(lanInfo, '10.0.0.8')).toEqual({
       ip: '10.0.0.8',
-      port: 12701,
-      address: 'http://10.0.0.8:12701',
+      port: 18731,
+      address: 'http://10.0.0.8:18731',
       name: 'Ethernet',
     });
     expect(getLanPairingTarget(lanInfo, '192.168.99.99')).toEqual({
       ip: '192.168.1.50',
-      port: 12701,
-      address: 'http://192.168.1.50:12701',
+      port: 18731,
+      address: 'http://192.168.1.50:18731',
       name: 'Wi-Fi',
     });
     expect(getLanPairingTarget(lanInfo, '192.168.1.50', true)).toBeNull();
@@ -79,42 +79,42 @@ describe('pairingUrl validation and target derivation', () => {
     expect(isValidPairingCode(`${CODE_A}x`)).toBe(false);
     expect(isValidPairingCode(`${CODE_A.slice(0, 42)} `)).toBe(false);
 
-    expect(buildPairingUrl('http://192.168.1.50:12701/', CODE_A)).toBe(
-      `http://192.168.1.50:12701/#pair=${CODE_A}`,
+    expect(buildPairingUrl('http://192.168.1.50:18731/', CODE_A)).toBe(
+      `http://192.168.1.50:18731/#pair=${CODE_A}`,
     );
     for (const badBase of [
       'javascript:alert(1)',
-      'http://192.168.1.50:12701/?x=1',
-      'http://evil.com\\192.168.1.50:12701',
-      'http://:12701',
+      'http://192.168.1.50:18731/?x=1',
+      'http://evil.com\\192.168.1.50:18731',
+      'http://:18731',
       'http://192.168.1.50:0',
       'http://192.168.1.50:65536',
       'http://192.168.1.50:abc',
-      'http://127.0.0.1:12701',
-      'http://8.8.8.8:12701',
-      'http://[::1]:12701',
-      'http://user@192.168.1.50:12701',
-      'http://192.168.1.50:12701/path',
+      'http://127.0.0.1:18731',
+      'http://8.8.8.8:18731',
+      'http://[::1]:18731',
+      'http://user@192.168.1.50:18731',
+      'http://192.168.1.50:18731/path',
     ]) {
       expect(buildPairingUrl(badBase, CODE_A), badBase).toBeNull();
     }
-    expect(buildPairingUrl('http://192.168.1.50:12701', 'bad')).toBeNull();
+    expect(buildPairingUrl('http://192.168.1.50:18731', 'bad')).toBeNull();
   });
 
   it('supports loopback and LAN addresses for copyable pairing links while blocking invalid hosts', () => {
-    expect(getCopyablePairingAddress(lanInfo, '10.0.0.8')).toBe('http://10.0.0.8:12701');
-    expect(getCopyablePairingAddress({ ...lanInfo, allowLanAccess: false })).toBe('http://127.0.0.1:12701');
+    expect(getCopyablePairingAddress(lanInfo, '10.0.0.8')).toBe('http://10.0.0.8:18731');
+    expect(getCopyablePairingAddress({ ...lanInfo, allowLanAccess: false })).toBe('http://127.0.0.1:18731');
     expect(getCopyablePairingAddress(lanInfo, '192.168.1.50', true)).toBeNull();
     expect(getCopyablePairingAddress({ ...lanInfo, lanAddresses: [{ ip: '8.8.8.8', name: 'Public' }] })).toBeNull();
 
-    expect(buildCopyablePairingUrl('http://127.0.0.1:12701', CODE_A)).toBe(
-      `http://127.0.0.1:12701/#pair=${CODE_A}`,
+    expect(buildCopyablePairingUrl('http://127.0.0.1:18731', CODE_A)).toBe(
+      `http://127.0.0.1:18731/#pair=${CODE_A}`,
     );
-    expect(buildCopyablePairingUrl('http://192.168.1.50:12701', CODE_A)).toBe(
-      `http://192.168.1.50:12701/#pair=${CODE_A}`,
+    expect(buildCopyablePairingUrl('http://192.168.1.50:18731', CODE_A)).toBe(
+      `http://192.168.1.50:18731/#pair=${CODE_A}`,
     );
-    expect(buildCopyablePairingUrl('http://127.0.0.2:12701', CODE_A)).toBeNull();
-    expect(buildCopyablePairingUrl('http://8.8.8.8:12701', CODE_A)).toBeNull();
+    expect(buildCopyablePairingUrl('http://127.0.0.2:18731', CODE_A)).toBeNull();
+    expect(buildCopyablePairingUrl('http://8.8.8.8:18731', CODE_A)).toBeNull();
     expect(buildCopyablePairingUrl('http://127.0.0.1:0', CODE_A)).toBeNull();
   });
 
@@ -148,8 +148,8 @@ describe('pairingUrl validation and target derivation', () => {
 });
 
 describe('Desktop QR panel state machine', () => {
-  const urlWifi = `http://192.168.1.50:12701/#pair=${CODE_A}`;
-  const urlEth = `http://10.0.0.8:12701/#pair=${CODE_A}`;
+  const urlWifi = `http://192.168.1.50:18731/#pair=${CODE_A}`;
+  const urlEth = `http://10.0.0.8:18731/#pair=${CODE_A}`;
 
   it('clears sensitive SVG immediately on hide and prevents stale NIC image flashes', () => {
     let panel = CLOSED_QR_PANEL;
@@ -265,8 +265,8 @@ describe('Desktop pairing modal address modes and lifecycle state machine', () =
       resolvePairingAddressMode({ info: lanInfo, selectedIp: '10.0.0.8', infoFailed: false, sessionsFailed: false }),
     ).toEqual({
       kind: 'lan',
-      lanTarget: { ip: '10.0.0.8', port: 12701, address: 'http://10.0.0.8:12701', name: 'Ethernet' },
-      copyAddress: 'http://10.0.0.8:12701',
+      lanTarget: { ip: '10.0.0.8', port: 18731, address: 'http://10.0.0.8:18731', name: 'Ethernet' },
+      copyAddress: 'http://10.0.0.8:18731',
     });
 
     expect(
@@ -275,7 +275,7 @@ describe('Desktop pairing modal address modes and lifecycle state machine', () =
         infoFailed: false,
         sessionsFailed: false,
       }),
-    ).toEqual({ kind: 'localOnly', copyAddress: 'http://127.0.0.1:12701' });
+    ).toEqual({ kind: 'localOnly', copyAddress: 'http://127.0.0.1:18731' });
 
     expect(
       resolvePairingAddressMode({
@@ -283,7 +283,7 @@ describe('Desktop pairing modal address modes and lifecycle state machine', () =
         infoFailed: false,
         sessionsFailed: false,
       }),
-    ).toEqual({ kind: 'lanNoNic', copyAddress: 'http://127.0.0.1:12701' });
+    ).toEqual({ kind: 'lanNoNic', copyAddress: 'http://127.0.0.1:18731' });
 
     expect(
       resolvePairingAddressMode({

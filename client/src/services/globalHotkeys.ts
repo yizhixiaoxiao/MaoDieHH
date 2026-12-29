@@ -76,7 +76,7 @@ export function bindGlobalHotkeys(
     if (!disposed && mouseBindings.length) {
       try {
         const { listen } = await import('@tauri-apps/api/event');
-        unlistenMouse = await listen<Action>('mxu-mouse-hotkey', ({ payload }) => {
+        unlistenMouse = await listen<Action>('fncore-mouse-hotkey', ({ payload }) => {
           if (!disposed && mouseBindings.some(({ action }) => action === payload)) trigger(payload);
         });
         if (!disposed) await invoke('set_mouse_hotkeys', { bindings: mouseBindings });

@@ -29,7 +29,7 @@ import { createDefaultOptionValue, isControllerAllowed, isResourceAllowed } from
 import { useShallow } from 'zustand/react/shallow';
 import { loadIconAsDataUrl, resolveI18nText, useResolvedContent } from '@/services/contentResolver';
 import type { OptionValue, CaseItem, InputItem, OptionDefinition } from '@/types/interface';
-import { findMxuOptionByKey } from '@/types/specialTasks';
+import { findFncoreOptionByKey } from '@/types/specialTasks';
 import clsx from 'clsx';
 import {
   AlertCircle,
@@ -408,7 +408,7 @@ function InputField({
   resolveI18nText,
   basePath,
   disabled,
-  isMxuOption = false,
+  isFncoreOption = false,
   isHotkey = false,
   labelContent,
   forceError = false,
@@ -425,7 +425,7 @@ function InputField({
   resolveI18nText: (text: string | undefined, lang: string) => string;
   basePath: string;
   disabled?: boolean;
-  isMxuOption?: boolean;
+  isFncoreOption?: boolean;
   isHotkey?: boolean;
   labelContent?: ReactNode;
   forceError?: boolean;
@@ -434,26 +434,26 @@ function InputField({
   locked: boolean;
   t?: (key: string) => string;
 }) {
-  // 对于 MXU 内置选项，使用 t() 翻译
+  // 对于 FN 内置选项，使用 t() 翻译
   const errorId = useId();
   const inputLabel =
-    isMxuOption && t
+    isFncoreOption && t
       ? t(input.label || input.name)
       : resolveI18nText(input.label, langKey) || input.name;
   const inputDescription =
-    isMxuOption && t
+    isFncoreOption && t
       ? input.description
         ? t(input.description)
         : undefined
       : resolveI18nText(input.description, langKey);
   const patternMsg =
-    isMxuOption && t
+    isFncoreOption && t
       ? input.pattern_msg
         ? t(input.pattern_msg)
         : undefined
       : resolveI18nText(input.pattern_msg, langKey);
   const inputPlaceholder =
-    isMxuOption && t
+    isFncoreOption && t
       ? input.placeholder
         ? t(input.placeholder)
         : input.default || undefined
@@ -605,11 +605,11 @@ export function OptionEditor({
     })),
   );
 
-  // 支持 MXU 内置选项定义（检查 optionKey 是否以 __MXU_ 开头）
-  const isMxuOption = optionKey.startsWith('__MXU_');
+  // 支持 FN 内置选项定义（检查 optionKey 是否以 __FN_ 开头）
+  const isFncoreOption = optionKey.startsWith('__FN_');
   // 通过 optionKey 从所有注册的特殊任务中反查选项定义
-  const mxuOptionDef = isMxuOption ? findMxuOptionByKey(optionKey) : null;
-  const optionDef = isMxuOption ? mxuOptionDef : projectInterface?.option?.[optionKey];
+  const fncoreOptionDef = isFncoreOption ? findFncoreOptionByKey(optionKey) : null;
+  const optionDef = isFncoreOption ? fncoreOptionDef : projectInterface?.option?.[optionKey];
 
   // 获取当前任务的所有选项值（用于嵌套选项）；全局作用域下取 globalOptionValues
   const allOptionValues = useMemo(() => {
@@ -649,11 +649,11 @@ export function OptionEditor({
   };
 
   const langKey = getInterfaceLangKey(language);
-  // 对于 MXU 内置选项，使用 t() 翻译
-  const optionLabel = labelOverride ?? (isMxuOption
+  // 对于 FN 内置选项，使用 t() 翻译
+  const optionLabel = labelOverride ?? (isFncoreOption
     ? t(optionDef.label || optionKey)
     : resolveI18nText(optionDef.label, langKey) || optionKey);
-  const optionDescription = isMxuOption
+  const optionDescription = isFncoreOption
     ? optionDef.description
       ? t(optionDef.description)
       : undefined
@@ -832,7 +832,7 @@ export function OptionEditor({
         />
         <div className="grid grid-cols-[repeat(auto-fill,minmax(11.5rem,1fr))] gap-1.5">
           {optionDef.cases.map((caseItem) => {
-            const caseLabel = isMxuOption
+            const caseLabel = isFncoreOption
               ? t(caseItem.label || caseItem.name)
               : resolveI18nText(caseItem.label, langKey) || caseItem.name;
             const isChecked = selectedCases.includes(caseItem.name);
@@ -937,7 +937,7 @@ export function OptionEditor({
     const isBelowMinFilled = minFilled > 0 && filledCount < minFilled;
     const minFilledErrorText =
       isBelowMinFilled && optionDef.type === 'input'
-        ? (isMxuOption
+        ? (isFncoreOption
             ? optionDef.min_filled_msg
               ? t(optionDef.min_filled_msg)
               : t('optionEditor.inputMinimumFilled', { min: minFilled })
@@ -958,8 +958,8 @@ export function OptionEditor({
           const rawVal = inputValues[input.name] ?? input.default ?? '';
           const rawInputValue = typeof rawVal === 'string' ? rawVal : normalizeInputFieldValue(rawVal);
           const isSensitiveSpecialField =
-            (optionKey === '__MXU_WEBHOOK_OPTION__' && input.name === 'url') ||
-            (optionKey === '__MXU_LAUNCH_OPTION__' && input.name === 'args');
+            (optionKey === '__FN_WEBHOOK_OPTION__' && input.name === 'url') ||
+            (optionKey === '__FN_LAUNCH_OPTION__' && input.name === 'args');
           const isFieldLocked =
             isDesktopSealedSecretValue(rawInputValue) ||
             (isSensitiveSpecialField &&
@@ -977,7 +977,7 @@ export function OptionEditor({
               ? {
                   ...input,
                   default: undefined,
-                  placeholder: isMxuOption ? 'config.lockedSecretPlaceholder' : t('config.lockedSecretPlaceholder'),
+                  placeholder: isFncoreOption ? 'config.lockedSecretPlaceholder' : t('config.lockedSecretPlaceholder'),
                 }
               : input;
           const isHotkey = optionDef.type === 'hotkey';
@@ -1048,7 +1048,7 @@ export function OptionEditor({
               isHotkey={isHotkey}
               forceError={isBelowMinFilled}
               minimumId={isBelowMinFilled ? minimumId : undefined}
-              fieldName={stripInlineRichText(inline || !input.label ? optionLabel : isMxuOption ? t(input.label) : resolveI18nText(input.label, langKey) || optionLabel)}
+              fieldName={stripInlineRichText(inline || !input.label ? optionLabel : isFncoreOption ? t(input.label) : resolveI18nText(input.label, langKey) || optionLabel)}
               locked={isFieldLocked || isDegradedSensitiveField}
               onChange={(newVal) => {
                 if (fieldDisabled) return;
@@ -1061,7 +1061,7 @@ export function OptionEditor({
               resolveI18nText={resolveI18nText}
               basePath={basePath}
               disabled={fieldDisabled}
-              isMxuOption={isMxuOption}
+              isFncoreOption={isFncoreOption}
               t={t}
             />
           );
@@ -1095,7 +1095,7 @@ export function OptionEditor({
   const annotateRoute = i18n.language !== 'zh-CN' && optionKey === 'TreeChopping_Route';
   // 选中项自带的说明（cases[].description）显示在下拉框下面；标了 caution 的是风险提醒，用红字
   const selectedCaseNote = selectedCase?.description
-    ? isMxuOption
+    ? isFncoreOption
       ? t(selectedCase.description)
       : resolveI18nText(selectedCase.description, langKey)
     : '';
@@ -1146,7 +1146,7 @@ export function OptionEditor({
           disabled={effectiveDisabled}
           basePath={basePath}
           options={optionDef.cases.map((caseItem) => {
-            const label = isMxuOption
+            const label = isFncoreOption
               ? t(caseItem.label || caseItem.name)
               : resolveI18nText(caseItem.label, langKey) || caseItem.name;
             return {
@@ -1419,7 +1419,7 @@ function OptionSelectComboBox({
         aria-hidden={!open}
         data-mp-select-menu="true"
         className={clsx(
-          'mxu-overlay-surface fixed overflow-hidden rounded-panel border border-border-strong bg-bg-elevated shadow-[var(--mp-shadow-popover)] flex flex-col',
+          'fncore-overlay-surface fixed overflow-hidden rounded-panel border border-border-strong bg-bg-elevated shadow-[var(--mp-shadow-popover)] flex flex-col',
           portalZClass,
         )}
         style={{

@@ -1,4 +1,4 @@
-// MXU 配置文件结构 (mxu.json)
+// FN 配置文件结构 (fncore.json)
 
 import type { ActionConfig, OptionValue } from './interface';
 import type { AccentColor, CustomAccent } from '@/themes/types';
@@ -575,13 +575,13 @@ export interface AppSettings {
   tcpCompatMode?: boolean; // 通信兼容模式，强制使用 TCP 而非 IPC
   webServerEnabled?: boolean; // Web 服务器是否启用（默认 false，重启生效）
   allowLanHttp?: boolean; // 已确认通过明文 HTTP 允许局域网访问（绑定 0.0.0.0，重启生效）
-  webServerPort?: number; // Web 服务器监听端口（默认 12701，重启生效）
+  webServerPort?: number; // Web 服务器监听端口（默认 18731，重启生效）
   minimizeToTray?: boolean; // 关闭时最小化到托盘（默认 false）
   releaseWindowWhenIdle?: boolean; // 没有任务时断开游戏窗口，开始任务时再连接（默认 true）
   autoStartInstanceId?: string; // 启动后自动执行的实例 ID（为空或 undefined 表示不自动执行）
   autoRunOnLaunch?: boolean; // 非开机自启动的手动启动场景下，是否也自动执行选定的实例（默认 false）
   autoStartRemovedInstanceName?: string; // 被删除的自动执行配置名称（用于提示用户）
-  /** 前置动作轮询设备就绪后、连接前的额外延迟秒数（默认 5，仅通过编辑 mxu.json 修改） */
+  /** 前置动作轮询设备就绪后、连接前的额外延迟秒数（默认 5，仅通过编辑 fncore.json 修改） */
   preActionConnectDelaySec?: number;
   /** 是否开启错误与崩溃诊断上报（帮助改进软件），默认 true；调试 / 开发版本强制关闭 */
   helpImproveSoftware?: boolean;
@@ -606,8 +606,8 @@ export interface AppSettings {
   gameServer?: GameServer;
 }
 
-// MXU 配置文件完整结构
-export interface MxuConfig {
+// FN 配置文件完整结构
+export interface FncoreConfig {
   version: string;
   instances: SavedInstance[];
   settings: AppSettings;
@@ -622,7 +622,7 @@ export interface MxuConfig {
   lastActiveInstanceId?: string;
   /** 是否已完成预设初始化（首次启动自动创建预设 tab） */
   presetInitialized?: boolean;
-  /** MaaPetit 默认页签布局版本，用于一次性更新默认预设。 */
+  /** FieldNotes 默认页签布局版本，用于一次性更新默认预设。 */
   nikkiPresetVersion?: number;
 }
 
@@ -675,7 +675,7 @@ export const defaultHotkeySettings: HotkeySettings = {
 };
 
 // 默认配置
-export const defaultConfig: MxuConfig = {
+export const defaultConfig: FncoreConfig = {
   version: '1.0',
   instances: [],
   settings: {
@@ -701,16 +701,16 @@ export const defaultConfig: MxuConfig = {
 };
 
 /**
- * 判断任意值是否是结构上可用的 MxuConfig。
+ * 判断任意值是否是结构上可用的 FncoreConfig。
  *
  * `parseJsonc` 解析失败时不抛异常而是返回 undefined，若不校验就会把 undefined
  * 当成配置一路传下去，直到访问 `config.instances` 时才炸。所有读盘路径都必须先过这里。
  */
-export function isValidMxuConfig(value: unknown): value is MxuConfig {
+export function isValidFncoreConfig(value: unknown): value is FncoreConfig {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return false;
   }
-  const candidate = value as Partial<MxuConfig>;
+  const candidate = value as Partial<FncoreConfig>;
   return (
     typeof candidate.version === 'string' &&
     Array.isArray(candidate.instances) &&

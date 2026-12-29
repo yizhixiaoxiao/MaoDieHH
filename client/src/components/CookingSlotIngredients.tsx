@@ -162,7 +162,7 @@ export function CookingSlotIngredients({
       data-slot-ingredients-menu
       style={{ top: position.top, bottom: position.bottom, left: position.left, width: position.width, maxHeight: position.maxHeight }}
       className={clsx(
-        'mxu-overlay-surface fixed flex flex-col rounded-panel border border-border-strong bg-bg-elevated shadow-[var(--mp-shadow-popover)] outline-none',
+        'fncore-overlay-surface fixed flex flex-col rounded-panel border border-border-strong bg-bg-elevated shadow-[var(--mp-shadow-popover)] outline-none',
         portalZClass,
       )}
     >

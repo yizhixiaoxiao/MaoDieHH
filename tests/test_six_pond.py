@@ -10,15 +10,15 @@ import cv2
 import numpy as np
 import pytest
 
-from maapetit.agent.action import pond_calibration as calibration
-from maapetit.agent.action import pond_six as six
-from maapetit.agent.action.pond_route import Lost
-from maapetit.agent.diagnostics import diagnostic_image
-from maapetit.agent.stamina import (
+from fnagent.agent.action import pond_calibration as calibration
+from fnagent.agent.action import pond_six as six
+from fnagent.agent.action.pond_route import Lost
+from fnagent.agent.diagnostics import diagnostic_image
+from fnagent.agent.stamina import (
     FoodBagBackoff, FoodVision, StaminaReady, StaminaService, StaminaStopped, ToolIdlePolicy,
 )
-from maapetit.agent.stamina import portable
-from maapetit.agent.task_control import TaskStopped
+from fnagent.agent.stamina import portable
+from fnagent.agent.task_control import TaskStopped
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,13 +32,13 @@ def test_six_tasks_are_opt_in_and_translated():
     assert (
         {t["entry"] for t in ui["task"]}
         == set(nodes)
-        == {"MaaPetit_SixFishing", "MaaPetit_SixCalibration"}
+        == {"FieldNotes_SixFishing", "FieldNotes_SixCalibration"}
     )
     for task in ui["task"]:
         assert task["controller"] == ["petit_windows"]
         assert not task["default_check"]
         assert set(task["option"]) <= ui["option"].keys()
-        assert nodes[task["entry"]]["custom_action"] == "maapetit.pond_route"
+        assert nodes[task["entry"]]["custom_action"] == "fnagent.pond_route"
     for lang in ("zh_cn", "en_us"):
         strings = json.loads((ROOT / f"resource/i18n/{lang}.json").read_bytes())
         assert all(strings[k] for k in re.findall(r'"\$([\w.]+)"', raw))
@@ -152,9 +152,9 @@ def portable_fixture(monkeypatch):
     status = NS(hud_visible=True, food_configured=True, hunger_zero=False)
     vision._inspect_with_key.return_value = (status, (200, 200))
     service = StaminaService(rt, vision)
-    monkeypatch.setattr("maapetit.agent.stamina.service.read_digit", lambda *args: 6)
+    monkeypatch.setattr("fnagent.agent.stamina.service.read_digit", lambda *args: 6)
     monkeypatch.setattr(
-        "maapetit.agent.stamina.service.task_time",
+        "fnagent.agent.stamina.service.task_time",
         NS(monotonic=iter(i / 10 for i in range(1, 100)).__next__),
     )
     return service, status
@@ -251,7 +251,7 @@ def test_travel_food_requires_distinct_frames_and_shared_recovery(monkeypatch):
         assert metrics is service.metrics and idle is policy and callable(pending)
         return True, 1, image, ""
 
-    monkeypatch.setattr("maapetit.agent.stamina.service.recover_stamina", recover)
+    monkeypatch.setattr("fnagent.agent.stamina.service.recover_stamina", recover)
     assert service.try_portable_food(frame, policy=policy, allow_eat=False) is None
     assert service.try_portable_food(frame, policy=policy) is None
     release.assert_not_called()
@@ -385,7 +385,7 @@ def test_pool_two_image_limit_and_uid_mask(tmp_path):
 def test_automatic_calibration_and_legacy_modes():
     nodes = json.loads((ROOT / "resource/pipeline/pond_route.json").read_bytes())
     ui = json.loads((ROOT / "tasks/PondRoute.json").read_bytes())
-    node = nodes["MaaPetit_SixCalibration"]
+    node = nodes["FieldNotes_SixCalibration"]
     assert node["timeout"] == 300000
     assert (
         node["custom_action_param"]["calibration"]
@@ -522,8 +522,8 @@ def recovery_fixture(tmp_path):
     "status", ["stop", "network_failed", "network_disconnected", "overlay_blocked"]
 )
 def test_engine_stop_never_restarts_navigation(status, tmp_path, monkeypatch):
-    from maapetit.agent.action.pond_fishing import PondFishing
-    from maapetit.agent.action.pond_route import PondAborted
+    from fnagent.agent.action.pond_fishing import PondFishing
+    from fnagent.agent.action.pond_route import PondAborted
 
     s, recovery = recovery_fixture(tmp_path)
 
@@ -557,7 +557,7 @@ def test_unexpected_errors_release_controls_without_retry(error, tmp_path):
 
 
 def test_position_retries_bounded_until_progress(tmp_path):
-    from maapetit.agent.action.pond_route import PondAborted
+    from fnagent.agent.action.pond_route import PondAborted
 
     s, recovery = recovery_fixture(tmp_path)
 
@@ -588,7 +588,7 @@ def test_position_retries_bounded_until_progress(tmp_path):
 def test_pond_session_outcome_preserves_cancellation_and_failure(
     tmp_path, error, expected
 ):
-    from maapetit.agent.action.pond_fishing import PondFishing
+    from fnagent.agent.action.pond_fishing import PondFishing
 
     s, _ = recovery_fixture(tmp_path)
     if error is None:

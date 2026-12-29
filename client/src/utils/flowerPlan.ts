@@ -19,7 +19,7 @@ import {
 } from './flowerHybrid';
 import { getFlowerDetails } from './handbookFlowers';
 
-export const FLOWER_PLAN_KEY = 'maapetit-flower-plan-v1';
+export const FLOWER_PLAN_KEY = 'fnagent-flower-plan-v1';
 export const CUSTOM_GARDEN_MIN_SIZE = 3;
 export { CUSTOM_GARDEN_MAX_SIZE, MAX_PLACEMENT_SIDE };
 export const MAX_MAX_FLOWER_COUNT = 999;

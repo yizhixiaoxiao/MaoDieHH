@@ -30,8 +30,8 @@ describe('remote start service', () => {
   it('preflights only the host selection, including controller overrides, without changing the tab', async () => {
     const selectedTasks = [
       task('a', 'claim_mail'),
-      task('b', '__MXU_KILLPROC__'),
-      task('c', '__MXU_SLEEP__', false),
+      task('b', '__FN_KILLPROC__'),
+      task('c', '__FN_SLEEP__', false),
     ];
     const target = { ...instance, selectedTasks };
     const handler = vi.fn().mockResolvedValue({ status: 'started' });
@@ -39,12 +39,12 @@ describe('remote start service', () => {
     taskStartService.setRequestHandler(handler);
     const start = () => taskStartService.startDesktopStartup(
       [{ ...instance, id: 'other' }, target],
-      { instanceId: instance.id, selected: [['a', 'claim_mail'], ['c', '__MXU_SLEEP__']] },
+      { instanceId: instance.id, selected: [['a', 'claim_mail'], ['c', '__FN_SLEEP__']] },
       pending,
     );
     await expect(start()).resolves.toEqual({ status: 'started' });
     expect(handler).toHaveBeenCalledExactlyOnceWith(
-      { ...instance, selectedTasks: [selectedTasks[0], task('c', '__MXU_SLEEP__')] },
+      { ...instance, selectedTasks: [selectedTasks[0], task('c', '__FN_SLEEP__')] },
       { desktopStartup: true },
     );
     expect(pending.mock.calls).toEqual([[true], [false]]);
@@ -55,11 +55,11 @@ describe('remote start service', () => {
     const handler = vi.fn();
     const pending = vi.fn();
     taskStartService.setRequestHandler(handler);
-    const launch = { instanceId: instance.id, selected: [['b', '__MXU_SLEEP__']] as [string, string][] };
+    const launch = { instanceId: instance.id, selected: [['b', '__FN_SLEEP__']] as [string, string][] };
     for (const current of [
-      { ...instance, id: 'other', selectedTasks: [task('b', '__MXU_SLEEP__')] },
-      { ...instance, selectedTasks: [task('b', '__MXU_KILLPROC__')] },
-      { ...instance, selectedTasks: [task('c', '__MXU_SLEEP__')] },
+      { ...instance, id: 'other', selectedTasks: [task('b', '__FN_SLEEP__')] },
+      { ...instance, selectedTasks: [task('b', '__FN_KILLPROC__')] },
+      { ...instance, selectedTasks: [task('c', '__FN_SLEEP__')] },
     ]) {
       await expect(taskStartService.startDesktopStartup([current], launch, pending)).resolves.toEqual({
         status: 'failed', reason: 'missing',
@@ -72,9 +72,9 @@ describe('remote start service', () => {
   it('releases the auto-update guard even if a desktop handler throws', async () => {
     const pending = vi.fn();
     taskStartService.setRequestHandler(async () => { throw new Error('preflight'); });
-    const target = { ...instance, selectedTasks: [task('b', '__MXU_NOTIFY__')] };
+    const target = { ...instance, selectedTasks: [task('b', '__FN_NOTIFY__')] };
     await expect(taskStartService.startDesktopStartup([target], {
-      instanceId: instance.id, selected: [['b', '__MXU_NOTIFY__']],
+      instanceId: instance.id, selected: [['b', '__FN_NOTIFY__']],
     }, pending)).rejects.toThrow('preflight');
     expect(pending.mock.calls).toEqual([[true], [false]]);
   });

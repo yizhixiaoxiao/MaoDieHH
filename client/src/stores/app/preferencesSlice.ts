@@ -303,8 +303,8 @@ export function createPreferencesSlice(set: AppStore['setState'], get: AppStore[
     webServerEnabled: false,
     setWebServerEnabled: (enabled) => set({ webServerEnabled: enabled }),
 
-    // Web 服务器端口（默认 12701，需重启生效）
-    webServerPort: 12701,
+    // Web 服务器端口（默认 18731，需重启生效）
+    webServerPort: 18731,
     setWebServerPort: (port) => set({ webServerPort: port }),
 
     // 后端真实 OS/架构（运行时从后端获取，不持久化；用于控制器平台过滤、更新资产匹配等）

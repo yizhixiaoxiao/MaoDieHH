@@ -25,7 +25,7 @@ export interface ProjectInterface {
   /** v2.3.0: 全局选项配置，参与到所有任务的 pipeline override 中 */
   global_option?: string[];
   /**
-   * MXU 扩展：任务设置页的 UI 元数据
+   * FN 扩展：任务设置页的 UI 元数据
    * 仅描述如何展示设置区域，不定义 option 本身；实际可编辑项仍复用 `option`
    */
   setting?: InterfaceSettingSection[];
@@ -95,7 +95,7 @@ export interface PretaskItem {
   icon?: string;
   /** 可选。引用的顶层 option 键名数组，其取值序列化为最后一个参数 */
   option?: string[];
-  /** MaaPetit: run this pipeline entry after connecting the game window. */
+  /** FieldNotes: run this pipeline entry after connecting the game window. */
   entry?: string;
   /** Stop the batch if this prerequisite cannot complete. */
   required?: boolean;
@@ -114,7 +114,7 @@ export function normalizePretaskConfigs(
   return Array.isArray(pretask) ? pretask : [pretask];
 }
 
-/** MXU 扩展：任务设置页 section 定义 */
+/** FN 扩展：任务设置页 section 定义 */
 export interface InterfaceSettingSection {
   name: string;
   label?: string;
@@ -190,7 +190,7 @@ export interface Win32Config {
   mouse?: string;
   keyboard?: string;
   screencap?: string | string[];
-  /** MaaPetit extension: try these methods in order after the preferred method fails. */
+  /** FieldNotes extension: try these methods in order after the preferred method fails. */
   screencap_fallbacks?: string[];
 }
 
@@ -240,7 +240,7 @@ export interface TaskItem {
   label?: string;
   entry: string;
   default_check?: boolean;
-  /** MaaPetit 扩展：仅在设置中的开发模式开启时显示和运行。 */
+  /** FieldNotes 扩展：仅在设置中的开发模式开启时显示和运行。 */
   developer_only?: boolean;
   description?: string;
   icon?: string;
@@ -256,11 +256,11 @@ export type OptionType = 'select' | 'checkbox' | 'input' | 'switch' | 'hotkey';
 
 export interface CaseItem {
   name: string;
-  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。MXU 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
+  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。FN 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
   label?: string;
   /** 选中这一项时显示在下拉框下面的说明 */
   description?: string;
-  /** MXU 扩展：说明是一条风险提醒，用红字显示（默认是普通的灰字说明） */
+  /** FN 扩展：说明是一条风险提醒，用红字显示（默认是普通的灰字说明） */
   caution?: boolean;
   icon?: string;
   option?: string[];
@@ -269,7 +269,7 @@ export interface CaseItem {
 
 export interface InputItem {
   name: string;
-  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。MXU 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
+  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。FN 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
   label?: string;
   description?: string;
   icon?: string;
@@ -278,27 +278,27 @@ export interface InputItem {
   verify?: string;
   pattern_msg?: string;
   /**
-   * MXU 扩展：输入控件类型，'file' / 'directory' 渲染文件 / 文件夹选择器，'time' 渲染时间选择器；
+   * FN 扩展：输入控件类型，'file' / 'directory' 渲染文件 / 文件夹选择器，'time' 渲染时间选择器；
    * 'movement_steps' 渲染移动步骤列表；'cooking_plan' / 'cooking_reserve' 渲染自动做菜的菜谱清单 /
    * 保留数量列表（值是 JSON 文本，见 utils/cookingPlanOption.ts）
    */
   input_type?: 'text' | 'file' | 'directory' | 'time' | 'key' | 'color' | 'movement_steps' | 'cooking_plan' | 'cooking_reserve';
-  /** MXU 扩展：输入框占位提示文本（i18n key） */
+  /** FN 扩展：输入框占位提示文本（i18n key） */
   placeholder?: string;
-  /** MXU 扩展：密码字段；启用后 UI 掩码显示，配置加密存储，日志/遥测脱敏 */
+  /** FN 扩展：密码字段；启用后 UI 掩码显示，配置加密存储，日志/遥测脱敏 */
   password?: boolean;
 }
 
 export interface SelectOption {
   type?: 'select';
-  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。MXU 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
+  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。FN 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
   label?: string;
   description?: string;
   icon?: string;
   controller?: string[];
   /** v2.3.0: 指定适用的资源包列表 */
   resource?: string[];
-  /** MXU 扩展：折叠收纳到任务「高级选项」区域（默认折叠，不影响配置键与默认值） */
+  /** FN 扩展：折叠收纳到任务「高级选项」区域（默认折叠，不影响配置键与默认值） */
   advanced?: boolean;
   cases: CaseItem[];
   default_case?: string;
@@ -307,13 +307,13 @@ export interface SelectOption {
 /** v2.3.0: 多选框类型 */
 export interface CheckboxOption {
   type: 'checkbox';
-  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。MXU 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
+  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。FN 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
   label?: string;
   description?: string;
   icon?: string;
   controller?: string[];
   resource?: string[];
-  /** MXU 扩展：折叠收纳到任务「高级选项」区域（默认折叠，不影响配置键与默认值） */
+  /** FN 扩展：折叠收纳到任务「高级选项」区域（默认折叠，不影响配置键与默认值） */
   advanced?: boolean;
   cases: CaseItem[];
   default_case?: string[];
@@ -325,13 +325,13 @@ export interface CheckboxOption {
 
 export interface SwitchOption {
   type: 'switch';
-  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。MXU 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
+  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。FN 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
   label?: string;
   description?: string;
   icon?: string;
   controller?: string[];
   resource?: string[];
-  /** MXU 扩展：折叠收纳到任务「高级选项」区域（默认折叠，不影响配置键与默认值） */
+  /** FN 扩展：折叠收纳到任务「高级选项」区域（默认折叠，不影响配置键与默认值） */
   advanced?: boolean;
   cases: [CaseItem, CaseItem];
   default_case?: string;
@@ -339,33 +339,33 @@ export interface SwitchOption {
 
 export interface InputOption {
   type: 'input';
-  /** MXU 扩展：单字段输入与选项标题在同一行展示。 */
+  /** FN 扩展：单字段输入与选项标题在同一行展示。 */
   layout?: 'inline';
-  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。MXU 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
+  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。FN 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
   label?: string;
   description?: string;
   icon?: string;
   controller?: string[];
   resource?: string[];
-  /** MXU 扩展：折叠收纳到任务「高级选项」区域（默认折叠，不影响配置键与默认值） */
+  /** FN 扩展：折叠收纳到任务「高级选项」区域（默认折叠，不影响配置键与默认值） */
   advanced?: boolean;
   inputs: InputItem[];
-  /** MXU 扩展：多字段输入时至少需要填写的字段数量，默认 0 */
+  /** FN 扩展：多字段输入时至少需要填写的字段数量，默认 0 */
   min_filled?: number;
-  /** MXU 扩展：未满足 min_filled 时的提示文案（支持 $i18n_key） */
+  /** FN 扩展：未满足 min_filled 时的提示文案（支持 $i18n_key） */
   min_filled_msg?: string;
   pipeline_override?: Record<string, unknown>;
 }
 
 export interface HotkeyOption {
   type: 'hotkey';
-  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。MXU 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
+  /** 可选。UI 展示名称，支持国际化字符串（以 $ 开头）。FN 扩展：支持行内 Markdown，渲染见 components/RichLabel.tsx */
   label?: string;
   description?: string;
   icon?: string;
   controller?: string[];
   resource?: string[];
-  /** MXU 扩展：折叠收纳到任务「高级选项」区域（默认折叠，不影响配置键与默认值） */
+  /** FN 扩展：折叠收纳到任务「高级选项」区域（默认折叠，不影响配置键与默认值） */
   advanced?: boolean;
   /** 热键项，支持单键或组合键捕获 */
   hotkeys: InputItem[];
