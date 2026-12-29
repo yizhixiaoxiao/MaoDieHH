@@ -88,7 +88,6 @@ foreach ($required in @('injector.exe', 'fnhost.dll', 'fncore.dll', 'runtime\bin
 
 if (-not $SkipPeNeutralize) {
     & (Join-Path $PSScriptRoot 'neutralize-pe.ps1') -Directory $deploy -Rcedit $Rcedit
-    if ($LASTEXITCODE -ne 0) { throw 'PE neutralization failed' }
 }
 
 $state = [ordered]@{
@@ -109,8 +108,12 @@ if (-not $NoLaunch) {
         throw "Host $TargetHost is already running; close it before --launch injection (or use --attach manually)."
     }
     $dll = Join-Path $deploy 'fnhost.dll'
+    $oldPort = $env:FN_WEB_PORT
+    $env:FN_WEB_PORT = [string]$Port
     & (Join-Path $deploy 'injector.exe') --launch $resolvedHost $dll $resolvedHost
-    if ($LASTEXITCODE -ne 0) { throw "injector.exe --launch failed with exit $LASTEXITCODE" }
+    $injectExit = $LASTEXITCODE
+    if ($null -ne $oldPort) { $env:FN_WEB_PORT = $oldPort } else { Remove-Item Env:FN_WEB_PORT -ErrorAction SilentlyContinue }
+    if ($injectExit -ne 0) { throw "injector.exe --launch failed with exit $injectExit" }
     $ready = $false
     for ($i = 0; $i -lt 30; $i++) {
         Start-Sleep -Milliseconds 1000

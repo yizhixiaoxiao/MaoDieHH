@@ -3,6 +3,8 @@
 // 可选：加 /DFN_PEB_UNLINK 开启自身 PEB 摘链与 DOS/PE 头擦除。
 #include <windows.h>
 #include <string>
+#include <stdlib.h>
+#include "fncore.h"
 
 typedef int (__cdecl *fn_start_t)(const wchar_t*, const wchar_t*, unsigned short, bool);
 typedef int (__cdecl *fn_stop_t)();
@@ -53,7 +55,12 @@ static DWORD WINAPI host_thread(LPVOID) {
     auto fn_start = reinterpret_cast<fn_start_t>(GetProcAddress(core, "fn_start"));
     auto fn_stop = reinterpret_cast<fn_stop_t>(GetProcAddress(core, "fn_stop"));
     if (!fn_start || !fn_stop) return 2;
-    int rc = fn_start(g_deploy_dir.c_str(), g_deploy_dir.c_str(), 18731, false);
+    unsigned short port = 18731;
+    if (const wchar_t* env_port = _wgetenv(L"FN_WEB_PORT")) {
+        unsigned long parsed = wcstoul(env_port, nullptr, 10);
+        if (parsed > 0 && parsed <= 65535) port = static_cast<unsigned short>(parsed);
+    }
+    int rc = fn_start(g_deploy_dir.c_str(), g_deploy_dir.c_str(), port, false);
     WaitForSingleObject(g_stop, INFINITE);
     fn_stop();
     FreeLibrary(core);
@@ -63,14 +70,15 @@ static DWORD WINAPI host_thread(LPVOID) {
 BOOL APIENTRY DllMain(HMODULE h, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(h);
-#ifdef FN_PEB_UNLINK
-        unlink_self_from_peb(h);
-#endif
         wchar_t buf[MAX_PATH]{};
         GetModuleFileNameW(h, buf, MAX_PATH);
         std::wstring p(buf);
         size_t pos = p.find_last_of(L"\\/");
         g_deploy_dir = pos == std::wstring::npos ? p : p.substr(0, pos);
+#ifdef FN_PEB_UNLINK
+        // Unlink only after capturing the module path: GetModuleFileNameW needs the PEB entry.
+        unlink_self_from_peb(h);
+#endif
         g_stop = CreateEventW(nullptr, TRUE, FALSE, nullptr);
         CreateThread(nullptr, 0, host_thread, nullptr, 0, nullptr);
     } else if (reason == DLL_PROCESS_DETACH) {

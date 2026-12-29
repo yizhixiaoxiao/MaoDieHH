@@ -5,7 +5,7 @@
 - `docs/zh-cn/manual/features/README.md`
 - `docs/en-us/manual/features/README.md`
 
-自动通知的触发、去重、渠道投递策略不在这里，由 `maapetit-notification` 和 `delivery.rs` 负责。
+自动通知的触发、去重、渠道投递策略不在这里，由 `fnagent-notification` 和 `delivery.rs` 负责。
 
 ## 文件分工
 
@@ -71,10 +71,10 @@ flowchart LR
 
 | 审查点 | 当前状态 | 后续处理 |
 | --- | --- | --- |
-| ①⑥ 桌面入口 / daemon 未接入 | 仅桌面 Tauri 入口 spawn；启动经前端 `startWithPreflight` 复用桌面预检 | 阶段二接入 `maapetitd` / 共享宿主，让启动走宿主统一路径；保持桌面与 daemon 的单实例互斥 |
+| ①⑥ 桌面入口 / daemon 未接入 | 仅桌面 Tauri 入口 spawn；启动经前端 `startWithPreflight` 复用桌面预检 | 阶段二接入 `fnagentd` / 共享宿主，让启动走宿主统一路径；保持桌面与 daemon 的单实例互斥 |
 | ② 事件与策略层 | 指令解析、开关、绑定复核已拆到本目录；Bot 仍是主动请求触发 | 不复制自动通知策略；自动通知继续由 #465 / P4 宿主负责；待 P4 稳定后，Bot 只复用渠道鉴权、发送与结果分类，不改变自己的触发规则 |
-| ③ 启动预检与权限 | #1 已复用前端 `preflightIssues` 与管理员检查，并回传结果/超时 | 阶段二把同等流程放进宿主侧启动接口，`maapetitd` 与桌面共用 |
-| ④ 统计读取与报告生成 | 仍由前端 `qqStatsReport.ts` 生成；`stats.rs` 只管请求归属与生命周期 | 阶段二在 `maapetit-account` / `maapetit-app` 增加只读查询（`FishingProgress` / `FishingDay`）与可复用报告生成，Bot 直接返回宿主结果，前端只保留界面展示 |
+| ③ 启动预检与权限 | #1 已复用前端 `preflightIssues` 与管理员检查，并回传结果/超时 | 阶段二把同等流程放进宿主侧启动接口，`fnagentd` 与桌面共用 |
+| ④ 统计读取与报告生成 | 仍由前端 `qqStatsReport.ts` 生成；`stats.rs` 只管请求归属与生命周期 | 阶段二在 `fnagent-account` / `fnagent-app` 增加只读查询（`FishingProgress` / `FishingDay`）与可复用报告生成，Bot 直接返回宿主结果，前端只保留界面展示 |
 | ⑤ QQ 发送与结果分类 | 已复用通知层 `QqReceipt`、token 缓存和微信发送结果分类；高层分段/降级仍由 Bot 管理 | 阶段二接入 P4 的共享渠道投递与结果分类，Bot 只补充“仅回复原发起者”的消息上下文，去掉平行判定 |
 
 统一验收场景（等 P4 / 阶段二完成后再做）：运行中修改设置或换绑、跨轮/跨实例统计、自动通知与 Bot 查询并发、桌面与 Web/daemon 不重复发送。更新上游 #681 前，应把本表对应项的处理结果写回 PR 说明，不能只以当前拆分版本宣称已完全对齐规范。
@@ -117,7 +117,7 @@ Rust 入口在 `client/src-tauri/src/lib.rs` 中把两个回调传给 `bot::run_
 - 查询开关键是 `settings.externalNotification.delivery.botCommands`，远程启停开关键是 `settings.externalNotification.delivery.botControl`，**默认均为 `false`**（存量用户升级后需显式开启）。
 - 查询开关兼容旧键 `qqCommands`：`botCommands > qqCommands > false`；远程启停要求 `botCommands && botControl` 同时为 `true`。
 - 关闭 `botCommands` 时断开 QQ WebSocket 网关并停止微信长轮询，不常驻占用连接；仅开启 `botCommands` 而关闭 `botControl` 时允许只读查询，启停指令明确提示未开启远程启停控制。
-- Web 端保存通知配置时必须保留这两个字段：`maapetit-config/src/web.rs` 的 `DELIVERY` 白名单包含 `botCommands` 与 `botControl`，改投影字段时同步改测试。
+- Web 端保存通知配置时必须保留这两个字段：`fnagent-config/src/web.rs` 的 `DELIVERY` 白名单包含 `botCommands` 与 `botControl`，改投影字段时同步改测试。
 - QQ 指令只认首个启用的 QQ 渠道。先确定位置再检查全局 ID 和凭据。缺 ID、跨类型重号、锁定或凭据不全时暂停指令，禁止向后寻找替代账号。自动推送保留旧下标兼容能力。
 - 查询、控制、QQ 首选绑定和微信运行时绑定分别记录授权版本。改动备用账号或仅切换自动推送保留原会话。启停还要复核控制版本，已经认领执行的启动回执只复核原绑定。
 
@@ -130,7 +130,7 @@ Rust 入口在 `client/src-tauri/src/lib.rs` 中把两个回调传给 `bot::run_
 
 ### QQ 回复
 
-- access_token 使用 `maapetit-notification` 的共享缓存；发送复用 `QqReceipt` 判定，要求 2xx + 有效 UTF-8 JSON + `id` + `timestamp` + 所有业务码为 0。
+- access_token 使用 `fnagent-notification` 的共享缓存；发送复用 `QqReceipt` 判定，要求 2xx + 有效 UTF-8 JSON + `id` + `timestamp` + 所有业务码为 0。
 - 2xx 非 JSON、`id` 但业务码非 0、缺少字段、读取超时均视为未确认，**不降级重发**。
 - 只有确认拒绝（4xx 或明确业务码拒绝）才允许 `Markdown+键盘 → Markdown → 纯文本` 降级；且只在尚未接受任何分段时降级。
 - 每个 HTTP 尝试递增 `msg_seq`；发送超时或未知结果不重试。
@@ -149,8 +149,8 @@ Rust 入口在 `client/src-tauri/src/lib.rs` 中把两个回调传给 `bot::run_
 ### 统计范围
 
 - `/钓鱼进度` 优先只取 `meta.maa_run_id == activeRunId` 的 running 场次；`/钓鱼小结` 使用同一账本当日（06:00 起）的场次，详略跟随 `detailLevel`。
-- 兼容旧版 Python agent：若场次没有 `maa_run_id`，回退为 `started_at` 不早于当前 `activeRunStartedAt` 的 running 场次，仍排除更早残留的 running；新构建的 runtime 应使用当前 `src/maapetit`，不要只替换 exe。
-- 本地测试包如果只替换了 exe、仍使用旧 Python，会出现 `/钓鱼进度` 查不到本轮的问题；打包时应由 `src/maapetit` 生成 Python 运行时。
+- 兼容旧版 Python agent：若场次没有 `maa_run_id`，回退为 `started_at` 不早于当前 `activeRunStartedAt` 的 running 场次，仍排除更早残留的 running；新构建的 runtime 应使用当前 `src/fnagent`，不要只替换 exe。
+- 本地测试包如果只替换了 exe、仍使用旧 Python，会出现 `/钓鱼进度` 查不到本轮的问题；打包时应由 `src/fnagent` 生成 Python 运行时。
 - 统计查询在首次异步调用前固定活动实例、运行号、原生任务 ID、游戏日和详略。桌面命令 `resolve_bot_stats_account` 优先使用经账号存档校验的实时账号。索引指向的存档缺失时可使用有效手选账号，存档格式或归属异常时返回读取错误。两者都不可用时，合并账号、钓鱼和收获目录中的九位 UID 文件名以及旧版账号状态，去重后仅自动使用唯一 UID。仅显式点选写入选择缓存。发现失效选择时清理原值，保留并发产生的新选择。关闭多账号统计时读取默认记录。
 - `get_fishing_stats_readonly` 接收目标账号及本次解析结果，只读取目标钓鱼账本，核对归属、账号来源和模式。查询期间账本被移除或账号范围发生变化时停止查询。首次钓鱼前没有账本的已知 UID 可以返回空记录。Bot 查询全程只读，普通统计页的 `get_fishing_stats` 会执行历史清理和迁移。
 - 前端优先按 `meta.maa_run_id + meta.maa_task_id`（与当前实例的 `pendingTaskIds` 核对）锁定本轮；进度查询按实际运行中的实例取任务 ID，切换前台页签不应改变范围。旧数据缺少 `maa_run_id` 时才退回按 `started_at` 过滤，仍排除更早残留场次。
@@ -185,18 +185,18 @@ Rust 入口在 `client/src-tauri/src/lib.rs` 中把两个回调传给 `bot::run_
 
 ### 新增渠道或复用发送能力
 
-- 优先复用 `maapetit-notification` 中的底层发送、token 缓存和结果分类，不要在主程序再写一套成功判定。
+- 优先复用 `fnagent-notification` 中的底层发送、token 缓存和结果分类，不要在主程序再写一套成功判定。
 - 新渠道需要：入站循环、`ReplyTarget` 变体、`target_valid` / `send_target_message` 分支、Tauri 启动接线和回归测试。
 
 ## 本地验证
 
 ```powershell
 cd client/src-tauri
-cargo check -p mxu
-cargo test -p maapetit-app bot::
-cargo test -p maapetit-notification qq_command_api
-cargo test -p maapetit-notification successful_send_with_only_message_id_is_accepted
-cargo test -p maapetit-config web_round_trip_keeps_bot_command_switch_off
+cargo check -p fncore
+cargo test -p fnagent-app bot::
+cargo test -p fnagent-notification qq_command_api
+cargo test -p fnagent-notification successful_send_with_only_message_id_is_accepted
+cargo test -p fnagent-config web_round_trip_keeps_bot_command_switch_off
 
 cd ../..
 python -m unittest tests.test_i18n_integrity
@@ -210,7 +210,7 @@ pnpm test -- qqStatsReport taskStartService
 
 ## 已知边界与后续工作
 
-- 网关目前只在桌面 Tauri 入口启动，`maapetitd` 尚未接入；启动和统计仍依赖桌面 WebView。无界面时只能得到超时反馈，真正的宿主侧启动/统计能力需要单独实现。
+- 网关目前只在桌面 Tauri 入口启动，`fnagentd` 尚未接入；启动和统计仍依赖桌面 WebView。无界面时只能得到超时反馈，真正的宿主侧启动/统计能力需要单独实现。
 - 钓鱼统计正文仍由前端 `qqStatsReport.ts` 生成；宿主侧统一报告生成是后续工作。
 - 设置页尚未展示网关连接状态和最近执行结果。
 - 剩余 P2：`tokio-tungstenite` 依赖位置、WebSocket `session_id` 恢复、停止结果细分、设置页状态展示等。

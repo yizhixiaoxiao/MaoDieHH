@@ -30,7 +30,7 @@ else { Write-Host "Port $Port released" }
 Write-Host '== 3. Restoring official installation =='
 if ($RestoreOfficialFrom -and (Test-Path -LiteralPath $RestoreOfficialFrom)) {
     New-Item -ItemType Directory -Path $OfficialDir -Force | Out-Null
-    Copy-Item -LiteralPath (Join-Path $RestoreOfficialFrom '*') -Destination $OfficialDir -Recurse -Force
+    Copy-Item -Path (Join-Path $RestoreOfficialFrom '*') -Destination $OfficialDir -Recurse -Force
     Write-Host "Restored official files from $RestoreOfficialFrom -> $OfficialDir"
 } elseif (Test-Path -LiteralPath $OfficialDir) {
     Write-Host "Official directory intact: $OfficialDir"
