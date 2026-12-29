@@ -17,7 +17,7 @@ pnpm run dev:app
 ```
 
 - `debug` 构建会自动定位仓库根目录，并在缺少 `maafw/` 与 `python/` 时按约定回退到 `.venv/` 中的 `maa/bin` 与 Python 解释器。
-- 修改 `src/maapetit/` 下的 Python 代码无需重启桌面端（任务停止后重跑即生效）；前端走 Vite HMR；Rust 修改自动增量重编重启。
+- 修改 `src/fnagent/` 下的 Python 代码无需重启桌面端（任务停止后重跑即生效）；前端走 Vite HMR；Rust 修改自动增量重编重启。
 - Windows 下若《星布谷地》以管理员权限运行，请从管理员终端（或 `sudo pnpm run dev:app`）启动以获取截屏与输入权限。
 - 离线验证：Python `uv run --frozen ty check` 与 `uv run --frozen pytest` · 前端 `cd client && pnpm test` · Rust `cargo test --manifest-path client/src-tauri/Cargo.toml --lib` · 清单校验 `uv run --no-project python scripts/release.py check`。
 
@@ -25,7 +25,7 @@ pnpm run dev:app
 
 在 `client/` 下运行 `pnpm run dev:daemon`，会一并启动 Vite 和 Rust 守护进程。打开终端打印的 MaaPetit Web 地址，输入一次性配对码。可信局域网内可使用 `pnpm run dev:daemon --allow-lan`。修改 Rust 后需要重新启动命令。
 
-桌面端和守护进程默认共用仓库根目录下的数据。切换前先退出当前宿主。若桌面开发版已经启动了 Vite，可在 `client/src-tauri/` 下运行 `cargo run -p maapetit-daemon -- --port 12702 --data-dir <独立数据目录>` 复用同一个 Vite 服务。
+桌面端和守护进程默认共用仓库根目录下的数据。切换前先退出当前宿主。若桌面开发版已经启动了 Vite，可在 `client/src-tauri/` 下运行 `cargo run -p fnagent-daemon -- --port 12702 --data-dir <独立数据目录>` 复用同一个 Vite 服务。
 
 ## 构建环境要求
 
@@ -212,7 +212,7 @@ uv run python scripts/optimize_onnx_models.py --check
 正式打包（scripts/release.py、scripts/release_macos.py、scripts/package_linux.py）会在 staging 目录生成 integrity-manifest.json，记录 Tier 1（启动与跑任务前必算 SHA-256 的核心文件）、Tier 2（其余静态出厂文件）以及防注入的 watched_dirs，随后用 Ed25519 私钥签出 integrity-manifest.sig。客户端离线验签，只提示、不阻断启动或任务。
 
 - 签名需要 OpenSSL 3：脚本依次尝试 OPENSSL_BIN、openssl、/opt/homebrew/opt/openssl@3/bin/openssl 等路径；macOS 自带的 LibreSSL 不支持 Ed25519 的 pkeyutl -rawin。
-- 首次发版前生成一次密钥对：openssl genpkey -algorithm ED25519 -out integrity_private.pem，再从 openssl pkey -in integrity_private.pem -pubout -outform DER 的输出取最后 32 字节公钥，填入 client/src-tauri/crates/maapetit-core/src/integrity.rs 的公钥常量；私钥全文存入 GitHub Actions Secret INTEGRITY_SIGNING_KEY。
+- 首次发版前生成一次密钥对：openssl genpkey -algorithm ED25519 -out integrity_private.pem，再从 openssl pkey -in integrity_private.pem -pubout -outform DER 的输出取最后 32 字节公钥，填入 client/src-tauri/crates/fnagent-core/src/integrity.rs 的公钥常量；私钥全文存入 GitHub Actions Secret INTEGRITY_SIGNING_KEY。
 - 未配置 secret 时打包脚本跳过签名并打印警告，构建不会失败；公钥仍为全 0 占位时，客户端会把发布包判为 unofficial_build。上游仓库正式发版工作流已默认启用 MAAPETIT_REQUIRE_INTEGRITY_SIGNATURE=1，缺签名会直接失败（本地或 fork 构建未设置时跳过签名并告警）。
 - 校验覆盖清单内文件与 watched_dirs：tasks/、options/、resource/pipeline/、resource/platforms/、maapetit/、dist/ 为递归扫描，python/ 与 site-packages/ 仅非递归扫描启动/路径钩子；config/、cache/、logs/、debug/、debug_exports/、assets/、exports/ 等运行时目录不参与。复制嵌入式 runtime 时会剔除 .pyc 缓存；staging 中已存在的裸 .pyc/.pyo 仍会纳入清单与校验，校验仅忽略 __pycache__/ 与 .pdb。清单绑定 platform 与 client_version，本地离线校验无法识别同 client_version 回滚到旧官方包。
 - 签名自检与边界：配置 INTEGRITY_SIGNING_KEY 时，打包脚本会派生公钥并与 integrity.rs 中的 OFFICIAL_PUBLIC_KEY 比对，全 0 占位或不匹配时直接中止构建；Windows 的 Uninstall.exe 列入忽略名单，macOS 的 Contents/MacOS/MaaPetit 位于 Contents/Resources/runtime 之外，由 Apple Bundle codesign 与公证覆盖。

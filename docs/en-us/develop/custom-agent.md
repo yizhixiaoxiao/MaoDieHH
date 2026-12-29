@@ -81,7 +81,7 @@ Declare the `DirectHit` entry node and its default `custom_action_param` values 
 
 ## Tasks with Many Steps: the Layered Framework
 
-`src/maapetit/agent/next/` is a layered framework for the Agent. The refactored cooking scans, Auto-Cooking and Auto-Explore are built on it. It keeps reading the screen, operating the game and deciding what to do apart, so a change to the game's screens only touches the recognition, and the flow can be tested without the game. It is optional: a simple task still goes in `action/` as described above.
+`src/fnagent/agent/next/` is a layered framework for the Agent. The refactored cooking scans, Auto-Cooking and Auto-Explore are built on it. It keeps reading the screen, operating the game and deciding what to do apart, so a change to the game's screens only touches the recognition, and the flow can be tested without the game. It is optional: a simple task still goes in `action/` as described above.
 
 | Layer | What goes here | Example (Scan Cooking Inventory) |
 | --- | --- | --- |

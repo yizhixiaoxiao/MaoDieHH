@@ -152,7 +152,7 @@ jobs:
             if (!issueNumber) return;
 
             // Avoid posting duplicate warnings on the same thread within 15 minutes.
-            const MARKER = '<!-- maapetit-antispam-warning -->';
+            const MARKER = '<!-- fnagent-antispam-warning -->';
             const recent = await github.rest.issues.listComments({
               owner,
               repo,

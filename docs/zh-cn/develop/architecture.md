@@ -14,7 +14,7 @@ MaaPetit 运行期由四个层次协同工作：前端界面负责配置管理�
 +-------------------------------------------------------------------------+
 |                 Tauri 2 Rust 宿主 mxu (client/src-tauri/)               |
 |  +---------------------------+  +------------------+  +---------------+ |
-|  | maapetit-app / maa       |  | hdr/              |  | maapetit-web  | |
+|  | fnagent-app / maa       |  | hdr/              |  | fnagent-web  | |
 |  | 实例生命周期 / 在线增量更新|  | WGC FP16 + D3D11 |  | Axum :12701   | |
 |  | Sentry 匿名遥测 / 统计读写 |  | CustomController |  | events.rs     | |
 |  +-------------+-------------+  +--------+---------+  +---------------+ |
@@ -39,7 +39,7 @@ MaaPetit 运行期由四个层次协同工作：前端界面负责配置管理�
 +-------------------------------------------------------------------------+
 ```
 
-独立配置工具 `python -m maapetit.mcp`（`src/maapetit/mcp/`）通过标准输入输出与 AI 客户端通信。默认只读；写入配置须传入 `--allow-write` 并关闭桌面客户端。
+独立配置工具 `python -m maapetit.mcp`（`src/fnagent/mcp/`）通过标准输入输出与 AI 客户端通信。默认只读；写入配置须传入 `--allow-write` 并关闭桌面客户端。
 
 ## 前端层（`client/src/`）
 
@@ -55,18 +55,18 @@ MaaPetit 运行期由四个层次协同工作：前端界面负责配置管理�
 
 ## Rust 宿主与 HDR 色调映射管线（`client/src-tauri/`）
 
-桌面壳 `mxu` 和无头服务 `maapetit-daemon` 共享应用逻辑与原生资源管理。下面的箭头表示代码依赖，省略了日志等辅助依赖。
+桌面壳 `mxu` 和无头服务 `fnagent-daemon` 共享应用逻辑与原生资源管理。下面的箭头表示代码依赖，省略了日志等辅助依赖。
 
 ```mermaid
 flowchart TD
     GUI["mxu · Tauri"] --> IPC["commands · IPC 注册与桌面窗口"]
-    GUI --> Web["maapetit-web · 配对、HTTP、WebSocket"]
-    Daemon["maapetit-daemon"] --> Web
-    IPC --> App["maapetit-app · 计划、调度与结算"]
+    GUI --> Web["fnagent-web · 配对、HTTP、WebSocket"]
+    Daemon["fnagent-daemon"] --> Web
+    IPC --> App["fnagent-app · 计划、调度与结算"]
     Web --> App
     Daemon --> App
-    App --> Config["maapetit-config · 项目声明与配置版本"]
-    App --> Run["maapetit-maa · 运行准入与任务组"]
+    App --> Config["fnagent-config · 项目声明与配置版本"]
+    App --> Run["fnagent-maa · 运行准入与任务组"]
     App --> Delivery["delivery · 渠道解析与通知"]
     Run --> Agent["agent · 客户端与子进程"]
     Run --> Events["events · 领域事件与载荷"]
@@ -76,11 +76,11 @@ flowchart TD
 
 ### 一轮任务由谁负责
 
-- **编译**　`maapetit-config` 加载项目声明。任务编译和 Web 控制器选择共享 `Project` 中的控制器与资源列表。配置版本、密钥校验与备份脱敏由配置库管理。
-- **准入**　`maapetit-maa/src/commands/run.rs` 中的 `Reservation` 负责互斥。手动启动的提交与准备阶段清理在同一把实例锁下争用唯一的发送端。提交成功后，准备阶段的清理请求失效。
+- **编译**　`fnagent-config` 加载项目声明。任务编译和 Web 控制器选择共享 `Project` 中的控制器与资源列表。配置版本、密钥校验与备份脱敏由配置库管理。
+- **准入**　`fnagent-maa/src/commands/run.rs` 中的 `Reservation` 负责互斥。手动启动的提交与准备阶段清理在同一把实例锁下争用唯一的发送端。提交成功后，准备阶段的清理请求失效。
 - **执行**　`TaskGroup::submit` 消耗预约。任务组持有预约和原生任务，直到最后一次结果收集。原生动作通过绑定到本实例的回调请求停止，事件模块只负责传递消息。
-- **回收**　`maapetit-maa/src/agent.rs` 管理客户端与子进程的释放顺序。截图订阅归实例所有，最后一个订阅者离开会停止截图任务。
-- **结算**　`maapetit-app` 根据任务结果记录历史。[通知系统](notification-architecture.md)按事件筛选接收方，在投递前复核授权，独立记录各渠道的回执。投递失败不会改变任务结果。遥测的日志编码与分块由 `maapetit-telemetry/src/telemetry/logs.rs` 负责。
+- **回收**　`fnagent-maa/src/agent.rs` 管理客户端与子进程的释放顺序。截图订阅归实例所有，最后一个订阅者离开会停止截图任务。
+- **结算**　`fnagent-app` 根据任务结果记录历史。[通知系统](notification-architecture.md)按事件筛选接收方，在投递前复核授权，独立记录各渠道的回执。投递失败不会改变任务结果。遥测的日志编码与分块由 `fnagent-telemetry/src/telemetry/logs.rs` 负责。
 
 ### 哪些模块可以修改状态
 
@@ -105,10 +105,10 @@ flowchart LR
 
 - `client/src-tauri/src/commands/overlay/` 统一处理悬浮窗尺寸与鼠标交互。调试窗允许按 Alt 操作日志区域，钓鱼窗始终限制在抬头栏。
 - `crates/system/` 按系统能力收纳四个独立的 crate。Rust 可见性由各自的 crate 和模块边界决定。它们当前均不依赖工作区内的其他 crate。
-- `maapetit-core/src/commands/process.rs` 根据启动策略处理等待、停止和子进程回收。`crates/system/platform/src/mouse_guard.rs` 维护 Windows 鼠标钩子及租约期限。
-- `maapetit-update` 的整包和差分安装共享 `installer.rs` 的安装位置核验。聚合数据缓存、账号统计和路线文件分别由 `maapetit-aggregator`、`maapetit-account`、`maapetit-routes` 管理。
+- `fnagent-core/src/commands/process.rs` 根据启动策略处理等待、停止和子进程回收。`crates/system/platform/src/mouse_guard.rs` 维护 Windows 鼠标钩子及租约期限。
+- `fnagent-update` 的整包和差分安装共享 `installer.rs` 的安装位置核验。聚合数据缓存、账号统计和路线文件分别由 `fnagent-aggregator`、`fnagent-account`、`fnagent-routes` 管理。
 
-- `crates/maapetit-core/src/single_instance.rs`：目录级单实例锁。作用域为规范化后的数据目录与当前用户标识联合计算的 SHA-256 哈希；Windows 以命名管道（`FILE_FLAG_FIRST_PIPE_INSTANCE` + 当前用户 SID DACL + Medium 完整性标签）同时承担互斥与唤醒通道，普通权限双击可直接唤醒并置顶管理员实例且不重复触发 UAC；Unix 用 `flock` + 每用户运行目录下的 Unix socket + `poll` 自管道退出。启动探测位于 UAC 自提权与 WebView2 检测之前，应用内重启通过 `--replace-pid` / `MAAPETIT_REPLACE_PID` 等待旧进程退出后交接。
+- `crates/fnagent-core/src/single_instance.rs`：目录级单实例锁。作用域为规范化后的数据目录与当前用户标识联合计算的 SHA-256 哈希；Windows 以命名管道（`FILE_FLAG_FIRST_PIPE_INSTANCE` + 当前用户 SID DACL + Medium 完整性标签）同时承担互斥与唤醒通道，普通权限双击可直接唤醒并置顶管理员实例且不重复触发 UAC；Unix 用 `flock` + 每用户运行目录下的 Unix socket + `poll` 自管道退出。启动探测位于 UAC 自提权与 WebView2 检测之前，应用内重启通过 `--replace-pid` / `MAAPETIT_REPLACE_PID` 等待旧进程退出后交接。
 - `webview2/`（`detection.rs`、`dialog.rs`、`install.rs`、`webview2/mod.rs`）：启动前探测系统 WebView2 Runtime，缺失时弹窗引导下载。
 - **受限环境兼容细节**：`Cargo.toml` 中 `tauri-plugin-http` 显式关闭默认 `cookies` 特性，避免插件初始化时在 `%LOCALAPPDATA%\org.maapetit.desktop\.cookies` 触发权限异常（`os error 5`）导致客户端启动崩溃。
 
@@ -126,7 +126,7 @@ Windows 开启系统 HDR 后，传统 8-bit 截图路径会出现高光裁切、
 | `ffi.rs` | 持有代理控制器和回调上下文，调用 `MaaCustomControllerCreate` 注册 `MaaCustomControllerCallbacks` 的 `extern "C"` 跳板函数，所有跨 FFI 回调入口均包裹 `catch_unwind`，杜绝 panic 跨越 C ABI 造成未定义行为。 |
 | `managed.rs` | 定义按字段声明顺序析构的 `ControllerBound<H, ManagedController>` RAII 守卫，导出 `BoundTasker` 与 `BoundAgentClient`。Rust 保证字段 `handle`（C++ `Tasker` 或 `AgentClient`）严格先于 `_controller` 析构，随后 `HdrControllerHandle::drop` 按 `ClearSinks -> 释放回调 -> MaaControllerDestroy -> 释放上下文` 顺序清理，避免悬空指针（UAF）。 |
 
-## Axum 局域网 Web 服务（`crates/maapetit-web/src/` / `crates/maapetit-maa/src/events.rs`）
+## Axum 局域网 Web 服务（`crates/fnagent-web/src/` / `crates/fnagent-maa/src/events.rs`）
 
 Rust 宿主在独立的 Tokio 异步任务中启动基于 Axum 0.7 的 HTTP 与 WebSocket 服务，不阻塞桌面主窗口启动：
 
@@ -134,7 +134,7 @@ Rust 宿主在独立的 Tokio 异步任务中启动基于 Axum 0.7 的 HTTP 与 
 - **核心路由**　下列路径省略了共同前缀 `/api`。实例、任务和截图由 `maa/mod.rs` 组装，和其他业务路由共用会话验证。
   - 配置与业务数据：`GET /interface`、`GET|PUT|POST /config`、`GET /account-state`、`GET /fishing-stats`、`POST /fishing-stats/clear`、`GET /background-image` 以及日志与心跳查询接口。
   - MaaFramework 控制：`GET /maa/state`、`GET /maa/initialized`、`GET /maa/devices`、`GET /maa/windows`、`PUT|DELETE /maa/instances/:id`，以及实例级子路由 `/maa/instances/:id/connect`、`/resource/load`、`/tasks/run`、`/tasks/start`、`/tasks/stop` 和截图预览接口。
-  - 实时广播：`GET /ws` 升级为 WebSocket 连接，由 `socket.rs` 订阅 `maapetit-maa/src/events.rs` 推送任务状态变更、焦点步骤消息与运行日志；其余静态路径回退托管前端构建产物。
+  - 实时广播：`GET /ws` 升级为 WebSocket 连接，由 `socket.rs` 订阅 `fnagent-maa/src/events.rs` 推送任务状态变更、焦点步骤消息与运行日志；其余静态路径回退托管前端构建产物。
 
 ## Python Agent 核心基础设施（`maapetit.agent`）
 
@@ -145,7 +145,7 @@ Python Agent 运行在独立子进程 `./python/python.exe -u -m maapetit.agent 
 `main.py` 通过导入 `action/` 和 `recognition/` 下的模块注册动作与识别器。
 
 - `@agent_action(name, stop_on_failure=False)` 与 `@agent_recognition(name)` 包装所有扩展类，统一接入性能剖析（`performance.py`）、节点日志作用域（`message_log.py`）、前后台会话（`task_control.py`）、失败截图与堆栈留证（`diagnostics.py`）以及非静默动作的耗时统计。
-- `local_registration(resource)` 上下文管理器供独立预任务进程（`src/maapetit/agent/start_game.py`）在本地 Maa 会话中复用同一批受保护的动作类，每次游戏重启时绑定全新实例并用 `Event` 等待 Python 回调彻底结束后再释放 `Tasker`。
+- `local_registration(resource)` 上下文管理器供独立预任务进程（`src/fnagent/agent/start_game.py`）在本地 Maa 会话中复用同一批受保护的动作类，每次游戏重启时绑定全新实例并用 `Event` 等待 Python 回调彻底结束后再释放 `Tasker`。
 
 ### 2. 协同前后台暂停与帧校验（`task_control.py`）
 
@@ -209,7 +209,7 @@ Python Agent 运行在独立子进程 `./python/python.exe -u -m maapetit.agent 
 
 ### 兑换码
 
-`RedeemCodesPanel.tsx` 与 `redeemCodesStore.ts` 负责展示和状态管理。Rust 的 `crates/maapetit-account/src/redeem_codes.rs` 与 Agent 的 `redeem_codes.py` 处理在线目录、缓存和按 UID 隔离的兑换记录。修改 `action/claim_tasks.py` 时须保持两端账号键一致（`CN:<uid>` 或 `default`）。
+`RedeemCodesPanel.tsx` 与 `redeemCodesStore.ts` 负责展示和状态管理。Rust 的 `crates/fnagent-account/src/redeem_codes.rs` 与 Agent 的 `redeem_codes.py` 处理在线目录、缓存和按 UID 隔离的兑换记录。修改 `action/claim_tasks.py` 时须保持两端账号键一致（`CN:<uid>` 或 `default`）。
 
 ## Web 凭证管理
 
@@ -221,7 +221,7 @@ Python Agent 运行在独立子进程 `./python/python.exe -u -m maapetit.agent 
 
 ## 遥测与隐私边界
 
-MaaPetit 的诊断与遥测设计遵循最小化与默认脱敏原则，代码层面的硬边界分布在 `interface.json`、`client/src/services/telemetryService.ts`、`client/src-tauri/crates/maapetit-telemetry/src/telemetry.rs` 与 `coastal_samples.py` 中：
+MaaPetit 的诊断与遥测设计遵循最小化与默认脱敏原则，代码层面的硬边界分布在 `interface.json`、`client/src/services/telemetryService.ts`、`client/src-tauri/crates/fnagent-telemetry/src/telemetr` 与 `coastal_samples.py` 中：
 
 1. **开发构建强制熔断**：前端 `isTelemetryBlockedByBuild()` 在 `import.meta.env.DEV` 或非正式发行构建下直接禁用遥测通道，本地开发调试不会向线上端点发送杂音数据。
 2. **剔除系统身份信息**：Rust 端初始化 Sentry 时固定设置 `send_default_pii(false)`，仅使用由本机硬件标识单向哈希生成的匿名 `MACHINE_ID`，不采集操作系统登录名、计算机名、IP 或账号信息。

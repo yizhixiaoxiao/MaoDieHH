@@ -9,7 +9,7 @@ MaaPetit 客户端本体不内置任何大语言模型，不会在后台调用�
    - **保持关闭（默认只读）**：AI 只能读取任务列表、当前参数和用户手册，给你提供配置建议。
    - **开启（写入模式）**：生成的启动命令会自动附带 `--allow-write` 参数，允许 AI 在你确认后写入任务勾选、任务参数和游戏键位。
 3. 点击配置框右侧的「复制」，将生成的配置片段粘贴到你的 AI 客户端配置文件中（例如 Codex 的 `~/.codex/config.toml` 或 Claude Code 的 MCP 配置）。
-4. （推荐）按页面提示，将软件目录下的 `ai/skills/maapetit-setup/` 文件夹复制到 `~/.codex/skills` 或 `~/.claude/skills` 目录，让 AI 自动遵循标准的首次配置引导步骤。
+4. （推荐）按页面提示，将软件目录下的 `ai/skills/fnagent-setup/` 文件夹复制到 `~/.codex/skills` 或 `~/.claude/skills` 目录，让 AI 自动遵循标准的首次配置引导步骤。
 5. 启动你的 AI 工具，直接用自然语言交代需求即可，例如：
 
 ```text

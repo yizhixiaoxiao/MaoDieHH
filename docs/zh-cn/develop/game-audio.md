@@ -1,6 +1,6 @@
 # 游戏音频采集
 
-`src/maapetit/agent/game_audio.py` 提供共享的游戏音频采集组件 `GameAudioCapture`：通过 WASAPI 回环录下游戏播放的声音，转换成 48 kHz 单声道、每块 20 ms 的音频块，交给需要听声音的任务使用。组件经 `ctypes` 直接调用 Windows 音频接口，运行时只依赖 NumPy，不引入新的 Python 包。需要游戏音频的任务应复用它，不要各自再写一份采集代码。
+`src/fnagent/agent/game_audio.py` 提供共享的游戏音频采集组件 `GameAudioCapture`：通过 WASAPI 回环录下游戏播放的声音，转换成 48 kHz 单声道、每块 20 ms 的音频块，交给需要听声音的任务使用。组件经 `ctypes` 直接调用 Windows 音频接口，运行时只依赖 NumPy，不引入新的 Python 包。需要游戏音频的任务应复用它，不要各自再写一份采集代码。
 
 ## 音频来源
 

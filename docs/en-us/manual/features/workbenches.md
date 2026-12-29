@@ -216,22 +216,22 @@ The current client or browser stores collection marks, flower stock, the simulat
 
 | Local storage key | Contents |
 | --- | --- |
-| `maapetit-cuisine-owned-v1` | Cooking collection marks from earlier versions, read only to move them into the account record |
-| `maapetit-cuisine-owned-migrated-v1` | The account that the marks on this device were moved into |
-| `maapetit-flower-owned-v1` | Owned flower colors |
-| `maapetit-flower-max-count-v1` | Layout plant-limit preference |
-| `maapetit-flower-solver-seconds-v1` | Maximum solve time in seconds across flower families |
-| `maapetit-flower-ledger-v1` | Parent reservations, planted counts and picking reminders |
-| `maapetit-flower-journal-v1` | Optional observations and layouts |
-| `maapetit-flower-inventory-v1` | Flower stock shared by the flower cards and the solver |
-| `maapetit-flower-plan-v1` | Selected flower family, target colors, priorities and terrain |
-| `maapetit-crop-owned-v1` | Collected crop fruits |
-| `maapetit-crop-meta-v1` | Planting level and Dream King pity counters |
-| `maapetit-neighbor-met-v1` | Met Neighbors |
-| `maapetit-creature-owned-v1` | Collected creatures |
-| `maapetit-furniture-owned-v1` | Collected furniture |
-| `maapetit-clothing-owned-v1` | Collected outfits |
-| `maapetit-starsea-visited-v1` | Visited islets |
-| `maapetit-starsea-chest-v1` | Islets whose bountiful chest was opened |
+| `fnagent-cuisine-owned-v1` | Cooking collection marks from earlier versions, read only to move them into the account record |
+| `fnagent-cuisine-owned-migrated-v1` | The account that the marks on this device were moved into |
+| `fnagent-flower-owned-v1` | Owned flower colors |
+| `fnagent-flower-max-count-v1` | Layout plant-limit preference |
+| `fnagent-flower-solver-seconds-v1` | Maximum solve time in seconds across flower families |
+| `fnagent-flower-ledger-v1` | Parent reservations, planted counts and picking reminders |
+| `fnagent-flower-journal-v1` | Optional observations and layouts |
+| `fnagent-flower-inventory-v1` | Flower stock shared by the flower cards and the solver |
+| `fnagent-flower-plan-v1` | Selected flower family, target colors, priorities and terrain |
+| `fnagent-crop-owned-v1` | Collected crop fruits |
+| `fnagent-crop-meta-v1` | Planting level and Dream King pity counters |
+| `fnagent-neighbor-met-v1` | Met Neighbors |
+| `fnagent-creature-owned-v1` | Collected creatures |
+| `fnagent-furniture-owned-v1` | Collected furniture |
+| `fnagent-clothing-owned-v1` | Collected outfits |
+| `fnagent-starsea-visited-v1` | Visited islets |
+| `fnagent-starsea-chest-v1` | Islets whose bountiful chest was opened |
 
 If saving fails, a warning appears at the top of the workbench. Current marks remain visible in memory but may not survive closing or refreshing. Check that local storage is allowed in the client or browser; a visible mark alone does not confirm that it was saved.

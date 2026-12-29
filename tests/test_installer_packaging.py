@@ -117,7 +117,7 @@ class InstallerPackagingTests(unittest.TestCase):
                 self.assertIn('File "/oname=interface.json"', root_block)
                 self.assertEqual(install.count('SetOutPath "$INSTDIR"'), 1)
                 self.assertEqual(install.count('SetOutPath "$INSTDIR\\ai"'), 1)
-                self.assertEqual(install.count('SetOutPath "$INSTDIR\\runtime"'), 1)
+                self.assertEqual(install.count('SetOutPath "$INSTDIR\\runtime\\bin"'), 1)
                 self.assertEqual(install.count('SetOutPath '), 3)
                 self.assertEqual(install.count('IfErrors upgrade_rollback_abort'), 3)
                 self.assertIn('Delete "$INSTDIR\\runtime\\bin\\fnagent.exe"', uninstall)

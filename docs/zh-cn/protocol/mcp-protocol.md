@@ -1,14 +1,14 @@
 # MCP 工具协议
 
-`src/maapetit/mcp/`（通过 `python -m maapetit.mcp` 启动）是 MaaPetit 随包附带的本地 Model Context Protocol（MCP）服务器，供用户使用自有 AI 客户端（如 Codex、Claude Code、Cursor 等）查询任务说明并辅助完成首次配置（`ai/mcp_server.py` 保留弃用兼容垫片至 `v0.4.0`）。
+`src/fnagent/mcp/`（通过 `python -m maapetit.mcp` 启动）是 MaaPetit 随包附带的本地 Model Context Protocol（MCP）服务器，供用户使用自有 AI 客户端（如 Codex、Claude Code、Cursor 等）查询任务说明并辅助完成首次配置（`ai/mcp_server.py` 保留弃用兼容垫片至 `v0.4.0`）。
 
 该服务仅依赖 Python 标准库，直接由运行包内置的 `./python/python.exe`（Windows）或 `./python/bin/python3`（Linux）启动，不发起任何网络请求，不暴露 `resources/*`、`prompts/*` 或 `sampling/*` 接口，仅声明 `tools` 能力。任何模式下均无法启动任务、操控游戏窗口或读取账号凭据。
 
 ## 源码入口
 
-- `src/maapetit/mcp/__main__.py` 启动 `src/maapetit/mcp/server.py` 的 stdio 循环。服务端在此注册工具、生成输入 Schema 和分派请求。
-- `src/maapetit/mcp/shared.py` 定义协议版本、数据路径、写入开关和错误类型。`src/maapetit/mcp/__init__.py` 保留原有导入，子模块从实际定义处取用。
-- `src/maapetit/mcp/queries.py` 执行只读配置查询，`src/maapetit/mcp/manual.py` 读取手册，`src/maapetit/mcp/mutations.py` 执行配置写入。`src/maapetit/mcp/task_schema.py` 解析清单并校验任务与选项，`src/maapetit/mcp/config_store.py` 负责配置读写、加锁和备份。
+- `src/fnagent/mcp/__main__.py` 启动 `src/fnagent/mcp/server.py` 的 stdio 循环。服务端在此注册工具、生成输入 Schema 和分派请求。
+- `src/fnagent/mcp/shared.py` 定义协议版本、数据路径、写入开关和错误类型。`src/fnagent/mcp/__init__.py` 保留原有导入，子模块从实际定义处取用。
+- `src/fnagent/mcp/queries.py` 执行只读配置查询，`src/fnagent/mcp/manual.py` 读取手册，`src/fnagent/mcp/mutations.py` 执行配置写入。`src/fnagent/mcp/task_schema.py` 解析清单并校验任务与选项，`src/fnagent/mcp/config_store.py` 负责配置读写、加锁和备份。
 
 ## 传输层与 JSON-RPC 2.0 握手
 

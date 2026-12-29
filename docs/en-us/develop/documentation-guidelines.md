@@ -1,6 +1,6 @@
 # Documentation Guidelines
 
-MaaPetit's `docs/` directory serves four consumers from a single source tree: readers browsing Markdown on GitHub, offline docs bundled in the portable Windows release zip, the official static documentation site at [https://maapetit.com](https://maapetit.com) (`MaaPetit-website`), and the local AI setup tool `read_manual` in `src/maapetit/mcp/`.
+MaaPetit's `docs/` directory serves four consumers from a single source tree: readers browsing Markdown on GitHub, offline docs bundled in the portable Windows release zip, the official static documentation site at [https://maapetit.com](https://maapetit.com) (`MaaPetit-website`), and the local AI setup tool `read_manual` in `src/fnagent/mcp/`.
 
 ## Three-Tier Directory Layout
 
@@ -82,4 +82,4 @@ uv run --frozen pytest tests/test_docs_and_mcp.py -v
 2. Every relative link and image path across `README.md`, `README.en.md`, `ai/README.md`, and `docs/**/*.md` (outside fenced code blocks and inline code spans) points to an existing file, and every `#anchor` fragment matches a real heading slug computed with GitHub/website rules.
 3. Inline backticked source file and repository directory paths across `README.md`, `README.en.md`, `AGENTS.md`, `DESIGN.md`, `ai/README.md`, and `docs/**/*.md` resolve to existing files or directories (excluding allowlisted tutorial placeholders), and the deprecated `ai/mcp_server.py` shim is not documented as an active entry point.
 4. Every file under `docs/{zh-cn,en-us}/**/*.md` is UTF-8 without BOM and free of raw HTML block tags.
-5. `src/maapetit/mcp/`'s `read_manual` tool resolves chapters across `docs/zh-cn/manual/` by slug, page title, and `## ` section heading, and preserves its `docs/manual.md` single-file fallback.
+5. `src/fnagent/mcp/`'s `read_manual` tool resolves chapters across `docs/zh-cn/manual/` by slug, page title, and `## ` section heading, and preserves its `docs/manual.md` single-file fallback.

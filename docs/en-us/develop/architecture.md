@@ -34,7 +34,7 @@ MaaPetit runs as a single desktop process (`MaaPetit.exe`, built from the Tauri 
 |  - navigation/ (6 modules), fishing/cooking/daily/resident-assist loops |
 +-------------------------------------------------------------------------+
 
-External setup sidecar (src/maapetit/mcp/):
+External setup sidecar (src/fnagent/mcp/):
   AI Client  <-- stdio JSON-RPC 2.0 -->  python -m maapetit.mcp
   Read-only by default. Writes require --allow-write and the app closed.
 ```
@@ -56,11 +56,11 @@ The frontend uses React 19, Vite, and Zustand stores, sharing the same bundle be
 
 ## Tauri 2 Rust Host (`client/src-tauri/`)
 
-`client/src-tauri/` is a multi-crate Cargo workspace. It contains the desktop shell `mxu` (`src/`, renamed to `MaaPetit.exe`), the headless daemon `crates/maapetit-daemon/`, and the other crates declared in `client/src-tauri/Cargo.toml`. Key modules include:
+`client/src-tauri/` is a multi-crate Cargo workspace. It contains the desktop shell `mxu` (`src/`, renamed to `MaaPetit.exe`), the headless daemon `crates/fnagent-daemon/`, and the other crates declared in `client/src-tauri/Cargo.toml`. Key modules include:
 
-- **Command handlers by crate**: MaaFramework lifecycle in `crates/maapetit-maa` (`crates/maapetit-maa/src/commands/maa_core.rs`, `crates/maapetit-maa/src/agent.rs`), fishing harvest aggregation in `crates/maapetit-account` (`crates/maapetit-account/src/fishing_stats.rs`), update mirror probing and delta patching in `crates/maapetit-update` (`crates/maapetit-update/src/update.rs`, `crates/maapetit-update/src/update_mirrors.rs`), diagnostic bundles and telemetry in `crates/maapetit-telemetry` (`crates/maapetit-telemetry/src/task_diagnostics.rs`, `crates/maapetit-telemetry/src/diagnostic_upload.rs`, `crates/maapetit-telemetry/src/telemetry.rs`). Shell-only tray/window/overlay commands live in `client/src-tauri/src/commands/`.
-- **Host services**: `crates/maapetit-aggregator/src/lib.rs` shares a process-local cache between IPC and HTTP. `crates/maapetit-routes/src/lib.rs` manages route files that the Agent validates again. `client/src-tauri/src/commands/overlay/debug.rs` manages the debug HUD and local UDP receiver, while `crates/maapetit-core/src/commands/storage_cleanup.rs` enforces age and size limits on caches and logs.
-- **`crates/maapetit-core/src/single_instance.rs`**: folder-scoped single-instance lock. The scope is a SHA-256 hash over the normalized data directory and current user identity; on Windows a named pipe (`FILE_FLAG_FIRST_PIPE_INSTANCE` + current-user SID DACL + Medium integrity label) serves as both the mutex and the wake channel, so an unelevated double-click wakes and focuses the elevated instance without another UAC prompt; on Unix it combines `flock`, a per-user runtime-directory Unix socket, and a `poll` self-pipe for shutdown. The probe runs before UAC self-elevation and WebView2 detection, and in-app restarts hand the lock over through `--replace-pid` / `MAAPETIT_REPLACE_PID`.
+- **Command handlers by crate**: MaaFramework lifecycle in `crates/fnagent-maa` (`crates/fnagent-maa/src/commands/maa_core.rs`, `crates/fnagent-maa/src/agent.rs`), fishing harvest aggregation in `crates/fnagent-account` (`crates/fnagent-account/src/fishing_stats.rs`), update mirror probing and delta patching in `crates/fnagent-update` (`crates/fnagent-update/src/update.rs`, `crates/fnagent-update/src/update_mirrors.rs`), diagnostic bundles and telemetry in `crates/fnagent-telemetry` (`crates/fnagent-telemetry/src/task_diagnostics.rs`, `crates/fnagent-telemetry/src/diagnostic_upload.rs`, `crates/fnagent-telemetry/src/telemetry.rs`). Shell-only tray/window/overlay commands live in `client/src-tauri/src/commands/`.
+- **Host services**: `crates/fnagent-aggregator/src/lib.rs` shares a process-local cache between IPC and HTTP. `crates/fnagent-routes/src/lib.rs` manages route files that the Agent validates again. `client/src-tauri/src/commands/overlay/debug.rs` manages the debug HUD and local UDP receiver, while `crates/fnagent-core/src/commands/storage_cleanup.rs` enforces age and size limits on caches and logs.
+- **`crates/fnagent-core/src/single_instance.rs`**: folder-scoped single-instance lock. The scope is a SHA-256 hash over the normalized data directory and current user identity; on Windows a named pipe (`FILE_FLAG_FIRST_PIPE_INSTANCE` + current-user SID DACL + Medium integrity label) serves as both the mutex and the wake channel, so an unelevated double-click wakes and focuses the elevated instance without another UAC prompt; on Unix it combines `flock`, a per-user runtime-directory Unix socket, and a `poll` self-pipe for shutdown. The probe runs before UAC self-elevation and WebView2 detection, and in-app restarts hand the lock over through `--replace-pid` / `MAAPETIT_REPLACE_PID`.
 - **`crates/system/platform/src/mouse_guard.rs`**: hosts a low-level Windows mouse hook (`WH_MOUSE_LL`) controlled over named shared memory (`"MPMG"`, magic `0x4D50_4D47`) so background synthetic clicks are never deflected by physical mouse movement.
 - **`client/src-tauri/src/webview2/`**: detects missing Microsoft Edge WebView2 runtimes on clean Windows installations (`detection.rs`, `dialog.rs`, `install.rs`) and guides bootstrap installation.
 
@@ -78,13 +78,13 @@ Standard 8-bit window capture blows out highlights and shifts UI template colors
 | `ffi.rs` | Raw C ABI declarations for MaaFramework custom controller callbacks and buffer setters |
 | `managed.rs` | `ManagedController`, `BoundTasker`, and `BoundAgentClient` (`ControllerBound` RAII wrappers) enforcing strict teardown order so native callbacks never outlive the proxy |
 
-`hdrCaptureMode` (`auto` by default, `force`, or `off`) is desktop-only (`isTauri()`); switching between `off` and `auto`/`force` requires reconnecting, whereas `hdrBrightness` (`50%` to `150%`, step `5%`) updates an atomic multiplier live without reconnecting. On the Python side, `coastal_samples.py`, `src/maapetit/agent/telemetry.py`, and `fishing_vision.py` recognize `custom+hwnd` controller metadata and exempt Windows Graphics Capture border pixels properly.
+`hdrCaptureMode` (`auto` by default, `force`, or `off`) is desktop-only (`isTauri()`); switching between `off` and `auto`/`force` requires reconnecting, whereas `hdrBrightness` (`50%` to `150%`, step `5%`) updates an atomic multiplier live without reconnecting. On the Python side, `coastal_samples.py`, `src/fnagent/agent/telemetry.py`, and `fishing_vision.py` recognize `custom+hwnd` controller metadata and exempt Windows Graphics Capture border pixels properly.
 
 ### Notification delivery
 
 The host records the run outcome independently of delivery. The [notification system](notification-architecture.md) selects recipients for each event, rechecks authorization before sending, and records a result for each channel.
 
-### Axum Web Server (`crates/maapetit-web`)
+### Axum Web Server (`crates/fnagent-web`)
 
 - **Port and binding** — The default is `127.0.0.1:12701`. The desktop can try the next port when busy and binds `0.0.0.0` only after the user confirms `allowLanHttp` and restarts. The daemon requires an available port and a separate `--allow-lan` flag for LAN access. Both serve unencrypted HTTP.
 - **Endpoints** under `/api` include `/ws` (WebSocket state, log, and frame stream), `/interface`, `/account-state`, `/fishing-stats`, `/logs`, `/heartbeat`, `/maa/state`, `/maa/devices`, `/maa/windows`, and `/maa/instances/:id/*` for instance queue control and live screenshots from phones or LAN browsers.
@@ -141,7 +141,7 @@ Rather than shipping a separate `onnxruntime` Python wheel, `ort_ctypes.py` bind
 
 ### Redeem Codes
 
-`RedeemCodesPanel.tsx` and `redeemCodesStore.ts` manage the UI. Rust's `crates/maapetit-account/src/redeem_codes.rs` and the Agent's `redeem_codes.py` handle the online catalog, cache and UID-scoped redemption records. When changing `action/claim_tasks.py`, keep account keys aligned across both implementations (`CN:<uid>` or `default`).
+`RedeemCodesPanel.tsx` and `redeemCodesStore.ts` manage the UI. Rust's `crates/fnagent-account/src/redeem_codes.rs` and the Agent's `redeem_codes.py` handle the online catalog, cache and UID-scoped redemption records. When changing `action/claim_tasks.py`, keep account keys aligned across both implementations (`CN:<uid>` or `default`).
 
 ## Managing credentials in the Web UI
 
@@ -156,7 +156,7 @@ Pairing codes are single-use. The browser cookie has a rolling one-year lifetime
 Telemetry endpoints are declared in `interface.json` (`telemetry.sentry`), subject to five strict code-level boundaries:
 
 1. **Blocked in dev/debug builds**: `services/telemetryService.ts` (`isTelemetryBlockedByBuild()`) disables reporting whenever `import.meta.env.DEV` is true or the build is non-production.
-2. **No default PII**: Rust initializes Sentry (`crates/maapetit-telemetry/src/telemetry.rs`) with `send_default_pii(false)` and identifies installations solely by a one-way hashed anonymous `MACHINE_ID`.
+2. **No default PII**: Rust initializes Sentry (`crates/fnagent-telemetry/src/telemetry.rs`) with `send_default_pii(false)` and identifies installations solely by a one-way hashed anonymous `MACHINE_ID`.
 3. **Three user opt-out switches**: users can independently toggle `helpImproveSoftware` (error & crash diagnostics, failure logs, and UID-masked failure bundles), `helpImproveUsageTelemetry` (PII-free usage & performance JSON stats, at most 40 events/day per device), and `helpImproveCoastalSamples` (UID-masked visual scene sampling for fishing and white-line route tasks, at most 8 frames/day per device, prioritizing failure and dark-lighting scenes).
 4. **Free-text redaction**: `summarizeInputValue()` in `services/telemetryService.ts` collapses every free-text input (`StartGameProgram`, `Redeem_Codes`, `Nav_CustomNpc`, pickup/dialogue keywords, webhook URLs) to `'filled'` or `'empty'`, never transmitting raw strings or local paths.
 5. **Mandatory UID masking on images**: `coastal_samples.py` passes fishing and white-line route frames through `diagnostics.diagnostic_image(frame, full_frame=True)` to black out the bottom-right player UID rectangle before JPEG encoding and upload.

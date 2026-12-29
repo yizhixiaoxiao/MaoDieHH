@@ -14,7 +14,7 @@ import fnagent.mcp.task_schema as task_schema
 from .shared import ToolError, read_json
 
 
-LINUX_APP_NAMES = {"fnagent", "fncore"}
+LINUX_APP_NAMES = {"fieldnotes", "fncore"}
 def _linux_running(proc_root=Path("/proc")):
     """Inspect /proc on Linux for FieldNotes/fncore processes. Fail-closed on error."""
     try:
@@ -88,7 +88,7 @@ def running():
             return True
         if res.returncode != 0 or not res.stdout:
             return True
-        return b"fnagent.exe" in res.stdout.lower()
+        return b"fieldnotes.exe" in res.stdout.lower()
     if sys.platform.startswith("linux"):
         return _linux_running()
     if sys.platform == "darwin":

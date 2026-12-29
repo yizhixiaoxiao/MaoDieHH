@@ -106,7 +106,11 @@ def _is_ignored_file(name: str) -> bool:
 
 def _detect_site_packages_dir(root: Path, platform: str) -> str:
     if platform.startswith("windows"):
-        return "python/Lib/site-packages"
+        for candidate in ("runtime/bin/Lib/site-packages", "python/Lib/site-packages"):
+            candidate_dir = root / candidate
+            if candidate_dir.is_dir() and not candidate_dir.is_symlink():
+                return candidate
+        return "runtime/bin/Lib/site-packages"
     lib_dir = root / "python" / "lib"
     if lib_dir.is_dir() and not lib_dir.is_symlink():
         for entry in sorted(lib_dir.iterdir()):
@@ -337,8 +341,11 @@ def build_manifest(
             tier1_paths[rel] = candidate
 
     # Windows embedded Python `python312._pth` controls sys.path; guard it in Tier 1.
-    python_dir = root / "python"
-    if python_dir.is_dir() and not python_dir.is_symlink():
+    # The renamed embedded runtime lives under runtime/bin/; legacy packages keep python/.
+    for python_rel in ("runtime/bin", "python"):
+        python_dir = root / python_rel
+        if not python_dir.is_dir() or python_dir.is_symlink():
+            continue
         for entry in sorted(python_dir.iterdir()):
             if entry.is_symlink() or not entry.is_file():
                 continue

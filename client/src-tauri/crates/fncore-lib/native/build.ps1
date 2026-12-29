@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $targetDir = Join-Path (Resolve-Path (Join-Path $here '..\..\..')).Path "target\$Configuration"
-$cflags = @('/std:c++17', '/EHsc', '/O2', '/DUNICODE', '/D_UNICODE')
+$cflags = @('/std:c++17', '/EHsc', '/O2', '/utf-8', '/DUNICODE', '/D_UNICODE')
 if ($PebUnlink) { $cflags += '/DFN_PEB_UNLINK' }
 
 & cl @cflags "$here\injector.cpp" /link /OUT:"$here\injector.exe" user32.lib advapi32.lib

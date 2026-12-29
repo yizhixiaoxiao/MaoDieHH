@@ -53,6 +53,6 @@ if ($RemoveDeployDir -and (Test-Path -LiteralPath $deploy)) {
 
 Write-Host '== 5. Rollback checklist =='
 Write-Host '- Launch official MaaPetit.exe and confirm single-instance and web panel on original port.'
-Write-Host '- Confirm PetitPlanet.exe no longer kicks you offline.'
+Write-Host '- Confirm the game client is no longer kicked offline.'
 Write-Host '- If Huorong rules were edited manually, re-import the original backup.'
 Write-Host 'Rollback complete.'

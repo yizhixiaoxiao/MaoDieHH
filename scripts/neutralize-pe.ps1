@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$Directory,
     [string]$Rcedit = '',
-    [string[]]$Targets = @('fncore.exe', 'fnagent.exe', 'injector.exe', 'fnhost.dll', 'fncore.dll')
+    [string[]]$Targets = @('FieldNotes.exe', 'fnagentd.exe', 'fncore.dll', 'injector.exe', 'fnhost.dll')
 )
 $ErrorActionPreference = 'Stop'
 $dir = (Resolve-Path -LiteralPath $Directory).Path

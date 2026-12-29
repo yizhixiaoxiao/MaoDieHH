@@ -35,7 +35,7 @@ Remove `"--allow-write"` from `args` if you want read-only access.
 
 ### Optional Setup Skill
 
-If your extracted package includes `ai\skills\maapetit-setup`, copy that folder into `~/.claude/skills` or `~/.codex/skills` to give your agent a step-by-step first-time setup checklist, then prompt:
+If your extracted package includes `ai\skills\fnagent-setup`, copy that folder into `~/.claude/skills` or `~/.codex/skills` to give your agent a step-by-step first-time setup checklist, then prompt:
 
 ```text
 Use maapetit to help me set up MaaPetit for Petit Planet dailies and enable Resident Auto-Dialogue.
@@ -43,7 +43,7 @@ Use maapetit to help me set up MaaPetit for Petit Planet dailies and enable Resi
 
 ## Permission Modes & Safety Guards
 
-`src/maapetit/mcp/` (`python -m maapetit.mcp`) speaks MCP JSON-RPC 2.0 (`2025-06-18`) over stdio using only the Python standard library and exposes **12 tools** (no `resources/*` endpoints and zero network calls).
+`src/fnagent/mcp/` (`python -m maapetit.mcp`) speaks MCP JSON-RPC 2.0 (`2025-06-18`) over stdio using only the Python standard library and exposes **12 tools** (no `resources/*` endpoints and zero network calls).
 
 | Mode | Launch Flag | Allowed Operations |
 | --- | --- | --- |

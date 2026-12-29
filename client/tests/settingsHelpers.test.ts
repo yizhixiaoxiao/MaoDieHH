@@ -58,10 +58,10 @@ describe('buildAiAssistantPaths (Issue #209)', () => {
   });
 
   it('preserves valid backslashes in POSIX directory names', () => {
-    const res = buildAiAssistantPaths('/home/u/Maa\\Petit/', 'Mozilla/5.0 (X11; Linux x86_64)');
+    const res = buildAiAssistantPaths('/home/u/Field\\Notes/', 'Mozilla/5.0 (X11; Linux x86_64)');
     expect(res.isPosix).toBe(true);
     expect(res.python).toBe('/home/u/Field\\Notes/runtime/bin/python3');
-    expect(res.skillPath).toBe('/home/u/Maa\\Petit/ai/skills/fnagent-setup');
+    expect(res.skillPath).toBe('/home/u/Field\\Notes/ai/skills/fnagent-setup');
 
     const trailing = buildAiAssistantPaths('/home/u/dir\\', 'Mozilla/5.0 (X11; Linux x86_64)');
     expect(trailing.python).toBe('/home/u/dir\\/runtime/bin/python3');

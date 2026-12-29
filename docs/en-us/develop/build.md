@@ -17,7 +17,7 @@ This guide covers setting up a Windows x64 build machine, compiling the Tauri de
 
 From `client/`, run `pnpm run dev:daemon` to start both Vite and the Rust daemon. Open the printed MaaPetit Web URL and enter the one-time code. Use `pnpm run dev:daemon --allow-lan` only on a trusted network. Restart the command after Rust changes.
 
-The development hosts share the repository data directory by default. Stop the current host before switching. To reuse a running desktop development server, run `cargo run -p maapetit-daemon -- --port 12702 --data-dir <separate-directory>` from `client/src-tauri/`.
+The development hosts share the repository data directory by default. Stop the current host before switching. To reuse a running desktop development server, run `cargo run -p fnagent-daemon -- --port 12702 --data-dir <separate-directory>` from `client/src-tauri/`.
 
 ## Linux Development & Runtime (Experimental)
 
@@ -160,7 +160,7 @@ Optional parameters on `scripts/build.ps1`:
 - `numpy==1.26.4`
 - `opencv-python==4.10.0.84`
 
-`scripts/release.py` (Windows) and `scripts/package_linux.py` (Linux) export the locked runtime dependencies with `uv export --frozen --no-default-groups`, install verified binary wheels plus `maapetit` (`src/maapetit/`) via `uv pip install --target --require-hashes`, and promote `site-packages/maa/bin` and `MaaAgentBinary` into `maafw/` with `maafw/integrity.json` and `licenses/MaaFramework-LGPL-3.0.md` ; no separate SDK archive download is needed.
+`scripts/release.py` (Windows) and `scripts/package_linux.py` (Linux) export the locked runtime dependencies with `uv export --frozen --no-default-groups`, install verified binary wheels plus `maapetit` (`src/fnagent/`) via `uv pip install --target --require-hashes`, and promote `site-packages/maa/bin` and `MaaAgentBinary` into `maafw/` with `maafw/integrity.json` and `licenses/MaaFramework-LGPL-3.0.md` ; no separate SDK archive download is needed.
 
 ### `build/resource-models.lock.json`
 
@@ -183,7 +183,7 @@ uv run python scripts/optimize_onnx_models.py --check
 Release packaging (scripts/release.py, scripts/release_macos.py, scripts/package_linux.py) writes integrity-manifest.json into the staging tree. It records Tier 1 (core files hashed on startup and before task runs), Tier 2 (the remaining static shipped files), and the injection-watching watched_dirs, then signs the manifest with an Ed25519 key as integrity-manifest.sig. The client verifies it offline and only shows a notice; it never blocks startup or tasks.
 
 - Signing needs OpenSSL 3. The scripts try OPENSSL_BIN, openssl, /opt/homebrew/opt/openssl@3/bin/openssl, and similar paths; the LibreSSL shipped with macOS does not support Ed25519 pkeyutl -rawin.
-- Generate the key pair once: openssl genpkey -algorithm ED25519 -out integrity_private.pem, take the last 32 bytes printed by openssl pkey -in integrity_private.pem -pubout -outform DER, and put them into the public-key constant in client/src-tauri/crates/maapetit-core/src/integrity.rs; store the private key in the GitHub Actions secret INTEGRITY_SIGNING_KEY.
+- Generate the key pair once: openssl genpkey -algorithm ED25519 -out integrity_private.pem, take the last 32 bytes printed by openssl pkey -in integrity_private.pem -pubout -outform DER, and put them into the public-key constant in client/src-tauri/crates/fnagent-core/src/integrity.rs; store the private key in the GitHub Actions secret INTEGRITY_SIGNING_KEY.
 - Without the secret, packaging skips signing with a warning and still succeeds. While the public key is the all-zero placeholder, clients classify release packages as unofficial_build. Upstream release workflows set MAAPETIT_REQUIRE_INTEGRITY_SIGNATURE=1 automatically so missing signatures fail the build (local and fork builds without the secret skip signing with a warning).
 - Verification covers manifest files plus watched_dirs: tasks/, options/, resource/pipeline/, resource/platforms/, maapetit/, and dist/ are scanned recursively, while python/ and site-packages/ are scanned non-recursively for startup/path hooks. Runtime directories (config/, cache/, logs/, debug/, debug_exports/, assets/, exports/) are excluded. Copying the embedded runtime strips .pyc caches, but bare .pyc/.pyo already present in the staging tree stay in the manifest and are verified; only __pycache__/ and .pdb are ignored. Manifests bind platform and client_version; offline verification cannot detect rollbacks to older official releases sharing the same client_version.
 - Keypair self-check & scope boundaries: when INTEGRITY_SIGNING_KEY is set, packaging derives its Ed25519 public key and fails closed if OFFICIAL_PUBLIC_KEY in integrity.rs is still all-zero or mismatched; Windows Uninstall.exe is excluded from verification, and macOS Contents/MacOS/MaaPetit sits outside Contents/Resources/runtime and is covered by Apple bundle codesign and notarization.

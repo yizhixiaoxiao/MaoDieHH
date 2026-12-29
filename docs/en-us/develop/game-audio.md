@@ -1,6 +1,6 @@
 # Game Audio Capture
 
-`src/maapetit/agent/game_audio.py` provides `GameAudioCapture`, a shared component that records what the game plays through WASAPI loopback and hands it out as mono 48 kHz blocks of 20 ms. It calls the Windows audio APIs through `ctypes` and needs nothing but NumPy at runtime, so it adds no Python package. Tasks that listen to the game should reuse it instead of writing their own capture.
+`src/fnagent/agent/game_audio.py` provides `GameAudioCapture`, a shared component that records what the game plays through WASAPI loopback and hands it out as mono 48 kHz blocks of 20 ms. It calls the Windows audio APIs through `ctypes` and needs nothing but NumPy at runtime, so it adds no Python package. Tasks that listen to the game should reuse it instead of writing their own capture.
 
 ## Audio Sources
 

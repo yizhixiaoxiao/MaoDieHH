@@ -86,6 +86,7 @@ pub fn init(log_path: &Path, level: log::LevelFilter) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use log::Log;
 
     #[test]
     fn core_logger_writes_only_to_file() {

@@ -48,7 +48,7 @@
 
 ### 自动做菜
 
-已发布的「自动做菜」任务（`auto_cook`、节点 `MaaPetit_AutoCook`）和工作台的「自动做菜」「自动探索」页签都用它。「食材品质范围」、高品质确认框、轮数上限和奇迹盛宴截图都和原来一样；认不出跳过按钮时会补按一次 Esc（#687）。实验期的任务 `auto_cook_next` 并了进来，后台读存档时（`maapetit-config` 的 `renamed_tasks.rs`）和客户端导入分享的自动流时（`utils/autoCookMigration.ts`）把它换成 `auto_cook`，选项名 `AutoCookNext_*` 换成 `AutoCook_*`。旧的实现 `action/cooking.py` 还在，没有节点在用。
+已发布的「自动做菜」任务（`auto_cook`、节点 `MaaPetit_AutoCook`）和工作台的「自动做菜」「自动探索」页签都用它。「食材品质范围」、高品质确认框、轮数上限和奇迹盛宴截图都和原来一样；认不出跳过按钮时会补按一次 Esc（#687）。实验期的任务 `auto_cook_next` 并了进来，后台读存档时（`fnagent-config` 的 `renamed_tasks.rs`）和客户端导入分享的自动流时（`utils/autoCookMigration.ts`）把它换成 `auto_cook`，选项名 `AutoCookNext_*` 换成 `AutoCook_*`。旧的实现 `action/cooking.py` 还在，没有节点在用。
 
 - **做什么**：当前选中的菜，或一份清单上的菜（在菜谱列表里依次找到并选中）。
 - 清单和工作台新增菜品的**目标份数**默认为 5。填 0 跳过该菜，`encodeEntry` 保存为 `"skip"`。填 `-1`、`inf` 或在 0 时按下箭头显示 ∞，保存为 `-1`。`parse_plan` 把它和普通做菜旧方案的数字 `0` 都转换成内部的 0，做到可用食材用完。正数目标每轮最多做 5 份，最后一轮只做剩余份数。「当前选中的菜」用「制作上限」限定：不限、几轮或几份，三者选一，只在这个做菜范围下出现，所以不会和清单里的份数冲突。按轮数时不看每轮几份。熟练度没到「掌握」的菜没有数量条，每轮只做 1 份：连续两帧看到「开始烹饪」可用、没有数量条和「+」才这样认定；账号记录说已经掌握，画面上却没有数量条时停下。调量先按读到的份数算出差几份，在同一位置连点，点完再读一次，最多补三轮、共 12 下。
@@ -130,7 +130,7 @@
 
 ### 账号记录
 
-- 存放在 `config/cuisine/`：每个账号一个文件 `CN/<UID>.json`，和 `config/accounts/` 的账号键一致；还没有账号时用 `default.json`。客户端（`maapetit-account` 的 `cuisine.rs`）和智能体（`cuisine_record.py`）共用同一格式和锁文件 `store.lock`。智能体在 Windows 上只锁这个文件的第一个字节，不往里写内容；客户端占用超过约 10 秒时，智能体这次不写入并报错。
+- 存放在 `config/cuisine/`：每个账号一个文件 `CN/<UID>.json`，和 `config/accounts/` 的账号键一致；还没有账号时用 `default.json`。客户端（`fnagent-account` 的 `cuisine.rs`）和智能体（`cuisine_record.py`）共用同一格式和锁文件 `store.lock`。智能体在 Windows 上只锁这个文件的第一个字节，不往里写内容；客户端占用超过约 10 秒时，智能体这次不写入并报错。
 - 内容：烹饪等级、菜谱状态（未解锁、已解锁）和熟练度、库存（材料编号和各星级数量）、万象收藏同步来的已收集食材、图鉴收集的菜（`collected_recipes`，旧记录没有这个字段时读作未记录）。每条带记录时间和来源（扫描或手动修改）。
 - 库存单独存放在同一账号的背包文件 `config/backpack/CN/<UID>.json`（没有账号时用 `default.json`），读料理记录时合并成 `inventory` 字段，两个文件共用锁文件 `store.lock`。背包按物品种类分节（`sections`），食材是 `ingredients` 一节；一种物品只属于一节，所以只有一个数量，和由哪种扫描读到无关。旧记录里的库存在第一次写入时搬进背包：先写背包，再从料理记录里去掉；两边都有时以背包为准。读写在客户端的 `backpack.rs` 和智能体的 `backpack_record.py`。家具（`furniture`）和服饰（`clothing`）两节由「扫描背包」写入：智能体只报读到的名字和件数，客户端换成图鉴编号后保存（`backpack_counts.rs`）；没看清的件数是空值，`unknown` 是没认准的格数，还有这样的格子时，这次没看到的物品在 `carried` 里沿用旧件数。
 - 修改方式：库存和已收集食材可以整份替换；库存另有按单种食材的修改（`inventory_items`），图鉴收集的菜按单道菜勾选（`collected_recipes`），菜谱状态按单道菜修改。
@@ -203,7 +203,7 @@
 | `cooking_vision.py` | 不会被取代，是共用的烹饪识别 | 重构版的烹饪台识别建在它上面，几乎整份在用（`CookingVision`、`CookStartButton`、`HighQualityWarningHit`、`CookingSkipController`、`SlotSafetyReport` 等，1537 行里约 1400 行）；商店批量购买、`crafting_vision.py` 和常驻辅助「辅助做菜」也在用。以后可以搬进 L2 或改名，不删 |
 | `recipe_hint_window.py` | 不会被取代，是共用的 Windows 浮窗 | 重构版的 `next/l1/overlay.py`、`progress_overlay.py`（菜谱探索和果园砍树用）和「只显示浮窗」都用它。以后可以改个不带菜谱的名字，不删 |
 | 数据文件和图片：`cuisine_recipes.json`、`cuisine_slot_items.json`、`cuisine_unlocks.json`、`material_prices.json`、`cooking_ingredients.json`、`cuisine_ingredient_icons.npz`、`resource/image/cooking/` | 不会被取代 | 游戏目录、重构版任务、客户端和别的功能都在读（见下一节的 #817），不删。`cooking_ingredients.json` 只有 `tests/test_cuisine_data.py` 核对标签和价格时在读，留作数据的对照 |
-| 本机旧勾选 `maapetit-cuisine-owned-v1` 的迁移：`cuisineOwnedRecipes.ts` 的 `readLegacyOwnedRecipes`、`cuisineRecordStore.ts` 的 `migrateLegacyOwned` 和标记 `maapetit-cuisine-owned-migrated-v1` | 图鉴收集已经按账号存在记录里，旧键只在迁移时读 | 保留几个版本，让多数用户用新版打开过一次工作台，保留多久由维护者定。删了以后，还没迁移的本机勾选不再读，可以用「同步万象收藏」从游戏重新读。`albumProgress.ts` 仍用这个键名标识菜品这一组（读写走账号记录），不算迁移代码，留着。使用手册「本地进度与保存提示」的表跟着改 |
+| 本机旧勾选 `fnagent-cuisine-owned-v1` 的迁移：`cuisineOwnedRecipes.ts` 的 `readLegacyOwnedRecipes`、`cuisineRecordStore.ts` 的 `migrateLegacyOwned` 和标记 `fnagent-cuisine-owned-migrated-v1` | 图鉴收集已经按账号存在记录里，旧键只在迁移时读 | 保留几个版本，让多数用户用新版打开过一次工作台，保留多久由维护者定。删了以后，还没迁移的本机勾选不再读，可以用「同步万象收藏」从游戏重新读。`albumProgress.ts` 仍用这个键名标识菜品这一组（读写走账号记录），不算迁移代码，留着。使用手册「本地进度与保存提示」的表跟着改 |
 
 真正删除时建议按这个顺序，每步一个 PR，删完跑全量检查：
 

@@ -67,9 +67,17 @@ if (-not $SkipDeployCopy) {
     New-Item -ItemType Directory -Path $extract -Force | Out-Null
     try {
         Expand-Archive -LiteralPath $PackageZip -DestinationPath $extract -Force
-        $roots = @(Get-ChildItem -LiteralPath $extract -Directory)
-        if ($roots.Count -ne 1) { throw "Expected one root directory in $PackageZip, found $($roots.Count)" }
-        $stage = $roots[0].FullName
+        # release.py writes a flat portable archive (interface.json at the ZIP root);
+        # older hand-made archives may wrap everything in one top-level directory.
+        if (Test-Path -LiteralPath (Join-Path $extract 'interface.json')) {
+            $stage = $extract
+        } else {
+            $roots = @(Get-ChildItem -LiteralPath $extract -Directory)
+            if ($roots.Count -ne 1 -or -not (Test-Path -LiteralPath (Join-Path $roots[0].FullName 'interface.json'))) {
+                throw "Expected a flat portable archive or one root directory containing interface.json in $PackageZip"
+            }
+            $stage = $roots[0].FullName
+        }
         $skipTop = @('config', 'cache', 'logs', 'debug', 'debug_exports', 'screenshots', 'assets', 'exports')
         Get-ChildItem -LiteralPath $stage -Force | Where-Object { $skipTop -notcontains $_.Name.ToLowerInvariant() } | ForEach-Object {
             Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $deploy $_.Name) -Recurse -Force

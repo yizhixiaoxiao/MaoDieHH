@@ -70,7 +70,7 @@ pub fn start(
         allow_lan: false,
     };
     let (stop_tx, stop_rx) = watch::channel(false);
-    let (ready_tx, ready_rx) = mpsc::sync_channel(1);
+    let (ready_tx, ready_rx) = mpsc::channel::<Result<(), String>>();
 
     let worker = std::thread::Builder::new()
         .name("fncore-worker".into())
@@ -85,8 +85,9 @@ pub fn start(
                     result
                 }
                 Err(err) => {
-                    let _ = ready_tx.send(Err(format!("build Tokio runtime: {err}")));
-                    Err(format!("build Tokio runtime: {err}"))
+                    let message = format!("build Tokio runtime: {err}");
+                    let _ = ready_tx.send(Err(message.clone()));
+                    Err::<bool, String>(message)
                 }
             };
             if let Err(err) = result {
@@ -155,8 +156,10 @@ async fn serve(
     web_settings: WebSettings,
     mut stop_rx: watch::Receiver<bool>,
     ready_tx: mpsc::Sender<Result<(), String>>,
-) -> Result<(), String> {
-    let app_config = Arc::new(AppConfigState::acquire(&dirs.base_dir, &dirs.data_dir)?);
+) -> Result<bool, String> {
+    let app_config = Arc::new(
+        AppConfigState::acquire(&dirs.base_dir, &dirs.data_dir).map_err(|e| e.to_string())?,
+    );
     if let Err(err) = fnagent_config::migrate_legacy_at_startup(&app_config, &dirs.data_dir) {
         log::error!("Credential migration failed (legacy fields preserved): {err}");
     }

@@ -1,4 +1,4 @@
-param(
+﻿param(
     [ValidateSet('Check', 'Runtime', 'Build', 'Package')]
     [string]$Action = 'Package',
     [string]$ClientCache = '',
@@ -79,6 +79,35 @@ except (OSError, ValueError) as err:
         Invoke-BuildStep 'pnpm' $pnpmInstallArgs
         Invoke-BuildStep 'pnpm' @('build:app')
         Invoke-BuildStep 'cargo' @('build', '--manifest-path', 'src-tauri/Cargo.toml', '--release', '--locked', '-p', 'fnagent-daemon', '-p', 'fncore-lib')
+        # Native host launcher: injector.exe + fnhost.dll (MSVC x64). Output is copied to target/Release.
+        if ($Action -in @('Build', 'Package')) {
+            $nativeScript = Join-Path $projectRoot 'client/src-tauri/crates/fncore-lib/native/build.ps1'
+            $vcvars = ''
+            $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+            if (Test-Path -LiteralPath $vswhere) {
+                $vsPath = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+                if ($vsPath) {
+                    $candidate = Join-Path $vsPath 'VC\Auxiliary\Build\vcvars64.bat'
+                    if (Test-Path -LiteralPath $candidate) { $vcvars = $candidate }
+                }
+            }
+            if (-not $vcvars -and $env:VCVARS64) { $vcvars = $env:VCVARS64 }
+            if (-not $vcvars) { throw 'vcvars64.bat not found; install MSVC x64 build tools or set VCVARS64.' }
+            $nativeLog = Join-Path $projectRoot '.build/native-build.log'
+            New-Item -ItemType Directory -Path (Split-Path -Parent $nativeLog) -Force | Out-Null
+            $nativeCommand = "call `"$vcvars`" >nul && powershell -NoProfile -ExecutionPolicy Bypass -File `"$nativeScript`" -Configuration Release > `"$nativeLog`" 2>&1"
+            Push-Location -LiteralPath (Split-Path -Parent $nativeScript)
+            try {
+                & cmd.exe /d /s /c $nativeCommand
+            } finally {
+                Pop-Location
+            }
+            if ($LASTEXITCODE -ne 0) {
+                Get-Content -LiteralPath $nativeLog -Tail 20 | Write-Host
+                throw "Build step failed with exit code ${LASTEXITCODE}: native build"
+            }
+            Write-Host 'Native launcher built: injector.exe, fnhost.dll (copied to target/release).'
+        }
     } finally {
         Pop-Location
     }

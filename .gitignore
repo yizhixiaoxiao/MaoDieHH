@@ -16,6 +16,9 @@
 **/node_modules/
 **/dist/
 **/target/
+/client/src-tauri/crates/fncore-lib/native/*.exe
+/client/src-tauri/crates/fncore-lib/native/*.dll
+/client/src-tauri/crates/fncore-lib/native/*.obj
 **/__pycache__/
 *.py[cod]
 /.build/

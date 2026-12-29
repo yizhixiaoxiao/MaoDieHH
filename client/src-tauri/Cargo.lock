@@ -1737,6 +1737,409 @@ dependencies = [
 ]
 
 [[package]]
+name = "fnagent-account"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "chrono",
+ "fnagent-storage",
+ "log",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "fnagent-aggregator"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "axum",
+ "chrono",
+ "flate2",
+ "fnagent-game-time",
+ "futures-util",
+ "log",
+ "regex",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
+name = "fnagent-app"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "axum",
+ "chrono",
+ "fnagent-account",
+ "fnagent-config",
+ "fnagent-core",
+ "fnagent-game-time",
+ "fnagent-maa",
+ "fnagent-notification",
+ "fnagent-platform",
+ "fnagent-storage",
+ "futures-util",
+ "log",
+ "serde",
+ "serde_json",
+ "sys-locale",
+ "tempfile",
+ "tokio",
+ "tokio-tungstenite",
+ "uuid",
+]
+
+[[package]]
+name = "fnagent-assets"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "image",
+ "sha2",
+]
+
+[[package]]
+name = "fnagent-config"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "chrono",
+ "fnagent-credentials",
+ "fnagent-storage",
+ "getrandom 0.2.17",
+ "iana-time-zone",
+ "indexmap 2.13.0",
+ "log",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sys-locale",
+ "tempfile",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "fnagent-core"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "clap",
+ "flate2",
+ "fnagent-config",
+ "fnagent-maa",
+ "fnagent-platform",
+ "fnagent-storage",
+ "fnagent-telemetry",
+ "image",
+ "libc",
+ "log",
+ "os_info",
+ "regex",
+ "ring",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shell-words",
+ "tokio",
+ "windows 0.61.3",
+ "winsafe",
+ "zip",
+]
+
+[[package]]
+name = "fnagent-credentials"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "security-framework 3.5.1",
+ "windows 0.61.3",
+ "zbus",
+]
+
+[[package]]
+name = "fnagent-daemon"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "chrono",
+ "clap",
+ "fnagent-aggregator",
+ "fnagent-app",
+ "fnagent-config",
+ "fnagent-core",
+ "fnagent-maa",
+ "fnagent-platform",
+ "fnagent-storage",
+ "fnagent-telemetry",
+ "fnagent-web",
+ "log",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "fnagent-game-time"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "chrono",
+]
+
+[[package]]
+name = "fnagent-hdr"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "libloading 0.8.9",
+ "log",
+ "maa-framework",
+ "serde",
+ "serde_json",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "fnagent-island"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "chrono",
+ "fnagent-game-time",
+ "serde",
+ "serde_json",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "fnagent-maa"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "fnagent-config",
+ "fnagent-hdr",
+ "fnagent-notification",
+ "fnagent-platform",
+ "fnagent-storage",
+ "fnagent-telemetry",
+ "libc",
+ "libloading 0.8.9",
+ "log",
+ "maa-framework",
+ "notify-rust",
+ "regex",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "shell-words",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "uuid",
+ "windows 0.61.3",
+ "winsafe",
+]
+
+[[package]]
+name = "fnagent-notification"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "chrono",
+ "fnagent-config",
+ "fnagent-credentials",
+ "fnagent-storage",
+ "getrandom 0.2.17",
+ "log",
+ "qrcode",
+ "reqwest 0.12.28",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "urlencoding",
+]
+
+[[package]]
+name = "fnagent-platform"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "log",
+ "winsafe",
+]
+
+[[package]]
+name = "fnagent-routes"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "fnagent-storage",
+ "serde_json",
+]
+
+[[package]]
+name = "fnagent-storage"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "fnagent-telemetry"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "fnagent-config",
+ "fnagent-storage",
+ "image",
+ "log",
+ "machine-uid",
+ "reqwest 0.12.28",
+ "reqwest 0.13.4",
+ "semver",
+ "sentry",
+ "serde",
+ "serde_json",
+ "sha2",
+ "sysinfo",
+ "tempfile",
+ "tokio",
+ "winsafe",
+ "zip",
+]
+
+[[package]]
+name = "fnagent-update"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "bytes",
+ "flate2",
+ "fnagent-config",
+ "fnagent-platform",
+ "fnagent-storage",
+ "futures-util",
+ "log",
+ "reqwest 0.12.28",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tar",
+ "tempfile",
+ "tokio",
+ "urlencoding",
+ "winsafe",
+ "zip",
+]
+
+[[package]]
+name = "fnagent-web"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "fnagent-account",
+ "fnagent-aggregator",
+ "fnagent-app",
+ "fnagent-assets",
+ "fnagent-config",
+ "fnagent-core",
+ "fnagent-maa",
+ "fnagent-notification",
+ "fnagent-platform",
+ "fnagent-storage",
+ "fnagent-telemetry",
+ "fnagent-update",
+ "log",
+ "rand 0.8.5",
+ "reqwest 0.12.28",
+ "rust-embed",
+ "serde",
+ "serde_json",
+ "sha2",
+ "subtle",
+ "sysinfo",
+ "tempfile",
+ "tokio",
+ "tower",
+ "tower-http 0.5.2",
+ "windows 0.61.3",
+]
+
+[[package]]
+name = "fncore"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "base64 0.22.1",
+ "chrono",
+ "fnagent-account",
+ "fnagent-aggregator",
+ "fnagent-app",
+ "fnagent-assets",
+ "fnagent-config",
+ "fnagent-core",
+ "fnagent-game-time",
+ "fnagent-island",
+ "fnagent-maa",
+ "fnagent-notification",
+ "fnagent-platform",
+ "fnagent-routes",
+ "fnagent-storage",
+ "fnagent-telemetry",
+ "fnagent-update",
+ "fnagent-web",
+ "gdk",
+ "gdkwayland-sys",
+ "gtk",
+ "log",
+ "qrcode",
+ "reqwest 0.12.28",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-dialog",
+ "tauri-plugin-fs",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-http",
+ "tauri-plugin-log",
+ "tauri-plugin-opener",
+ "tauri-plugin-process",
+ "tempfile",
+ "tokio",
+ "wayland-client",
+ "wayland-protocols",
+ "wayland-protocols-plasma",
+ "webview2-com",
+ "windows 0.61.3",
+ "windows-version",
+ "winreg 0.55.0",
+ "winsafe",
+]
+
+[[package]]
+name = "fncore-lib"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "chrono",
+ "fnagent-aggregator",
+ "fnagent-app",
+ "fnagent-config",
+ "fnagent-core",
+ "fnagent-maa",
+ "fnagent-platform",
+ "fnagent-storage",
+ "fnagent-telemetry",
+ "fnagent-web",
+ "log",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "fnv"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3067,335 +3470,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fnagent-account"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "chrono",
- "log",
- "fnagent-storage",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "fnagent-aggregator"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "axum",
- "chrono",
- "flate2",
- "futures-util",
- "log",
- "fnagent-game-time",
- "regex",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "tokio",
-]
-
-[[package]]
-name = "fnagent-app"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "axum",
- "chrono",
- "futures-util",
- "log",
- "fnagent-account",
- "fnagent-config",
- "fnagent-core",
- "fnagent-game-time",
- "fnagent-maa",
- "fnagent-notification",
- "fnagent-platform",
- "fnagent-storage",
- "serde",
- "serde_json",
- "sys-locale",
- "tempfile",
- "tokio",
- "tokio-tungstenite",
- "uuid",
-]
-
-[[package]]
-name = "fnagent-assets"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "image",
- "sha2",
-]
-
-[[package]]
-name = "fnagent-config"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "aes-gcm",
- "base64 0.22.1",
- "chrono",
- "getrandom 0.2.17",
- "iana-time-zone",
- "indexmap 2.13.0",
- "log",
- "fnagent-credentials",
- "fnagent-storage",
- "serde",
- "serde_json",
- "sha2",
- "sys-locale",
- "tempfile",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "fnagent-core"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "clap",
- "flate2",
- "image",
- "libc",
- "log",
- "fnagent-config",
- "fnagent-maa",
- "fnagent-platform",
- "fnagent-storage",
- "fnagent-telemetry",
- "os_info",
- "regex",
- "ring",
- "serde",
- "serde_json",
- "sha2",
- "shell-words",
- "tokio",
- "windows 0.61.3",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "fnagent-credentials"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "security-framework 3.5.1",
- "windows 0.61.3",
- "zbus",
-]
-
-[[package]]
-name = "fnagent-daemon"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "chrono",
- "clap",
- "log",
- "fnagent-aggregator",
- "fnagent-app",
- "fnagent-config",
- "fnagent-core",
- "fnagent-maa",
- "fnagent-platform",
- "fnagent-storage",
- "fnagent-telemetry",
- "fnagent-web",
- "serde_json",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "fnagent-game-time"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "chrono",
-]
-
-[[package]]
-name = "fnagent-hdr"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "libloading 0.8.9",
- "log",
- "maa-framework",
- "serde",
- "serde_json",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "fnagent-island"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "chrono",
- "fnagent-game-time",
- "serde",
- "serde_json",
- "windows 0.61.3",
-]
-
-[[package]]
-name = "fnagent-maa"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "libc",
- "libloading 0.8.9",
- "log",
- "maa-framework",
- "fnagent-config",
- "fnagent-hdr",
- "fnagent-notification",
- "fnagent-platform",
- "fnagent-storage",
- "fnagent-telemetry",
- "notify-rust",
- "regex",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "shell-words",
- "tempfile",
- "tokio",
- "tokio-util",
- "uuid",
- "windows 0.61.3",
- "winsafe",
-]
-
-[[package]]
-name = "fnagent-notification"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "aes-gcm",
- "base64 0.22.1",
- "chrono",
- "getrandom 0.2.17",
- "log",
- "fnagent-config",
- "fnagent-credentials",
- "fnagent-storage",
- "qrcode",
- "reqwest 0.12.28",
- "serde",
- "serde_json",
- "sha2",
- "tokio",
- "urlencoding",
-]
-
-[[package]]
-name = "fnagent-platform"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "log",
- "winsafe",
-]
-
-[[package]]
-name = "fnagent-routes"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "fnagent-storage",
- "serde_json",
-]
-
-[[package]]
-name = "fnagent-storage"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "fnagent-telemetry"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "image",
- "log",
- "fnagent-config",
- "fnagent-storage",
- "machine-uid",
- "reqwest 0.12.28",
- "reqwest 0.13.4",
- "semver",
- "sentry",
- "serde",
- "serde_json",
- "sha2",
- "sysinfo",
- "tempfile",
- "tokio",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "fnagent-update"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "bytes",
- "flate2",
- "futures-util",
- "log",
- "fnagent-config",
- "fnagent-platform",
- "fnagent-storage",
- "reqwest 0.12.28",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "tar",
- "tempfile",
- "tokio",
- "urlencoding",
- "winsafe",
- "zip",
-]
-
-[[package]]
-name = "fnagent-web"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "axum",
- "base64 0.22.1",
- "log",
- "fnagent-account",
- "fnagent-aggregator",
- "fnagent-app",
- "fnagent-assets",
- "fnagent-config",
- "fnagent-core",
- "fnagent-maa",
- "fnagent-notification",
- "fnagent-platform",
- "fnagent-storage",
- "fnagent-telemetry",
- "fnagent-update",
- "rand 0.8.5",
- "reqwest 0.12.28",
- "rust-embed",
- "serde",
- "serde_json",
- "sha2",
- "subtle",
- "sysinfo",
- "tempfile",
- "tokio",
- "tower",
- "tower-http 0.5.2",
- "windows 0.61.3",
-]
-
-[[package]]
 name = "mac"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3554,80 +3628,6 @@ dependencies = [
  "serde",
  "thiserror 2.0.17",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "fncore"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "base64 0.22.1",
- "chrono",
- "gdk",
- "gdkwayland-sys",
- "gtk",
- "log",
- "fnagent-account",
- "fnagent-aggregator",
- "fnagent-app",
- "fnagent-assets",
- "fnagent-config",
- "fnagent-core",
- "fnagent-game-time",
- "fnagent-island",
- "fnagent-maa",
- "fnagent-notification",
- "fnagent-platform",
- "fnagent-routes",
- "fnagent-storage",
- "fnagent-telemetry",
- "fnagent-update",
- "fnagent-web",
- "qrcode",
- "reqwest 0.12.28",
- "semver",
- "serde",
- "serde_json",
- "sha2",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
- "tauri-plugin-global-shortcut",
- "tauri-plugin-http",
- "tauri-plugin-log",
- "tauri-plugin-opener",
- "tauri-plugin-process",
- "tempfile",
- "tokio",
- "wayland-client",
- "wayland-protocols",
- "wayland-protocols-plasma",
- "webview2-com",
- "windows 0.61.3",
-  "windows-version",
-  "winreg 0.55.0",
-  "winsafe",
-]
-
-[[package]]
-name = "fncore-lib"
-version = "2.7.1-fnagent.36"
-dependencies = [
- "chrono",
- "fnagent-aggregator",
- "fnagent-app",
- "fnagent-config",
- "fnagent-core",
- "fnagent-maa",
- "fnagent-platform",
- "fnagent-storage",
- "fnagent-telemetry",
- "fnagent-web",
- "log",
- "serde_json",
- "tempfile",
- "tokio",
 ]
 
 [[package]]
