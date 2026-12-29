@@ -20,7 +20,7 @@ export function buildAiAssistantPaths(
   const root = isPosix
     ? basePath.replace(/\/+$/, '')
     : basePath.replace(/[\\/]+$/, '').replace(/\//g, '\\');
-  const python = isPosix ? `${root}/python/bin/python3` : `${root}\\python\\python.exe`;
+  const python = isPosix ? `${root}/runtime/bin/python3` : `${root}\\runtime\\bin\\fnagent.exe`;
   const skillPath = isPosix
     ? `${root}/ai/skills/fnagent-setup`
     : `${root}\\ai\\skills\\fnagent-setup`;

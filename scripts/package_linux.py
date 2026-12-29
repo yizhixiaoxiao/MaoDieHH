@@ -87,9 +87,9 @@ def find_managed_python_home(python_version: str) -> Path:
 
 
 def stage_standalone_python(python_home: Path, output: Path, python_version: str) -> Path:
-    """Copy a relocatable standalone CPython tree into output/python."""
+    """Copy a relocatable standalone CPython tree into output/runtime."""
     py_major_minor = ".".join(python_version.split(".")[:2])
-    dest = output / "python"
+    dest = output / "runtime"
     stdlib_rel = Path("lib") / f"python{py_major_minor}"
 
     def ignore_python_entries(directory: str, names: list[str]) -> list[str]:
@@ -145,7 +145,7 @@ def stage_standalone_python(python_home: Path, output: Path, python_version: str
 def verify_linux_runtime(runtime_dir: Path, *, check_agent: bool = True) -> None:
     """Verify bundled Python, native dependencies, MaaFramework resources, and agent imports."""
     runtime_dir = runtime_dir.resolve()
-    python_exec = runtime_dir / "python/bin/python3"
+    python_exec = runtime_dir / "runtime/bin/python3"
     if not python_exec.exists():
         raise FileNotFoundError(f"Bundled Python not found: {python_exec}")
 
@@ -268,7 +268,7 @@ def verify_tarball_relocatable(archive_path: Path) -> None:
         if not os.access(launcher, os.X_OK):
             raise RuntimeError("Tarball FieldNotes.sh launcher is not executable")
         validate_internal_symlinks(dest / "maafw")
-        validate_internal_symlinks(dest / "python")
+        validate_internal_symlinks(dest / "runtime")
         verify_linux_runtime(dest, check_agent=False)
         ldd = shutil.which("ldd")
         if ldd:
@@ -300,7 +300,7 @@ def prepare_linux_runtime(
     stage_standalone_python(resolved_python_home, output, py_ver)
 
     py_major_minor = ".".join(py_ver.split(".")[:2])
-    site_packages = output / "python" / "lib" / f"python{py_major_minor}" / "site-packages"
+    site_packages = output / "runtime" / "lib" / f"python{py_major_minor}" / "site-packages"
     release.install_locked_wheels(site_packages, py_ver, "x86_64-unknown-linux-gnu")
     release.stage_maafw_from_wheels(site_packages, output, maafw_ver)
     validate_internal_symlinks(output / "maafw")

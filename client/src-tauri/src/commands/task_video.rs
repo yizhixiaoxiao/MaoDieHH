@@ -439,7 +439,7 @@ fn preview_closed(handle: &AppHandle, id: u64) {
 fn spawn_encoder(app: &Path, language: &str) -> io::Result<Child> {
     super::recording_files::ensure_directory(app)?;
     let python =
-        fnagent_maa::resolve_agent_exec_path("./python/python.exe", &app.to_string_lossy());
+        fnagent_maa::resolve_agent_exec_path("./runtime/bin/fnagent.exe", &app.to_string_lossy());
     let mut command = Command::new(python);
     #[cfg(windows)]
     {

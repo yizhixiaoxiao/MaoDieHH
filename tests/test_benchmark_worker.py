@@ -262,12 +262,12 @@ class BenchmarkWorkerModelTests(unittest.TestCase):
             self.assertNotIn(str(root), redacted)
             self.assertIn("./resource/model/demo.onnx", redacted)
             outside = worker._redact_paths(
-                "failed at 'C:/Program Files/Python/python.exe' or /home/user/model.onnx",
+                "failed at 'C:/Program Files/Python/fnagent.exe' or /home/user/model.onnx",
                 root,
             )
             self.assertNotIn("Program Files", outside)
             self.assertNotIn("/home/user", outside)
-            self.assertNotIn("python.exe", outside)
+            self.assertNotIn("fnagent.exe", outside)
             self.assertIn("<path>", outside)
             # Single quotes inside a Windows path and CJK text before a POSIX path.
             quoted = worker._redact_paths(

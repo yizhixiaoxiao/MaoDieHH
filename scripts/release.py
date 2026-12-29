@@ -363,10 +363,11 @@ def prepare(output: Path, *, verify: bool = True, clean: bool = False) -> Path:
     }
     with zipfile.ZipFile(download(python_archive)) as archive:
         for member in archive.infolist():
-            extract_member(archive, member, output / "python", member.filename)
-    (output / f"python/python{py_tag}._pth").write_text(
+            relative = "fnagent.exe" if member.filename.lower().endswith(".exe") else member.filename
+            extract_member(archive, member, output / "runtime/bin", relative)
+    (output / f"runtime/bin/python{py_tag}._pth").write_text(
         f"python{py_tag}.zip\n.\nLib/site-packages\nimport site\n", encoding="utf-8")
-    site_packages = output / "python/Lib/site-packages"
+    site_packages = output / "runtime/bin/Lib/site-packages"
     install_locked_wheels(site_packages, py_ver, "x86_64-pc-windows-msvc")
     stage_maafw_from_wheels(site_packages, output, maafw_ver)
     copy_runtime_assets(output)
@@ -400,7 +401,7 @@ print('Runtime verified: native imports, OCR and pipeline resource loading.')
               "print('Agent imports and action/recognition registrations verified.')"]
     # Resource/client and agent/server bindings require separate native library contexts.
     for code in checks:
-        result = subprocess.run([str(output / "python/python.exe"), "-B", "-c", code],
+        result = subprocess.run([str(output / "runtime/bin/fnagent.exe"), "-B", "-c", code],
                                 cwd=output, env=env, timeout=180)
         if result.returncode:
             raise RuntimeError(f"Runtime verification failed with exit code {result.returncode}; see output above")
@@ -795,6 +796,10 @@ def package(executable: Path, *, client_cache: Path | None = None, save_cache: P
         stage = prepare(stage, verify=False)
         shutil.copy2(executable, stage / "FieldNotes.exe")
         shutil.copy2(executable.with_name("fnagentd.exe"), stage / "fnagentd.exe")
+        for host_artifact in ("fncore.dll", "fnhost.dll", "injector.exe"):
+            candidate = executable.with_name(host_artifact)
+            if candidate.is_file():
+                shutil.copy2(candidate, stage / host_artifact)
         if cached_licenses is not None:
             shutil.copytree(cached_licenses, stage / "licenses/dependencies", dirs_exist_ok=True)
             print(f"Reused verified prebuilt desktop client cache: {client_cache}", flush=True)

@@ -164,7 +164,7 @@ fn run(
         FAILED
     })?;
     let python =
-        fnagent_maa::resolve_agent_exec_path("./python/python.exe", &root.to_string_lossy());
+        fnagent_maa::resolve_agent_exec_path("./runtime/bin/fnagent.exe", &root.to_string_lossy());
     let mut command = Command::new(&python);
     // A source checkout uses the Maa wheel's own binaries, a package uses maafw/.
     let binaries = root.join("maafw");

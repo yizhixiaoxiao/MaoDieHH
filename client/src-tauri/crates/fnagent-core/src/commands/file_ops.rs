@@ -823,8 +823,8 @@ fn has_incremental_patch_manifest(exe_dir: &Path) -> bool {
 
 /// 检查内置 Python 目录里是否真的带了版本化的解释器 DLL（如 `python312.dll`）。
 ///
-/// 只有 `python.exe` 而没有解释器 DLL，是「解压不完整 / 被安全软件隔离」的典型半残状态：
-/// 此时 `python.exe` 会被 `CreateProcess` 成功创建，但随即以 `0xC0000135` 退出且零输出，
+/// 只有 `fnagent.exe` 而没有解释器 DLL，是「解压不完整 / 被安全软件隔离」的典型半残状态：
+/// 此时 `fnagent.exe` 会被 `CreateProcess` 成功创建，但随即以 `0xC0000135` 退出且零输出，
 /// 任务只会永久卡在 Agent 连接阶段，所以必须在这里提前判定。
 #[cfg(windows)]
 fn has_python_interpreter_dll(python_dir: &Path) -> bool {
@@ -864,8 +864,8 @@ fn check_install_integrity(exe_dir: &Path) -> Option<&'static str> {
     let library = maa_library_filename();
     let has_maafw =
         exe_dir.join("maafw").join(library).is_file() || exe_dir.join(library).is_file();
-    let python_dir = exe_dir.join("python");
-    let has_python = python_dir.join("python.exe").is_file();
+    let python_dir = exe_dir.join("runtime/bin");
+    let has_python = python_dir.join("fnagent.exe").is_file();
     let runtime_missing = !has_maafw || !has_python || !has_python_interpreter_dll(&python_dir);
 
     if has_patch && runtime_missing {
@@ -1663,7 +1663,7 @@ mod install_integrity_tests {
         let dir = make_temp_dir("incomplete");
         fs::create_dir_all(dir.join("maafw")).unwrap();
         fs::write(dir.join("maafw").join("MaaFramework.dll"), b"").unwrap();
-        // Missing python/python.exe
+        // Missing runtime/bin/fnagent.exe
         assert_eq!(check_install_integrity(&dir), Some("incomplete"));
         let _ = fs::remove_dir_all(&dir);
     }
@@ -1673,14 +1673,14 @@ mod install_integrity_tests {
     fn detects_python_launcher_without_interpreter_dll() {
         let dir = make_temp_dir("no_interpreter_dll");
         fs::create_dir_all(dir.join("maafw")).unwrap();
-        fs::create_dir_all(dir.join("python")).unwrap();
+        fs::create_dir_all(dir.join("runtime/bin")).unwrap();
         fs::write(dir.join("maafw").join("MaaFramework.dll"), b"").unwrap();
-        fs::write(dir.join("python").join("python.exe"), b"").unwrap();
-        // 只有转发层 python3.dll，没有 python312.dll：python.exe 会被创建成功但立刻退出。
-        fs::write(dir.join("python").join("python3.dll"), b"").unwrap();
+        fs::write(dir.join("runtime/bin").join("fnagent.exe"), b"").unwrap();
+        // 只有转发层 python3.dll，没有 python312.dll：fnagent.exe 会被创建成功但立刻退出。
+        fs::write(dir.join("runtime/bin").join("python3.dll"), b"").unwrap();
         assert_eq!(check_install_integrity(&dir), Some("incomplete"));
 
-        fs::write(dir.join("python").join("python312.dll"), b"").unwrap();
+        fs::write(dir.join("runtime/bin").join("python312.dll"), b"").unwrap();
         assert_eq!(check_install_integrity(&dir), None);
         let _ = fs::remove_dir_all(&dir);
     }
@@ -1690,10 +1690,10 @@ mod install_integrity_tests {
     fn detects_patch_overlay_and_healthy_install() {
         let dir = make_temp_dir("healthy");
         fs::create_dir_all(dir.join("maafw")).unwrap();
-        fs::create_dir_all(dir.join("python")).unwrap();
+        fs::create_dir_all(dir.join("runtime/bin")).unwrap();
         fs::write(dir.join("maafw").join("MaaFramework.dll"), b"").unwrap();
-        fs::write(dir.join("python").join("python.exe"), b"").unwrap();
-        fs::write(dir.join("python").join("python312.dll"), b"").unwrap();
+        fs::write(dir.join("runtime/bin").join("fnagent.exe"), b"").unwrap();
+        fs::write(dir.join("runtime/bin").join("python312.dll"), b"").unwrap();
         assert_eq!(check_install_integrity(&dir), None);
 
         fs::write(

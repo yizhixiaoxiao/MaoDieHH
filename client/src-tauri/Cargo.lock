@@ -3605,9 +3605,29 @@ dependencies = [
  "wayland-protocols-plasma",
  "webview2-com",
  "windows 0.61.3",
- "windows-version",
- "winreg 0.55.0",
- "winsafe",
+  "windows-version",
+  "winreg 0.55.0",
+  "winsafe",
+]
+
+[[package]]
+name = "fncore-lib"
+version = "2.7.1-fnagent.36"
+dependencies = [
+ "chrono",
+ "fnagent-aggregator",
+ "fnagent-app",
+ "fnagent-config",
+ "fnagent-core",
+ "fnagent-maa",
+ "fnagent-platform",
+ "fnagent-storage",
+ "fnagent-telemetry",
+ "fnagent-web",
+ "log",
+ "serde_json",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]

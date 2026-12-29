@@ -23,7 +23,7 @@ class InstallerPackagingTests(unittest.TestCase):
         stage = root / "stage"
         stage.mkdir()
         for name, content in {"FieldNotes.exe": b"MZ-runtime", "interface.json": b'{"version":"0.2.2"}',
-                              "python/python.exe": b"runtime", "python/module.py": b"pass", "python/__pycache__/bad.pyc": b"bad",
+                              "runtime/bin/fnagent.exe": b"runtime", "runtime/bin/module.py": b"pass", "runtime/bin/__pycache__/bad.pyc": b"bad",
                               "debug/old.log": b"bad", "cache/image.png": b"bad", "config/user.json": b"bad",
                               "logs/old.log": b"bad", "debug_exports/bundle.zip": b"bad", "screenshots/shot.png": b"bad",
                               "assets/user.png": b"bad", "exports/report.zip": b"bad", "client.pdb": b"bad"}.items():
@@ -52,8 +52,7 @@ class InstallerPackagingTests(unittest.TestCase):
         self.assertEqual(safe_directory.count('${GetRoot} "$0" $1'), 1)
         self.assertIn('OpenProcess(i 0x1000', text)
         self.assertIn('QueryFullProcessImageNameW', text)
-        self.assertIn('python.exe', text)
-        self.assertIn('pythonw.exe', text)
+        self.assertIn('fnagent.exe', text)
         self.assertIn('static file whitelist', text)
         self.assertNotRegex(text, r'(?m)^\s*GetFullPathName\s')
         self.assertIn('!insertmacro DefineNormalizePath ""', text)
@@ -118,15 +117,15 @@ class InstallerPackagingTests(unittest.TestCase):
                 self.assertIn('File "/oname=interface.json"', root_block)
                 self.assertEqual(install.count('SetOutPath "$INSTDIR"'), 1)
                 self.assertEqual(install.count('SetOutPath "$INSTDIR\\ai"'), 1)
-                self.assertEqual(install.count('SetOutPath "$INSTDIR\\python"'), 1)
+                self.assertEqual(install.count('SetOutPath "$INSTDIR\\runtime"'), 1)
                 self.assertEqual(install.count('SetOutPath '), 3)
                 self.assertEqual(install.count('IfErrors upgrade_rollback_abort'), 3)
-                self.assertIn('Delete "$INSTDIR\\python\\python.exe"', uninstall)
-                self.assertIn('RMDir "$INSTDIR\\python"', uninstall)
+                self.assertIn('Delete "$INSTDIR\\runtime\\bin\\fnagent.exe"', uninstall)
+                self.assertIn('RMDir "$INSTDIR\\runtime"', uninstall)
                 self.assertNotIn('RMDir /r', uninstall)
                 stash = Path(definitions["STASH_MANAGED_ENTRIES"]).read_text(encoding="utf-8-sig")
                 restore = Path(definitions["RESTORE_MANAGED_ENTRIES"]).read_text(encoding="utf-8-sig")
-                expected_entries = ("ai", "python", "FieldNotes.exe", "interface.json")
+                expected_entries = ("ai", "runtime", "FieldNotes.exe", "interface.json")
                 self.assertEqual(
                     stash.strip(),
                     "\n".join(f'Push "{name}"\nCall StashManagedEntry' for name in expected_entries),
@@ -271,8 +270,8 @@ class InstallerPackagingTests(unittest.TestCase):
             stage.mkdir()
             (stage / "FieldNotes.exe").write_bytes(b"MZ-fixture")
             (stage / "interface.json").write_text('{"version":"0.2.2"}', encoding="utf-8")
-            (stage / "python").mkdir()
-            (stage / "python" / "python.exe").write_bytes(b"MZ-python-fixture")
+            (stage / "runtime" / "bin").mkdir(parents=True)
+            (stage / "runtime" / "bin" / "fnagent.exe").write_bytes(b"MZ-agent-fixture")
             output = root / "artifacts" / "FieldNotes-setup.exe"
 
             result = release.build_installer(stage, "0.2.2", output)

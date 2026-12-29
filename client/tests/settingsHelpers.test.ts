@@ -46,24 +46,24 @@ describe('buildAiAssistantPaths (Issue #209)', () => {
   it('generates Windows paths for Windows basePath', () => {
     const res = buildAiAssistantPaths('D:/Apps/FieldNotes/', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)');
     expect(res.isPosix).toBe(false);
-    expect(res.python).toBe('D:\\Apps\\FieldNotes\\python\\python.exe');
+    expect(res.python).toBe('D:\\Apps\\FieldNotes\\runtime\\bin\\fnagent.exe');
     expect(res.skillPath).toBe('D:\\Apps\\FieldNotes\\ai\\skills\\fnagent-setup');
   });
 
   it('generates POSIX paths for Linux basePath', () => {
     const res = buildAiAssistantPaths('/home/user/FieldNotes/', 'Mozilla/5.0 (X11; Linux x86_64)');
     expect(res.isPosix).toBe(true);
-    expect(res.python).toBe('/home/user/FieldNotes/python/bin/python3');
+    expect(res.python).toBe('/home/user/FieldNotes/runtime/bin/python3');
     expect(res.skillPath).toBe('/home/user/FieldNotes/ai/skills/fnagent-setup');
   });
 
   it('preserves valid backslashes in POSIX directory names', () => {
     const res = buildAiAssistantPaths('/home/u/Maa\\Petit/', 'Mozilla/5.0 (X11; Linux x86_64)');
     expect(res.isPosix).toBe(true);
-    expect(res.python).toBe('/home/u/Maa\\Petit/python/bin/python3');
+    expect(res.python).toBe('/home/u/Field\\Notes/runtime/bin/python3');
     expect(res.skillPath).toBe('/home/u/Maa\\Petit/ai/skills/fnagent-setup');
 
     const trailing = buildAiAssistantPaths('/home/u/dir\\', 'Mozilla/5.0 (X11; Linux x86_64)');
-    expect(trailing.python).toBe('/home/u/dir\\/python/bin/python3');
+    expect(trailing.python).toBe('/home/u/dir\\/runtime/bin/python3');
   });
 });

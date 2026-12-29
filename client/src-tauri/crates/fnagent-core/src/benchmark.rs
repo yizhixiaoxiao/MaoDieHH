@@ -264,7 +264,7 @@ fn run_blocking(request: ResolvedRequest) -> Result<Value, BenchmarkError> {
         ));
     }
     let python =
-        fnagent_maa::resolve_agent_exec_path("./python/python.exe", &root.to_string_lossy());
+        fnagent_maa::resolve_agent_exec_path("./runtime/bin/fnagent.exe", &root.to_string_lossy());
     if !python_command_is_usable(&python) {
         log::warn!("[benchmark] 找不到 Python 解释器: {}", python.display());
         return Err(BenchmarkError::Execution(

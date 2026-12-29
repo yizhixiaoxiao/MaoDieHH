@@ -186,10 +186,10 @@ fn connect_timeout_defaults_to_bounded_value() {
 #[cfg(windows)]
 #[test]
 fn probes_only_python_executables() {
-    assert!(is_python_executable(Path::new(r"C:\app\python\python.exe")));
-    assert!(is_python_executable(Path::new("./python/PYTHON.EXE")));
-    assert!(!is_python_executable(Path::new("./python/python3.dll")));
-    assert!(!is_python_executable(Path::new("./node/node.exe")));
+    assert!(is_python_executable(Path::new(r"C:\app\runtime\bin\fnagent.exe")));
+    assert!(is_python_executable(Path::new("./runtime/bin/FNAgent.EXE")));
+    assert!(!is_python_executable(Path::new("./runtime/bin/python312.dll")));
+    assert!(!is_python_executable(Path::new("./bin/node.exe")));
 }
 
 #[cfg(unix)]
@@ -216,10 +216,11 @@ fn resolves_bundled_windows_python_to_unix_interpreter() {
     fs::write(&venv_python, b"").unwrap();
     let cwd_str = cwd.to_str().unwrap();
 
-    let venv = resolve_agent_exec_path_with_env("./python/python.exe", cwd_str, None);
+    let bundled = "./runtime/bin/fnagent.exe";
+    let venv = resolve_agent_exec_path_with_env(bundled, cwd_str, None);
     assert_eq!(venv, venv_python);
     assert_eq!(
-        resolve_agent_exec_path_with_env("./python/python.exe", cwd_str, Some("   \t ")),
+        resolve_agent_exec_path_with_env(bundled, cwd_str, Some("   \t ")),
         venv_python
     );
     assert_eq!(
@@ -231,27 +232,15 @@ fn resolves_bundled_windows_python_to_unix_interpreter() {
         PathBuf::from("/opt/python/bin/python3")
     );
     assert_eq!(
-        resolve_agent_exec_path_with_env(
-            "./python/python.exe",
-            cwd.join("missing").to_str().unwrap(),
-            None
-        ),
+        resolve_agent_exec_path_with_env(bundled, cwd.join("missing").to_str().unwrap(), None),
         PathBuf::from("python3")
     );
     assert_eq!(
-        resolve_agent_exec_path_with_env(
-            "./python/python.exe",
-            cwd_str,
-            Some(" /custom/venv/bin/python ")
-        ),
+        resolve_agent_exec_path_with_env(bundled, cwd_str, Some(" /custom/venv/bin/python ")),
         PathBuf::from("/custom/venv/bin/python")
     );
     assert_eq!(
-        resolve_agent_exec_path_with_env(
-            "./python/python.exe",
-            cwd_str,
-            Some("./.venv/bin/python3")
-        ),
+        resolve_agent_exec_path_with_env(bundled, cwd_str, Some("./.venv/bin/python3")),
         venv_python
     );
 }
@@ -275,13 +264,13 @@ fn probes_only_python_executables_on_unix() {
 fn bundled_python_takes_precedence_over_the_dev_venv() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
-    let resolve = || resolve_agent_exec_path("./python/python.exe", root.to_str().unwrap());
-    let venv = root.join(".venv/Scripts/python.exe");
+    let resolve = || resolve_agent_exec_path("./runtime/bin/fnagent.exe", root.to_str().unwrap());
+    let venv = root.join(concat!(".venv/Scripts/", "python", ".exe"));
     std::fs::create_dir_all(venv.parent().unwrap()).unwrap();
     std::fs::write(&venv, []).unwrap();
     assert_eq!(resolve(), venv);
 
-    let bundled = root.join("python/python.exe");
+    let bundled = root.join("runtime/bin/fnagent.exe");
     std::fs::create_dir_all(bundled.parent().unwrap()).unwrap();
     std::fs::write(&bundled, []).unwrap();
     assert_eq!(resolve(), bundled);

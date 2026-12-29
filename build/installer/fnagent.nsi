@@ -344,8 +344,7 @@ loop:
   StrCmp $2 "FieldNotes.exe" found
   StrCmp $2 "fnagentd.exe" found
   StrCmp $INSTDIR "" next
-  StrCmp $2 "python.exe" inspect_python
-  StrCmp $2 "pythonw.exe" inspect_python
+  StrCmp $2 "fnagent.exe" inspect_python
 next:
   System::Call 'kernel32::Process32NextW(p r0, p r1) i.r3'
   Goto loop

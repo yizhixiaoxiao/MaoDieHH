@@ -214,7 +214,7 @@ pub(super) async fn launch_game(
             .ok()
             .and_then(|agents| agents.into_iter().next().map(|a| a.child_exec))
             .filter(|s| !s.trim().is_empty())
-            .unwrap_or_else(|| "./python/python.exe".to_owned());
+            .unwrap_or_else(|| "./runtime/bin/fnagent.exe".to_owned());
         (
             exec,
             vec!["-m".to_owned(), "fnagent.agent.start_game".to_owned()],

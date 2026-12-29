@@ -35,7 +35,7 @@ const testInterface: ProjectInterface = {
   ],
   resource: [{ name: 'default', path: ['./resource'] }],
   agent: {
-    child_exec: './python/python.exe',
+    child_exec: './runtime/bin/fnagent.exe',
     child_args: ['-u', '-m', 'fnagent.agent'],
   },
   task: [
@@ -123,7 +123,7 @@ describe('startGameTask helpers & legacy migration', () => {
       },
       testInterface,
     );
-    expect(cmd.program).toBe('./python/python.exe');
+    expect(cmd.program).toBe('./runtime/bin/fnagent.exe');
     expect(cmd.timeout).toBe(240);
     expect(cmd.args.slice(0, 2)).toEqual(['-m', 'fnagent.agent.start_game']);
     expect(JSON.parse(cmd.args[2])).toEqual({

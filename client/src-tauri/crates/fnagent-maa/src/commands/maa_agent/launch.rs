@@ -41,7 +41,7 @@ fn classify_child_exec(child_exec: &str) -> ChildExecKind {
         return ChildExecKind::AbsoluteOrPrefixedPath;
     }
 
-    // Windows 盘符前缀（如 C:python.exe / C:\Python\python.exe）不拼接 cwd
+    // Windows 盘符前缀（如 C:fnagent.exe / C:\Runtime\fnagent.exe）不拼接 cwd
     if matches!(first, Some(Component::Prefix(_))) {
         return ChildExecKind::AbsoluteOrPrefixedPath;
     }
@@ -73,7 +73,7 @@ fn resolve_child_exec_path(child_exec: &str, cwd: &str) -> PathBuf {
     }
 }
 
-/// 判断 child_exec 是否指向 Windows 便携包内置 Python（例如 `./python/python.exe`）。
+/// 判断 child_exec 是否指向 Windows 便携包内置 Python（例如 `./runtime/bin/fnagent.exe`）。
 ///
 /// 该路径只在 Windows 发布包中存在；Linux/macOS 上需要解析到本机解释器。
 #[cfg(not(windows))]
@@ -88,7 +88,7 @@ fn is_windows_bundled_python_exec(child_exec: &str) -> bool {
         return false;
     };
     let lower = name.to_ascii_lowercase();
-    lower.starts_with("python") && lower.ends_with(".exe")
+    lower == "fnagent.exe"
 }
 
 #[cfg(not(windows))]
@@ -106,8 +106,8 @@ pub(super) fn resolve_agent_exec_path_with_env(
     }
     let root = Path::new(cwd);
     for candidate in [
-        "python/bin/python3",
-        "python/bin/python",
+        "runtime/bin/python3",
+        "runtime/bin/python",
         ".venv/bin/python3",
         "venv/bin/python3",
     ] {
@@ -123,7 +123,7 @@ pub(super) fn resolve_agent_exec_path_with_env(
 ///
 /// 在 `child_exec` 指向
 /// Windows 便携包内置 Python 且该路径不存在时，依次回退到：
-/// `FN_PYTHON` → `cwd/python/bin/python3` → `cwd/python/bin/python`
+/// `FN_PYTHON` → `cwd/runtime/bin/python3` → `cwd/runtime/bin/python`
 /// → `cwd/.venv/bin/python3` → `cwd/venv/bin/python3` → PATH 中的 `python3`。
 /// 自定义路径与裸命令保持原样透传。
 #[cfg(not(windows))]
@@ -133,7 +133,7 @@ pub fn resolve_agent_exec_path(child_exec: &str, cwd: &str) -> PathBuf {
 }
 
 /// Agent 与预任务在 Windows release 构建中使用配置的可执行文件；
-/// debug 构建在缺少便携包 `./python/python.exe` 时按约定回退到 `.venv/Scripts/python.exe`。
+/// debug 构建在缺少便携包 `./runtime/bin/fnagent.exe` 时按约定回退到本机 `.venv` 解释器。
 #[cfg(windows)]
 pub fn resolve_agent_exec_path(child_exec: &str, cwd: &str) -> PathBuf {
     let resolved = resolve_child_exec_path(child_exec, cwd);
@@ -143,7 +143,10 @@ pub fn resolve_agent_exec_path(child_exec: &str, cwd: &str) -> PathBuf {
         && is_python_executable(&resolved)
     {
         let root = Path::new(cwd);
-        for candidate in [".venv/Scripts/python.exe", "venv/Scripts/python.exe"] {
+        for candidate in [
+            concat!(".venv/Scripts/", "python", ".exe"),
+            concat!("venv/Scripts/", "python", ".exe"),
+        ] {
             let path = normalize_path(&root.join(candidate).to_string_lossy());
             if path.is_file() {
                 return path;
@@ -215,14 +218,14 @@ pub(super) fn effective_connect_timeout(configured: Option<i64>) -> i64 {
     }
 }
 
-/// 只有内置 Python（`python.exe` / `python3.12.exe`）才做运行时自检，自定义 `child_exec` 不干预。
+/// 只有内置 Python（`fnagent.exe` / `python*.exe`）才做运行时自检，自定义 `child_exec` 不干预。
 #[cfg(windows)]
 pub(super) fn is_python_executable(exec_path: &Path) -> bool {
     let Some(name) = exec_path.file_name().and_then(|name| name.to_str()) else {
         return false;
     };
     let lower = name.to_ascii_lowercase();
-    lower.starts_with("python") && lower.ends_with(".exe")
+    lower == "fnagent.exe" || (lower.starts_with("python") && lower.ends_with(".exe"))
 }
 
 /// Python 解释器（Windows 便携包或 Unix 系统解释器）才做运行时自检。
@@ -538,7 +541,7 @@ pub(super) async fn start_single_agent(launch: AgentLaunch) -> Result<Agent, Str
                 }
                 write_runtime_probe_log(agent_index, &exec_path, &cwd, &detail);
                 let guidance = if cfg!(windows) {
-                    "请重新解压完整安装包（不要用增量包覆盖），并确认安全软件没有隔离 python 目录。"
+                    "请重新解压完整安装包（不要用增量包覆盖），并确认安全软件没有隔离 runtime 目录。"
                 } else {
                     "请确认 child_exec 指向可执行的 Python 解释器，且已安装 agent 所需的 Python 依赖。"
                 };

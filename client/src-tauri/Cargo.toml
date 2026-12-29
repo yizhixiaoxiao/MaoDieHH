@@ -7,6 +7,7 @@ members = [
     "crates/fnagent-aggregator",
     "crates/fnagent-config",
     "crates/fnagent-core",
+    "crates/fncore-lib",
     "crates/fnagent-daemon",
     "crates/fnagent-game-time",
     "crates/fnagent-island",
@@ -31,6 +32,7 @@ fnagent-account = { path = "crates/fnagent-account" }
 fnagent-aggregator = { path = "crates/fnagent-aggregator" }
 fnagent-config = { path = "crates/fnagent-config" }
 fnagent-core = { path = "crates/fnagent-core" }
+fncore-lib = { path = "crates/fncore-lib" }
 fnagent-credentials = { path = "crates/system/credentials" }
 fnagent-hdr = { path = "crates/system/hdr" }
 fnagent-game-time = { path = "crates/fnagent-game-time" }
@@ -75,7 +77,7 @@ version = "2.7.1-fnagent.36"
 [package]
 name = "fncore"
 version.workspace = true
-description = "FieldNotes desktop client for Petit Planet automation, based on FN"
+description = "FieldNotes desktop client, based on FN"
 authors = ["FieldNotes contributors"]
 edition = "2021"
 

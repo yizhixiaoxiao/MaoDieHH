@@ -306,7 +306,7 @@ mod tests {
     fn http_agent_configs_rejects_arbitrary_exec_and_allows_interface_agent() {
         let pi = serde_json::json!({
             "agent": {
-                "child_exec": "./python/python.exe",
+                "child_exec": "./runtime/bin/fnagent.exe",
                 "child_args": ["-u", "-m", "fnagent.agent"]
             }
         });
@@ -317,7 +317,7 @@ mod tests {
             .is_none());
 
         let legitimate = AgentConfig {
-            child_exec: "./python/python.exe".to_string(),
+            child_exec: "./runtime/bin/fnagent.exe".to_string(),
             child_args: Some(vec![
                 "-u".to_string(),
                 "-m".to_string(),
@@ -330,7 +330,7 @@ mod tests {
             .expect("interface agent should be allowed")
             .expect("should return trusted agent");
         assert_eq!(resolved.len(), 1);
-        assert_eq!(resolved[0].child_exec, "./python/python.exe");
+        assert_eq!(resolved[0].child_exec, "./runtime/bin/fnagent.exe");
 
         let malicious_exec = AgentConfig {
             child_exec: "cmd.exe".to_string(),
@@ -341,7 +341,7 @@ mod tests {
         assert!(resolve_agents(Some(vec![malicious_exec]), pi.get("agent")).is_err());
 
         let tampered_args = AgentConfig {
-            child_exec: "./python/python.exe".to_string(),
+            child_exec: "./runtime/bin/fnagent.exe".to_string(),
             child_args: Some(vec![
                 "-c".to_string(),
                 "import os; os.system('calc')".to_string(),

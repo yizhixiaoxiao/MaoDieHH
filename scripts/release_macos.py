@@ -75,7 +75,7 @@ def patch_opencv(path):
         raise ValueError(f"Unexpected pinned OpenCV capture symbols: {count}")
     path.write_bytes(data.replace(original, replacement))
     sign(path)
-    return {"file": "python/lib/python3.12/site-packages/cv2/cv2.abi3.so",
+    return {"file": "runtime/lib/python3.12/site-packages/cv2/cv2.abi3.so",
             "change": "CaptureDelegate -> MPCaptureHelper", "occurrences": count,
             "original_sha256": hashlib.sha256(data).hexdigest(), "sha256": release.sha256(path)}
 
@@ -109,7 +109,8 @@ def prepare(output):
     output = release.build_output(output)
     with tarfile.open(release.download(lock["python"]), "r:gz") as archive:
         archive.extractall(output, filter="data")
-    site = output/"python/lib/python3.12/site-packages"
+    (output/"python").replace(output/"runtime")
+    site = output/"runtime/lib/python3.12/site-packages"
     site.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(release.download(lock["maafw"])) as archive:
         for member in archive.infolist():
@@ -140,7 +141,7 @@ def prepare(output):
     for name in ("interface.json", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"):
         shutil.copy2(ROOT/name, output/name)
     interface = release.read_json(output/"interface.json")
-    interface["agent"]["child_exec"] = "./python/bin/python3"
+    interface["agent"]["child_exec"] = "./runtime/bin/python3"
     (output/"interface.json").write_text(json.dumps(interface, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
     shutil.copytree(ROOT/"docs", output/"docs", ignore=release.runtime_ignored, dirs_exist_ok=True)
     for name in ("README.md", "README.en.md"):
@@ -166,7 +167,7 @@ def integrity(runtime):
 
 def verify_runtime(runtime):
     runtime = runtime.resolve()
-    python = runtime/"python/bin/python3"
+    python = runtime/"runtime/bin/python3"
     lock = read_lock()
     checks = ["""
 import importlib.metadata, json, os, platform, sys
@@ -268,7 +269,7 @@ def package(runtime, executable, output, *, identity="-", notary_profile=None, s
         if is_macho(path):
             sign(path, identity, executable=path.name in {"FieldNotes", "python3.12"}, self_signed=self_signed)
     installed = resources/"runtime"
-    update_records(installed/"python/lib/python3.12/site-packages")
+    update_records(installed/"runtime/lib/python3.12/site-packages")
     manifest_path = installed/"runtime-manifest.json"
     manifest = release.read_json(manifest_path)
     for patch in manifest.get("patches", []):

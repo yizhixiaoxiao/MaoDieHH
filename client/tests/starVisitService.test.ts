@@ -123,7 +123,7 @@ function makeInterface(includeStarVisit = true): ProjectInterface {
       },
     ],
     resource: [{ name: 'default', label: 'Default', path: ['./resource'] }],
-    agent: { child_exec: './python/python.exe', child_args: ['-u', './agent/main.py'] },
+    agent: { child_exec: './runtime/bin/fnagent.exe', child_args: ['-u', './agent/main.py'] },
     global_option: ['GameDisplayProfile'],
     option: {
       GameDisplayProfile: {

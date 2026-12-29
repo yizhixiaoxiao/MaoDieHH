@@ -42,7 +42,7 @@ export function buildStartGameLaunchCommand(
   pi: ProjectInterface | null | undefined,
 ): { program: string; args: string[]; timeout: number } {
   const agent = Array.isArray(pi?.agent) ? pi?.agent[0] : pi?.agent;
-  const program = agent?.child_exec?.trim() || './python/python.exe';
+  const program = agent?.child_exec?.trim() || './runtime/bin/fnagent.exe';
   const programOpt = task.optionValues?.StartGameProgram;
   const path = programOpt?.type === 'input' ? (programOpt.values?.path ?? '') : '';
   const timeout = getStartGameTimeoutSeconds(task);
