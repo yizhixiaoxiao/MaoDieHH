@@ -9,6 +9,32 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# UIPI drops synthetic input from Medium to High integrity windows. Relaunch this
+# launcher elevated so icacls / SetNamedSecurityInfo can label injector, agent
+# and host as High before any of them is started.
+$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    $argParts = @()
+    foreach ($entry in $PSBoundParameters.GetEnumerator()) {
+        if ($entry.Value -is [switch]) {
+            if ($entry.Value.IsPresent) { $argParts += "-$($entry.Key)" }
+        } else {
+            $value = [string]$entry.Value
+            $argParts += "-$($entry.Key)"
+            if ($value -match '[\s"]') { $argParts += ('"' + ($value -replace '"', '\"') + '"') } else { $argParts += $value }
+        }
+    }
+    $argLine = $argParts -join ' '
+    $launchArgs = "-NoProfile -ExecutionPolicy Bypass -NoExit -File `"$PSCommandPath`" $argLine"
+    try {
+        Start-Process -FilePath 'powershell.exe' -Verb RunAs -ArgumentList $launchArgs -Wait
+        exit 0
+    } catch {
+        Write-Warning "Administrator permission is required to start the injector at High integrity: $($_.Exception.Message)"
+    }
+}
+
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $deployDir = $scriptDir
 $injector = Join-Path $deployDir 'injector.exe'
@@ -29,12 +55,41 @@ function Test-FnPort {
     } catch { return $false }
 }
 
+if (-not ('FnIntegrityLabel' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class FnIntegrityLabel {
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool ConvertStringSecurityDescriptorToSecurityDescriptor(string sddl, uint rev, out IntPtr psd, out uint size);
+    [DllImport("advapi32.dll", SetLastError = true)]
+    static extern bool GetSecurityDescriptorSacl(IntPtr psd, out bool present, out IntPtr sacl, out bool defaulted);
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern uint SetNamedSecurityInfoW(string name, int objectType, uint securityInfo, IntPtr sidOwner, IntPtr sidGroup, IntPtr dacl, IntPtr sacl);
+    [DllImport("kernel32.dll")]
+    static extern IntPtr LocalFree(IntPtr h);
+    public static bool SetHigh(string path) {
+        IntPtr sd; uint sz;
+        if (!ConvertStringSecurityDescriptorToSecurityDescriptor("S:(ML;;NW;;;HI)", 1, out sd, out sz)) return false;
+        try {
+            bool present, defaulted; IntPtr sacl;
+            if (!GetSecurityDescriptorSacl(sd, out present, out sacl, out defaulted)) return false;
+            return SetNamedSecurityInfoW(path, 1, 0x10, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, sacl) == 0;
+        } finally { LocalFree(sd); }
+    }
+}
+'@
+}
+
 function Set-HighIntegrity {
     param([string]$Path)
-    if ($Path -and (Test-Path -LiteralPath $Path)) {
-        try {
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) { return }
+    try {
+        if (-not [FnIntegrityLabel]::SetHigh($Path)) {
             & icacls.exe $Path /setintegritylevel High *> $null
-        } catch { }
+        }
+    } catch {
+        try { & icacls.exe $Path /setintegritylevel High *> $null } catch { }
     }
 }
 

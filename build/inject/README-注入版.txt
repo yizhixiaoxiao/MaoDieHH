@@ -19,11 +19,11 @@ debug\                    首次启动后生成的日志与诊断目录（可删
 
 使用方式（推荐）
 ----------------
-1. 双击 Start-MaoDieHH-Inject.bat（建议右键“以管理员身份运行”）。
+1. 双击 Start-MaoDieHH-Inject.bat；脚本会请求管理员权限（UAC 提示请点“是”），以便以高完整性级别启动注入器与宿主。
 2. 按提示输入/拖入一个 64 位（x64）宿主程序的完整路径，例如你平时运行的程序；
    如果该宿主已在运行，脚本会询问是否关闭后重新以注入方式启动。
-3. 脚本会自动将 injector.exe、runtime\bin\fnagent.exe 及宿主 exe 的完整性级别设为 High，
-   避免游戏以管理员权限运行时 Windows UIPI 拦截键鼠输入。
+3. 脚本会自动将 injector.exe、runtime\bin\fnagent.exe 及宿主 exe 的完整性级别设为 High（优先调用 Win32 SetNamedSecurityInfo，不依赖 icacls），
+  避免游戏以管理员权限运行时 Windows UIPI 拦截键鼠输入。
 4. 启动成功后控制台会显示 Web 面板地址（默认 http://127.0.0.1:18731/）和一次性配对码
    （10 分钟有效，已自动复制到剪贴板），用浏览器打开地址并输入配对码即可。
 5. 如果宿主已经在运行，也可以用附加模式：
@@ -33,8 +33,9 @@ debug\                    首次启动后生成的日志与诊断目录（可删
 常见问题
 --------
 - 注入仅支持 64 位（x64）宿主进程；32 位程序（例如 32 位 PotPlayer）无法注入。
-- 注入/键鼠控制需要足够权限：建议以管理员身份运行脚本；若宿主以高权限运行，
-  脚本会为相关可执行文件设置 High 完整性级别（icacls /setintegritylevel High）。
+- 注入/键鼠控制需要足够权限：直接双击脚本会自动请求管理员权限；若宿主以高权限运行，
+  脚本会为相关可执行文件设置 High 完整性级别（优先 SetNamedSecurityInfo，icacls 作为回退）。
+- 如果启动脚本窗口一闪而过，请改用 Start-MaoDieHH-Inject.bat（它会显示错误并暂停）。
 - 配对码写在 debug\fncore.log 中（搜索 "Web pairing code"），旧码用掉或过期后会自动生成新码。
 - 如果系统安全软件拦截 ./runtime/bin/fnagent.exe 等子进程，请允许其运行。
 - 端口冲突：默认 18731，同一时间只能运行一个实例；可关闭旧宿主后重试。
