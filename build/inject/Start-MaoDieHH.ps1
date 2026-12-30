@@ -4,6 +4,8 @@ param(
     [string]$HostExe = '',
     [switch]$Attach,
     [string]$ProcessName = '',
+    [switch]$UseLastHost,
+    [switch]$ChangeHost,
     [int]$Port = 18731,
     [int]$TimeoutSeconds = 30
 )
@@ -42,6 +44,33 @@ $hostDll = Join-Path $deployDir 'fnhost.dll'
 $agentExe = Join-Path $deployDir 'runtime\bin\fnagent.exe'
 $logPath = Join-Path $deployDir 'debug\fncore.log'
 $webUrl = "http://127.0.0.1:$Port/"
+$stateDir = Join-Path $env:LOCALAPPDATA 'MaoDieHH'
+$lastHostFile = Join-Path $stateDir 'last-inject-host.txt'
+
+function Get-LastHostPath {
+    if (-not (Test-Path -LiteralPath $lastHostFile -PathType Leaf)) { return '' }
+    try {
+        $raw = [IO.File]::ReadAllText($lastHostFile, [Text.Encoding]::UTF8)
+        $p = $raw.Trim().Trim('"', "'").Trim()
+        if (-not $p) { return '' }
+        return [IO.Path]::GetFullPath($p)
+    } catch { return '' }
+}
+
+function Save-LastHostPath {
+    param([string]$Path)
+    try {
+        if (-not $Path) { return }
+        $full = [IO.Path]::GetFullPath($Path)
+        if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { return }
+        if (-not (Test-Path -LiteralPath $stateDir)) {
+            New-Item -ItemType Directory -Path $stateDir -Force | Out-Null
+        }
+        [IO.File]::WriteAllText($lastHostFile, $full, (New-Object Text.UTF8Encoding($false)))
+    } catch {
+        Write-Warning "Could not save the last host path: $($_.Exception.Message)"
+    }
+}
 
 function Test-FnPort {
     param([int]$P)
@@ -161,6 +190,9 @@ if (-not (Test-Path -LiteralPath $hostDll)) { throw "Missing fnhost.dll: $hostDl
 Set-HighIntegrity $injector
 Set-HighIntegrity $agentExe
 
+if ($UseLastHost -and $ChangeHost) { throw 'Cannot combine -UseLastHost and -ChangeHost.' }
+
+$resolvedHostPath = ''
 if ($Attach) {
     if (-not $ProcessName) {
         $ProcessName = Read-Host 'Enter the running host process name (for example PotPlayerMini64.exe)'
@@ -170,14 +202,30 @@ if ($Attach) {
     if (-not $ProcessName.ToLowerInvariant().EndsWith('.exe')) { $ProcessName += '.exe' }
     $proc = Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($ProcessName)) -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $proc) { throw "Host process is not running: $ProcessName" }
+    try { $resolvedHostPath = $proc.Path } catch { }
     try { Set-HighIntegrity $proc.Path } catch { }
 } else {
+    $usedSavedHost = $false
+    if (-not $HostExe -and -not $ChangeHost) {
+        $savedHost = Get-LastHostPath
+        if ($savedHost -and (Test-Path -LiteralPath $savedHost -PathType Leaf)) {
+            $HostExe = $savedHost
+            $usedSavedHost = $true
+        } elseif ($UseLastHost) {
+            if ($savedHost) { throw "Last injected host no longer exists: $savedHost. Run Start-MaoDieHH-Inject.bat -ChangeHost to choose a new host." }
+            throw 'No remembered host yet. Run Start-MaoDieHH-Inject.bat once and enter the host path; it will be remembered next time.'
+        } elseif ($savedHost) {
+            Write-Host "Last injected host no longer exists: $savedHost" -ForegroundColor DarkYellow
+        }
+    }
     if (-not $HostExe) {
+        if ($UseLastHost) { throw 'No remembered host yet. Run Start-MaoDieHH-Inject.bat once and enter the host path; it will be remembered next time.' }
         $HostExe = Read-Host 'Enter or drag a 64-bit host executable path'
     }
     $HostExe = $HostExe.Trim().Trim('"', "'")
     if (-not $HostExe) { throw 'Host executable path is required.' }
     $HostExe = [IO.Path]::GetFullPath($HostExe)
+    if ($usedSavedHost) { Write-Host "Using last injected host: $HostExe" -ForegroundColor Cyan }
     if (-not (Test-Path -LiteralPath $HostExe -PathType Leaf)) { throw "Host executable not found: $HostExe" }
     if (-not $HostExe.ToLowerInvariant().EndsWith('.exe')) { throw "Host path is not an .exe file: $HostExe" }
     $machine = Get-PEMachine $HostExe
@@ -186,6 +234,7 @@ if ($Attach) {
         throw ("Unsupported host PE machine: 0x{0:X4} (x64 is required)." -f $machine)
     }
     Set-HighIntegrity $HostExe
+    $resolvedHostPath = $HostExe
 }
 
 if (Test-FnPort $Port) {
@@ -194,6 +243,7 @@ if (Test-FnPort $Port) {
     else { Write-Host "Port $Port is already in use." -ForegroundColor Yellow }
     if (-not $Attach -and $owner -and $owner.ProcessName -ieq [IO.Path]::GetFileNameWithoutExtension($HostExe)) {
         Write-Host 'It looks like this host is already running with the Web panel.'
+        Save-LastHostPath $resolvedHostPath
         Show-Pairing
         exit 0
     }
@@ -243,6 +293,7 @@ if (-not (Test-FnPort $Port)) {
     exit 1
 }
 
+Save-LastHostPath $resolvedHostPath
 Show-Pairing
 if (-not $code) { Write-Host "Tip: the pairing code appears in $logPath after the panel starts." -ForegroundColor DarkYellow }
 exit 0
