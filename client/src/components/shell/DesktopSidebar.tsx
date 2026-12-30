@@ -55,7 +55,6 @@ const COMMUNITY_TOOL_ITEMS: SidebarNavItem[] = [
     labelKey: 'redesign.nav.assistShort',
     fallback: '常驻辅助',
     iconSrc: GAME_ICONS.plan,
-    desktopOnly: true,
   },
   {
     page: 'minigames',

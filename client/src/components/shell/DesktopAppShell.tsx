@@ -236,15 +236,13 @@ export function DesktopAppShell({
       case 'music':
         return null;
       case 'assist':
-        return isTauri() ? (
+        return (
           <ResidentAssistModal
             open
             variant="page"
             onClose={returnToMain}
             hotkeyLabel={dialogueHotkey}
           />
-        ) : (
-          mainWorkspace
         );
       default:
         return mainWorkspace;

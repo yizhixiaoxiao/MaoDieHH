@@ -457,9 +457,7 @@ export function useAppStartup(
       void collectRuntimeDiagnosticContext()
         .then((snapshot) => logClientDiagnosticContext(snapshot))
         .catch((err) => log.warn('采集排障环境快照失败:', err));
-      if (isTauri()) {
-        initializeExploration(useAppStore.getState().explorationEnabled);
-      }
+      initializeExploration(useAppStore.getState().explorationEnabled);
 
       // 检查是否缺少 VC++ 运行库
       checkVCRedistMissing();

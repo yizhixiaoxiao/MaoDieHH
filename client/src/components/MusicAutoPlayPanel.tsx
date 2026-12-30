@@ -146,7 +146,7 @@ export function MusicAutoPlayPanel({
           instanceId: MUSIC_PLAY_INSTANCE_ID,
           taskName: 'music_play',
           label: t('music.autoPlay.titleDynamic', { instrument: instrumentName }),
-          entry: 'MaoDieHH_MusicPlay',
+          entry: 'FieldNotes_MusicPlay',
           params,
           signal: controller.signal,
           onStarted: () => {

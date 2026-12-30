@@ -151,7 +151,7 @@ export async function startBagScan(): Promise<void> {
       instanceId: INSTANCE_ID,
       taskName: 'bag_scan',
       label: i18n.t('bag.task'),
-      entry: 'MaoDieHH_BagScanNext',
+      entry: 'FieldNotes_BagScanNext',
       params: { session, tabs: sections },
       signal,
       allowWeb: true,

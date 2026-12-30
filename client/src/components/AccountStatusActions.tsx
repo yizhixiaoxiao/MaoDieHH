@@ -29,7 +29,6 @@ import {
   useExplorationStore,
 } from '@/services/explorationService';
 import { explorationFeatures } from '@/types/exploration';
-import { isTauri } from '@/utils/paths';
 import { useOptionalShell } from './shell/ShellContext';
 import { workbenchDialogStackReducer } from '@/utils/workbenchDialogStack';
 import type { FlowerColorId, FlowerFamilyId } from '@/utils/flowerHybrid';
@@ -231,8 +230,7 @@ export function AccountStatusActions({ compact = false }: AccountStatusActionsPr
             </button>)}
           </div>
         </details>
-        {isTauri() && (
-          <>
+        <>
             <button
               type="button"
               onClick={() => handleToggleMaster(!assistEnabled)}
@@ -279,8 +277,7 @@ export function AccountStatusActions({ compact = false }: AccountStatusActionsPr
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
             </button>
-          </>
-        )}
+        </>
         <ResidentAssistModal
           open={assistModalOpen}
           onClose={() => setAssistModalOpen(false)}
@@ -362,7 +359,6 @@ export function AccountStatusActions({ compact = false }: AccountStatusActionsPr
       </div>
 
       {/* 常驻辅助：上下通栏结构 */}
-      {isTauri() && (
         <div
           className={clsx(
             'overflow-hidden rounded-xl border transition-colors',
@@ -488,7 +484,6 @@ export function AccountStatusActions({ compact = false }: AccountStatusActionsPr
             </div>
           </button>
         </div>
-      )}
 
       <ResidentAssistModal
         open={assistModalOpen}

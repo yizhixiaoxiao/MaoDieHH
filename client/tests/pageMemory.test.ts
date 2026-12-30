@@ -43,8 +43,11 @@ it('accepts browser-reachable root pages', () => {
   }
 });
 
-it('does not remember desktop-only pages in the browser', () => {
+it('remembers resident assist in the browser and skips standalone-entry pages', () => {
   saveLastPage('assist');
+  expect(loadLastPage()).toBe('assist');
+
+  contents.delete('fncore-last-page');
   saveLastPage('minigames');
   expect(contents.has('fncore-last-page')).toBe(false);
 

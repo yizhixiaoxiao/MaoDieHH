@@ -543,7 +543,7 @@ export async function startAlbum(): Promise<void> {
       instanceId: INSTANCE_ID,
       taskName: 'album_sync',
       label: i18n.t('album.task'),
-      entry: 'MaoDieHH_AlbumScanNext',
+      entry: 'FieldNotes_AlbumScanNext',
       params: { session, speed, ...options },
       signal,
       allowWeb: true,

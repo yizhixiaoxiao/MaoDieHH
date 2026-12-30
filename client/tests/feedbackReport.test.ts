@@ -32,7 +32,7 @@ describe('feedback report', () => {
     ] });
     expect(formatFeedback(draft, snapshot, true, t)).toBe([
       '[problem] timeout', '[steps] 1. Start\n2. Wait', '[expected] continue',
-      '[environment] FieldNotes: 1.2.3 · OS: Windows x64 · Elevated: false\ndisplay: 1080p',
+      '[environment] MaoDieHH: 1.2.3 · OS: Windows x64 · Elevated: false\ndisplay: 1080p',
       '[tasks] fishing_coastal (failed)\nphase: reel', '[logs]\nnoLogs',
     ].join('\n\n'));
   });
