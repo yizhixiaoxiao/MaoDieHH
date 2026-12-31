@@ -62,11 +62,9 @@ impl fnagent_maa::EventSink for TauriEventSink {
         }
         match event {
             fnagent_maa::CoreEvent::AgentOutput { instance_id, stream, line } => {
-                debug_trace::push(serde_json::json!({
-                    "instance": instance_id, "source": "Agent", "stream": stream,
-                    "message": line.chars().take(1600).collect::<String>(),
-                    "truncated": line.chars().nth(1600).is_some()
-                }));
+                if let Some(entry) = debug_trace::agent_entry(instance_id, stream, line) {
+                    debug_trace::push(entry);
+                }
             }
             fnagent_maa::CoreEvent::StateChanged { instance_id, kind } => {
                 debug_trace::push(serde_json::json!({
@@ -99,6 +97,10 @@ impl fnagent_maa::EventSink for TauriEventSink {
                 "maa-agent-event",
                 self.0.emit("maa-agent-event", payload.clone()),
             ),
+            // Desktop relies on dedicated `qq-command-start` / `qq-stats-request`
+            // events instead of the generic CoreEvent fan-out.
+            fnagent_maa::CoreEvent::QqCommandStart { .. }
+            | fnagent_maa::CoreEvent::QqStatsRequest { .. } => return true,
             fnagent_maa::CoreEvent::HarvestSessionCommitted(payload) => (
                 "harvest-session-committed",
                 self.0.emit("harvest-session-committed", payload.clone()),
@@ -145,13 +147,13 @@ impl fnagent_maa::EventSink for TauriEventSink {
                 "fertilizer-timer-changed",
                 self.0.emit("fertilizer-timer-changed", ()),
             ),
-            fnagent_maa::CoreEvent::CuisineRecordChanged => (
-                "cuisine-record-changed",
-                self.0.emit("cuisine-record-changed", ()),
+            fnagent_maa::CoreEvent::RecordsWritten => (
+                "records-written",
+                self.0.emit("records-written", ()),
             ),
-            fnagent_maa::CoreEvent::WishlistChanged => (
-                "wishlist-changed",
-                self.0.emit("wishlist-changed", ()),
+            fnagent_maa::CoreEvent::AccountRecordChanged => (
+                "account-record-changed",
+                self.0.emit("account-record-changed", ()),
             ),
             fnagent_maa::CoreEvent::IntegrityChanged => (
                 "integrity-changed",
@@ -500,6 +502,12 @@ pub fn run() {
                 qq_start,
                 qq_stats,
             ));
+            app.manage(fnagent_web::Inside::new(fnagent_web::Host {
+                aggregator: aggregator.clone(),
+                app_config: app_config.clone(),
+                maa_state: maa_state.clone(),
+                events: events.clone(),
+            }));
             app.manage(maa_state);
             if let Err(err) = app
                 .state::<commands::task_video::VideoHub>()

@@ -14,7 +14,7 @@ from fnagent.agent.img_types import Frame
 
 if TYPE_CHECKING:
     from fnagent.agent.coastal_vision import CastReticle
-    from fnagent.agent.daily.exploration import DialogueHit
+    from fnagent.agent.shared.dialogue import DialogueHit
     from fnagent.agent.daily.runtime import OCRHit
     from fnagent.agent.fishing_vision import BiteHit
     from fnagent.agent.stamina.vision import FoodStatus

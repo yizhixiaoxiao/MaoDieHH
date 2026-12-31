@@ -25,7 +25,6 @@ from maa.tasker import Tasker
 
 from fnagent.agent.log_rotation import configure_agent_log_rotation
 
-import fnagent.agent.action.album_sync
 import fnagent.agent.action.auto_recovery
 import fnagent.agent.action.bazaar_bridge_fishing
 import fnagent.agent.action.beachcombing
@@ -33,7 +32,6 @@ import fnagent.agent.action.claim_tasks
 import fnagent.agent.action.close_game
 import fnagent.agent.action.coastal_fishing
 import fnagent.agent.action.coastal_route_test
-import fnagent.agent.action.cooking
 import fnagent.agent.action.custom_movement
 import fnagent.agent.action.daily_config
 import fnagent.agent.action.daily_tasks
@@ -50,6 +48,7 @@ import fnagent.agent.action.minimap_goto
 import fnagent.agent.action.motion_calibrate_action
 import fnagent.agent.action.music_play
 import fnagent.agent.action.npc_chat
+import fnagent.agent.action.npc_visit
 import fnagent.agent.action.open_meteors
 import fnagent.agent.action.recipe_explore
 import fnagent.agent.action.recipe_hint
@@ -58,11 +57,15 @@ import fnagent.agent.action.shop_item_scan
 import fnagent.agent.action.star_visit
 import fnagent.agent.action.start_game
 import fnagent.agent.action.tree_chopping
-import fnagent.agent.next.wiring.album_scan  # refactored edition (fnagent.agent.next)
-import fnagent.agent.next.wiring.bag_scan  # refactored edition (fnagent.agent.next)
-import fnagent.agent.next.wiring.cooking_inventory_scan  # refactored edition (fnagent.agent.next)
-import fnagent.agent.next.wiring.cooking_recipe_scan  # refactored edition (fnagent.agent.next)
-import fnagent.agent.next.wiring.cooking_auto_cook  # refactored edition (fnagent.agent.next)
+import fnagent.agent.action.tree_chopping_pickup
+import fnagent.agent.album.wiring.album_scan  # refactored edition (fnagent.agent.layers)
+import fnagent.agent.backpack.wiring.backpack_scan  # refactored edition (fnagent.agent.layers)
+import fnagent.agent.neighbors.wiring.neighbor_scan  # refactored edition (fnagent.agent.layers)
+import fnagent.agent.cooking.wiring.inventory_scan  # refactored edition (fnagent.agent.layers)
+import fnagent.agent.cooking.wiring.recipe_scan  # refactored edition (fnagent.agent.layers)
+import fnagent.agent.cooking.wiring.auto_cook  # refactored edition (fnagent.agent.layers)
+import fnagent.agent.cooking.wiring.value_cook  # refactored edition (fnagent.agent.layers)
+import fnagent.agent.crafting.wiring.craft_queue  # refactored edition (fnagent.agent.layers)
 import fnagent.agent.recognition.ui_template
 
 

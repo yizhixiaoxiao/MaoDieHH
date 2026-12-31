@@ -25,11 +25,36 @@ function buildKey(projectName?: string): string {
   return projectName ? `${BASE_KEY}-${projectName}` : BASE_KEY;
 }
 
+function legacyBuildKeys(projectName?: string): string[] {
+  const legacyBase = 'MXU-NOTIFICATION';
+  const keys = [
+    `${legacyBase}-MaaPetit`,
+    projectName ? `${legacyBase}-${projectName}` : legacyBase,
+    legacyBase,
+    projectName ? `FN-NOTIFICATION-MaaPetit` : undefined,
+  ];
+  return keys.filter((key, index): key is string => !!key && keys.indexOf(key) === index);
+}
+
+function looksLikePlainText(value: string): boolean {
+  return !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/.test(value);
+}
+
+function decryptFieldWithLegacyKeys(payload: string, projectName?: string): string {
+  const primary = decryptSecret(payload, buildKey(projectName));
+  if (primary && looksLikePlainText(primary)) return primary;
+  for (const key of legacyBuildKeys(projectName)) {
+    const decrypted = decryptSecret(payload, key);
+    if (decrypted && looksLikePlainText(decrypted)) return decrypted;
+  }
+  return primary;
+}
+
 function decryptField(stored: string, projectName?: string): string {
   if (!stored) return '';
   if (!stored.startsWith(ENC_PREFIX)) return stored;
   const payload = stored.slice(ENC_PREFIX.length);
-  const decrypted = decryptSecret(payload, buildKey(projectName));
+  const decrypted = decryptFieldWithLegacyKeys(payload, projectName);
   if (!decrypted && payload) {
     // 解密失败（多为配置损坏或手改错误）：保留原始串，不静默清空用户配置
     console.warn('[notification] 敏感字段解密失败，已保留原始值，请在通知设置中检查该渠道配置');

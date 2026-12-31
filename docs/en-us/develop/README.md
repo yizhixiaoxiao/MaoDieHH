@@ -1,17 +1,40 @@
 # Developer Overview
 
-MaaPetit is a desktop assistant for Petit Planet with Windows x64 and experimental Linux x86_64 support. It uses Tauri 2 (Rust + React 19), MaaFramework 5.14.2, and an embedded Python 3.12.10 Agent. Every external dependency, native DLL, Python wheel, and OCR model is pinned by version and SHA-256 so local and CI builds produce identical runtime layouts.
+FieldNotes is a desktop assistant for Petit Planet with Windows x64 and experimental Linux x86_64 support. It uses Tauri 2 (Rust + React 19), MaaFramework 5.14.2, and an embedded Python 3.12.10 Agent. Every external dependency, native DLL, Python wheel, and OCR model is pinned by version and SHA-256 so local and CI builds produce identical runtime layouts.
 
 ## Repository Layout
 
 ```text
-MaaPetit/
-├── src/fnagent/           # Python 3.12 package: agent/ (actions, vision, nav, ONNX), mcp/, paths.py
+FieldNotes/
+├── src/fnagent/           # Python 3.12 package: agent/, mcp/, paths.py
+│   └── agent/              # The agent
+│       ├── cooking/ backpack/ album/ crafting/ neighbors/    # one package for each place in the game
+│       ├── action/         # tasks that move the character or hold keys down, Resident Assist
+│       ├── shared/         # items, accounts, screens that show up in more than one place
+│       └── layers/         # how to look at the screen, how to click, how to page through a list
 ├── ai/                     # Setup skill (skills/fnagent-setup/) & deprecated mcp_server.py shim
 ├── build/                  # runtime.lock.json, resource-models.lock.json, update-mirrors.json
 ├── client/
 │   ├── src/                # React 19 + TypeScript + Zustand UI and offline workbenches
-│   └── src-tauri/          # Rust host (mxu), HDR WGC CustomController, Axum web server
+│   └── src-tauri/          # Rust host
+│       ├── src/            # The desktop program fncore: windows, tray, overlays
+│       └── crates/
+│           ├── fnagent-account/       # player records, statistics, redeem codes
+│           ├── fnagent-aggregator/    # community market
+│           ├── fnagent-app/           # task planning, schedules, results
+│           ├── fnagent-assets/        # images a browser may see
+│           ├── fnagent-config/        # configuration, backups, secrets
+│           ├── fnagent-core/          # start and exit, log export, cleanup
+│           ├── fnagent-daemon/        # fnagentd, the service without a window
+│           ├── fnagent-game-time/     # the time of each game server
+│           ├── fnagent-island/        # Dynamic Island
+│           ├── fnagent-maa/           # game window, running tasks, events
+│           ├── fnagent-notification/  # notifications
+│           ├── fnagent-routes/        # routes drawn by the player
+│           ├── fnagent-telemetry/     # reports and diagnostics
+│           ├── fnagent-update/        # updates and installation
+│           ├── fnagent-web/           # the interface for pages and browsers, pairing
+│           └── system/                 # HDR capture, mouse guard, credential store, file access
 ├── docs/                   # Bilingual documentation tree (zh-cn/, en-us/, images/, nav.json)
 ├── licenses/               # Upstream license texts (including MaaFramework LGPL-3.0)
 ├── options/                # Global option definitions (GameKeys.json, Runtime.json)
@@ -43,10 +66,10 @@ MaaPetit/
 ## Reading Path
 
 1. [Architecture](architecture.md): Understand how the React frontend, Tauri Rust host, HDR WGC FP16 capture proxy, MaaFramework Tasker, Python Agent, local web server, and telemetry boundaries fit together.
-2. [Build & Packaging](build.md): Set up a Windows x64 build machine, run `scripts/build.ps1` actions, and hot-sync a compiled `MaaPetit.exe` locally.
+2. [Build & Packaging](build.md): Set up a Windows x64 build machine, run `scripts/build.ps1` actions, and hot-sync a compiled `FieldNotes.exe` locally.
 3. [Custom Agent Guide](custom-agent.md): Add a new task, register `@agent_action` or `@agent_recognition` classes, handle `720p` coordinates and cooperative focus pauses, reuse `agent/navigation/`, and run CPU ONNX inference via `ort_ctypes`.
 4. [Game Audio Capture](game-audio.md): Let a task listen to the game with the shared `GameAudioCapture` (process or system loopback), read 20 ms blocks, and understand what their timestamps mean.
-5. [Cooking Framework](cooking-framework.md): The shared structure of the cooking features (account record, workbench, scanning and cooking on the Agent layered framework), what is implemented, and what is planned; read it before working on cooking code or on `agent/next/`.
+5. [Where Code Goes](layered-framework.md): Look here before you change a page of the client or a layered task of the agent: where a new file goes, who decides what you want to change, and what there is ready-made. Search for the word and read that row. Then, for cooking code, the [Cooking Framework](cooking-framework.md): the shared structure of the cooking features (account record, workbench, scanning and cooking on the Agent layered framework), what is implemented, and what is planned. For Scan Backpack and furniture Auto-Craft, the [Handbook Tasks](handbook-tasks.md).
 6. [Protocol Overview](../protocol/README.md): Look up exact keys in `interface.json`, `resource/pipeline/*.json`, and `src/fnagent/mcp/`.
 7. [Testing, CI & Release](testing-and-ci.md): Run `pytest` and `scripts/release.py check`, inspect GitHub Actions workflows, and review incremental patch generation and mirror speed-testing.
 8. [Contributing & PR Guide](contributing.md), [Permanent Non-Goals Statement](non-goals.md), and [Documentation Guidelines](documentation-guidelines.md): Check permanent project boundaries first, then follow branch scope rules, three-file client version sync, in-game verification requirements, and bilingual doc parity rules.

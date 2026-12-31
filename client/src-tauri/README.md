@@ -2,9 +2,10 @@
 
 桌面入口 `fncore` 和无头入口 `fnagent-daemon` 负责组装服务。两者都可以启动
 `fnagent-web`，退出时先关闭监听，再清理自动化实例、鼠标守护和遥测。
-Tauri 的参数名与事件名由桌面入口维护，HTTP 和 WebSocket 的协议由 Web 层维护。
+HTTP 和 WebSocket 的协议由 Web 层维护，桌面端的页面也按它的地址问，只是中间没有网络
+（`fnagent-web/src/inside.rs`）。桌面专有命令的参数名与事件名由桌面入口维护。
 
-参见[桌面和浏览器的业务能力与调用清单](HOST_API.md)。
+按地址能要什么，见[宿主的接口](HOST_API.md)。
 
 ## 代码位置
 

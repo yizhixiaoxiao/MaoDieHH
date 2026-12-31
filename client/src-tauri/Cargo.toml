@@ -72,12 +72,12 @@ winsafe = "0.0.28"
 zip = "7.2.0"
 
 [workspace.package]
-version = "1.0.0"
+version = "1.1.0"
 
 [package]
 name = "fncore"
 version.workspace = true
-description = "FieldNotes desktop client, based on FN"
+description = "FieldNotes desktop client for Petit Planet automation, based on FN"
 authors = ["FieldNotes contributors"]
 edition = "2021"
 
@@ -125,7 +125,7 @@ tauri = { version = "2.11.4", features = ["image-png", "image-ico", "tray-icon",
 tauri-plugin-opener = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-dialog = "2"
-# 禁用默认的 cookies 特性，避免插件初始化时在 %LOCALAPPDATA%\com.fieldnotes.desktop\.cookies
+# 禁用默认的 cookies 特性，避免插件初始化时在 %LOCALAPPDATA%\org.fnagent.desktop\.cookies
 # 执行磁盘读写而在受限环境（如 Win11 26H2 管理员保护/目录权限异常）下触发 os error 5 启动崩溃；
 # 客户端前端仅用该插件请求无状态的更新与远端资源接口，不依赖持久化 Cookie。
 tauri-plugin-http = { version = "2", default-features = false, features = [
@@ -145,6 +145,9 @@ serde_json.workspace = true
 semver.workspace = true
 tempfile = "3"
 reqwest = { workspace = true, features = ["json"] }
+
+[dev-dependencies]
+tauri = { version = "2", features = ["test"] }
 
 # Windows 透明窗口缩放时，draw_surface 需要整帧填充背景以保留 Mica。
 # 让编译器优化这个像素循环，应用本身仍按 dev 配置调试。

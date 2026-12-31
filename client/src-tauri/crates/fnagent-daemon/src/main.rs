@@ -17,7 +17,7 @@ use clap::{Parser, ValueEnum};
 use fnagent_aggregator::AggregatorState;
 use fnagent_config::AppConfigState;
 use fnagent_core as runtime;
-use fnagent_maa::{EventBus, MaaState};
+use fnagent_maa::{CoreEvent, EventBus, MaaState};
 
 /// 领域事件总线广播通道容量。
 const EVENT_BUS_CAPACITY: usize = 256;
@@ -131,6 +131,8 @@ fn resolve_web_settings(cli: &Cli, config: &serde_json::Value) -> WebSettings {
         enabled: !cli.no_web,
         port: cli.port.unwrap_or(desktop.port),
         allow_lan: cli.allow_lan,
+        public_origin: desktop.public_origin,
+        public_origin_source: desktop.public_origin_source,
     }
 }
 
@@ -206,6 +208,36 @@ async fn serve_until_shutdown(
     let result = async {
         let startup = fnagent_app::schedule::startup(&app_config.snapshot().value,false,None);
         let clock=fnagent_app::unattended(app_config.clone(),maa_state.clone(),events.clone(),startup,||{});
+        let qq_start: fnagent_app::bot::StartNotifier = {
+            let events = events.clone();
+            Arc::new(move |instance_id: String, request_id: String| {
+                events.emit(CoreEvent::QqCommandStart {
+                    instance_id,
+                    request_id,
+                })
+            })
+        };
+        let qq_stats: fnagent_app::bot::StatNotifier = {
+            let events = events.clone();
+            Arc::new(move |kind: &'static str, request_id: String| {
+                events.emit(CoreEvent::QqStatsRequest {
+                    kind: kind.to_string(),
+                    request_id,
+                })
+            })
+        };
+        tokio::spawn(fnagent_app::bot::run_qq(
+            app_config.clone(),
+            maa_state.clone(),
+            qq_start.clone(),
+            qq_stats.clone(),
+        ));
+        tokio::spawn(fnagent_app::bot::run_weixin(
+            app_config.clone(),
+            maa_state.clone(),
+            qq_start,
+            qq_stats,
+        ));
         if !web_settings.enabled {
             tokio::select!{()=clock=>return Err("Scheduler exited unexpectedly".into()),()=wait_for_shutdown_signal()=>{}}
             return Ok(false);
@@ -397,6 +429,8 @@ mod tests {
                 enabled: true,
                 port: fnagent_web::DEFAULT_PORT,
                 allow_lan: false,
+                public_origin: None,
+                public_origin_source: "none",
             }
         );
     }
@@ -419,6 +453,8 @@ mod tests {
                 enabled: true,
                 port: 18080,
                 allow_lan: false,
+                public_origin: None,
+                public_origin_source: "none",
             }
         );
     }
@@ -440,6 +476,8 @@ mod tests {
                 enabled: false,
                 port: 19876,
                 allow_lan: true,
+                public_origin: None,
+                public_origin_source: "none",
             }
         );
     }

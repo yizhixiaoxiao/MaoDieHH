@@ -1,6 +1,6 @@
 """Explore pending cooking cards through the visible Windows cooking UI."""
 from uuid import uuid4
-from fnagent.agent.cooking_text import CookingText
+from fnagent.agent.cooking.text import CookingText
 from fnagent.agent import diagnostics
 from fnagent.agent.progress_overlay import progress_overlay
 from fnagent.agent.recipe_history import history_path, load_names, save_names
@@ -22,7 +22,9 @@ from maa.custom_action import CustomAction
 
 from .recipe_hint import dish_title_roi, APPLIANCES, RecipeHintAction, recipe_card, recipe_key, recipe_title_from_hits, recipe_overlay_text, recipe_overlay_japanese, exploration_teal_ratio
 from fnagent.agent.client_config import parse_custom_param
-from fnagent.agent.cooking_vision import QUANTITY_PLUS_HUD_X, CookingHit, CookingVision, normalize_cook_max_quality
+from fnagent.agent.cooking.vision import CookingVision, normalize_cook_max_quality
+from fnagent.agent.cooking.vision.quantity import QUANTITY_PLUS_HUD_X
+from fnagent.agent.template_detector import TemplateHit
 from fnagent.agent.daily.runtime import RESOURCE, Runtime
 from fnagent.agent.game_view import GameViewport, hud_x, ocr_roi, panel_x
 from fnagent.agent.recipe_survey import PICKER_LABEL_ROI, read_exploration_picker
@@ -1174,8 +1176,8 @@ class _JapaneseExploreVision(CookingVision):
         if not hit or not self._label(frame, (1038, 12, 115, 35), "料理スキル", 0):
             return None
         # Unlike an enabled cook button, this merely opens the ingredient picker.
-        return CookingHit(kind="explore_menu", click_point=(x+w//2, y+h//2),
-                          primary_score=hit.score, secondary_score=ratio)
+        return TemplateHit(kind="explore_menu", click_point=(x+w//2, y+h//2),
+                           primary_score=hit.score, secondary_score=ratio)
 
 
 class _ExploreSession:

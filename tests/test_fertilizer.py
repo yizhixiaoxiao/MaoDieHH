@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 import pytest
 
-from fnagent.agent import fertilizer as fert
+from fnagent.agent.action.assist.kinds import fertilizer as fert
 from fnagent.agent.game_view import REFERENCE_VIEWPORT, GameViewport, scale_bottom_anchored_roi
 from fnagent.agent.img_types import OCRHit
 

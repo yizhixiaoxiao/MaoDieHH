@@ -9,7 +9,7 @@ import {
   selectQqStatsInstance,
   selectQqStatsSessions,
   statsContainsAccount,
-} from '@/utils/qqStatsReport';
+} from '@/services/qqStatsReport';
 import type {
   FishingSessionEntry,
   FishingStatsResponse,
@@ -18,6 +18,11 @@ import type {
 vi.mock('@tauri-apps/api/core', async original => ({
   ...await original<typeof import('@tauri-apps/api/core')>(),
   invoke: vi.fn(),
+}));
+
+vi.mock('@/utils/paths', async original => ({
+  ...await original<typeof import('@/utils/paths')>(),
+  isTauri: () => true,
 }));
 
 function session(

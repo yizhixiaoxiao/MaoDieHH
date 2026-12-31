@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from typing import Literal, assert_never
-from fnagent.agent.daily.exploration import DialogueDetector
+from fnagent.agent.shared.dialogue import DialogueDetector
 from fnagent.agent.daily.runtime import Runtime
 from fnagent.agent.fishing_shared import StaminaExhausted, check_network_guard
 from fnagent.agent.fishing_vision import (

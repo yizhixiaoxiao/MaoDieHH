@@ -58,7 +58,7 @@
     "any_of": [
       "FieldNotes_StartGame_Enter", "FieldNotes_StartGame_Login",
       "FieldNotes_StartGame_Loading",
-      "FieldNotes_MainDetected", "FieldNotes_RewardLayer", "FieldNotes_StartGame_RestartConfirm"
+      "FieldNotes_RewardLayer", "FieldNotes_StartGame_RestartConfirm"
     ],
     "action": "DoNothing"
   },

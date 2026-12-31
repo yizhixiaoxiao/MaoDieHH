@@ -9,7 +9,7 @@ mod logger;
 use fnagent_aggregator::AggregatorState;
 use fnagent_config::AppConfigState;
 use fnagent_core as runtime;
-use fnagent_maa::{EventBus, MaaState};
+use fnagent_maa::{CoreEvent, EventBus, MaaState};
 use fnagent_web::WebSettings;
 use std::ffi::{c_char, c_int};
 use std::path::PathBuf;
@@ -68,6 +68,8 @@ pub fn start(
             web_port
         },
         allow_lan: false,
+        public_origin: None,
+        public_origin_source: "none",
     };
     let (stop_tx, stop_rx) = watch::channel(false);
     let (ready_tx, ready_rx) = mpsc::channel::<Result<(), String>>();
@@ -193,6 +195,38 @@ async fn serve(
         startup,
         || {},
     );
+    // Headless builds have no WebView to handle QQ/Weixin command requests, so
+    // forward them over the shared event bus (WebSocket listeners answer them).
+    let qq_start: fnagent_app::bot::StartNotifier = {
+        let events = events.clone();
+        Arc::new(move |instance_id: String, request_id: String| {
+            events.emit(CoreEvent::QqCommandStart {
+                instance_id,
+                request_id,
+            })
+        })
+    };
+    let qq_stats: fnagent_app::bot::StatNotifier = {
+        let events = events.clone();
+        Arc::new(move |kind: &'static str, request_id: String| {
+            events.emit(CoreEvent::QqStatsRequest {
+                kind: kind.to_string(),
+                request_id,
+            })
+        })
+    };
+    tokio::spawn(fnagent_app::bot::run_qq(
+        app_config.clone(),
+        maa_state.clone(),
+        qq_start.clone(),
+        qq_stats.clone(),
+    ));
+    tokio::spawn(fnagent_app::bot::run_weixin(
+        app_config.clone(),
+        maa_state.clone(),
+        qq_start,
+        qq_stats,
+    ));
 
     let result = if web_settings.enabled {
         let mut server = fnagent_web::WebServer::bind(

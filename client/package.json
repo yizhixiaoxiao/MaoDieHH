@@ -1,13 +1,13 @@
 {
   "name": "fnagent-client",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "tsc -p tests && vitest run",
     "test:watch": "vitest",
     "tauri": "tauri",
     "build:app": "tauri build --no-bundle -- --locked",

@@ -1,7 +1,7 @@
 """各砍树路线共用的输入释放、步行模式与安全进食。"""
 from __future__ import annotations
 
-from fnagent.agent.daily.exploration import DialogueDetector
+from fnagent.agent.shared.dialogue import DialogueDetector
 from fnagent.agent.daily.runtime import Runtime
 from fnagent.agent.stamina import FoodVision, StaminaReady, StaminaService, ToolIdlePolicy
 from fnagent.agent.telemetry import record_task_metrics

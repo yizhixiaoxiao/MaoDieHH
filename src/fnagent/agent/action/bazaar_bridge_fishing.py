@@ -63,7 +63,7 @@ from fnagent.agent.coastal_vision import (
     RECAST_SEARCH_RADIUS_PX,
     reacquire_nearby_fish,
 )
-from fnagent.agent.daily.exploration import DialogueDetector
+from fnagent.agent.shared.dialogue import DialogueDetector
 from fnagent.agent.daily.runtime import Runtime
 from fnagent.agent.game_view import DisplayProfile
 from fnagent.agent.network_recovery import (

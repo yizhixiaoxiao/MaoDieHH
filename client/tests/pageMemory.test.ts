@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { clearLastPage, isPageView, loadLastPage, saveLastPage } from '@/utils/pageMemory';
+import { clearLastPage, isPageView, loadLastPage, saveLastPage } from '@/components/shell/pageMemory';
 
 const contents = new Map<string, string>();
 const sessionStorage = {
@@ -45,6 +45,7 @@ it('accepts browser-reachable root pages', () => {
 
 it('remembers resident assist in the browser and skips standalone-entry pages', () => {
   saveLastPage('assist');
+  expect(contents.get('fncore-last-page')).toBe('assist');
   expect(loadLastPage()).toBe('assist');
 
   contents.delete('fncore-last-page');

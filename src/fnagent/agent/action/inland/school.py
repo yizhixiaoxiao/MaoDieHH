@@ -15,7 +15,7 @@ from fnagent.agent.coastal_vision import (
     RouteRecast,
     capture_view_scale,
 )
-from fnagent.agent.daily.exploration import DialogueDetector
+from fnagent.agent.shared.dialogue import DialogueDetector
 from fnagent.agent.daily.runtime import Runtime
 from fnagent.agent.fishing_audio import KnockGate
 from fnagent.agent.fishing_stats import FishingSessionTracker

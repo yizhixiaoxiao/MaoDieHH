@@ -11,8 +11,8 @@ from typing import Any, cast
 import cv2
 from maa.custom_action import CustomAction
 
-from fnagent.agent.cooking_text import CookingText
-from fnagent.agent.cooking_vision import CookingVision
+from fnagent.agent.cooking.text import CookingText
+from fnagent.agent.cooking.vision import CookingVision
 from fnagent.agent.daily.runtime import RESOURCE, Runtime
 from fnagent.agent.game_view import DisplayProfile, hud_x, panel_x, parse_game_frame
 from fnagent.agent.navigation.models import NavigationError

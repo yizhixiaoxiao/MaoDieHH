@@ -26,7 +26,7 @@ import {
   type MinimapWindowMode,
   type RectTuple,
   type ViewportTransform,
-} from './minimapTypes';
+} from '@/types/minimap';
 
 const PREFS_STORAGE_KEY = 'fnagent:minimap_prefs';
 type SyncedMinimapConfig = Partial<MinimapSettings> & { language?: string | null };

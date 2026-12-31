@@ -1,6 +1,6 @@
 # 系统架构
 
-MaaPetit 运行期由四个层次协同工作：前端界面负责配置管理、实时日志与离线规划工作台；Tauri Rust 宿主管理原生控制器生命周期、HDR GPU 色调映射、鼠标钩子与局域网 Web 服务；MaaFramework 负责窗口截图分发、OCR 与流水线调度；Python Agent 子进程承载具体的游戏视觉识别、3D 寻路与输入控制。
+FieldNotes 运行期由四个层次协同工作：前端界面负责配置管理、实时日志与离线规划工作台；Tauri Rust 宿主管理原生控制器生命周期、HDR GPU 色调映射、鼠标钩子与局域网 Web 服务；MaaFramework 负责窗口截图分发、OCR 与流水线调度；Python Agent 子进程承载具体的游戏视觉识别、3D 寻路与输入控制。
 
 ## 四层协作拓扑
 
@@ -12,10 +12,10 @@ MaaPetit 运行期由四个层次协同工作：前端界面负责配置管理�
                          | Tauri IPC (桌面端)           | HTTP + /ws (浏览器远程端)
                          v                              v
 +-------------------------------------------------------------------------+
-|                 Tauri 2 Rust 宿主 mxu (client/src-tauri/)               |
+|                 Tauri 2 Rust 宿主 fncore (client/src-tauri/)               |
 |  +---------------------------+  +------------------+  +---------------+ |
 |  | fnagent-app / maa       |  | hdr/              |  | fnagent-web  | |
-|  | 实例生命周期 / 在线增量更新|  | WGC FP16 + D3D11 |  | Axum :12701   | |
+|  | 实例生命周期 / 在线增量更新|  | WGC FP16 + D3D11 |  | Axum :18731   | |
 |  | Sentry 匿名遥测 / 统计读写 |  | CustomController |  | events.rs     | |
 |  +-------------+-------------+  +--------+---------+  +---------------+ |
 |                |                         |                              |
@@ -32,34 +32,46 @@ MaaPetit 运行期由四个层次协同工作：前端界面负责配置管理�
                                         | Agent IPC (socket_id)
                                         v
 +-------------------------------------------------------------------------+
-|                Python 3.12.10 Agent (maapetit.agent)                    |
+|                Python 3.12.10 Agent (fnagent.agent)                    |
 |  registration.py -> task_control.py (前后台协同) + mouse_guard.py       |
 |  action/* (自定义动作   ) | recognition/ui_template.py                  |
 |  navigation/* (寻路定位)  | ort_ctypes.py -> maafw/onnxruntime_maa.dll  |
 +-------------------------------------------------------------------------+
 ```
 
-独立配置工具 `python -m maapetit.mcp`（`src/fnagent/mcp/`）通过标准输入输出与 AI 客户端通信。默认只读；写入配置须传入 `--allow-write` 并关闭桌面客户端。
+独立配置工具 `python -m fnagent.mcp`（`src/fnagent/mcp/`）通过标准输入输出与 AI 客户端通信。默认只读；写入配置须传入 `--allow-write` 并关闭桌面客户端。
 
 ## 前端层（`client/src/`）
 
 前端基于 React 19、TypeScript 5.8、Vite 7、Tailwind CSS 4 与 Zustand 5 构建，支持桌面与浏览器双通道通信：
 
-- **桌面与远程同源**：在 Tauri 窗口（Windows 使用 WebView2，Linux 使用 WebKitGTK）内运行时直接调用 `@tauri-apps/api` IPC 命令；在外部浏览器打开局域网地址时，自动切换为请求 Rust Axum 暴露的 REST 接口与 `/ws` WebSocket 实时流，两套入口共用同一份前端组件与状态机。
-- **纯前端离线规划工作台**包括农作物与堆肥（`cropPlantingData.ts`，17 种作物、153 种果实条目、5 档保底表、12 级路线）、花朵杂交（`flowerHybrid.ts`，常驻 7、星海 6、赛季限定 1 个花系）和料理食谱（`cuisineRecipes.ts`，165 道料理、4 类厨具、8 类 Buff）。它们全部在前端本地解算，无需连接游戏即可独立使用。
-  - 花田每色试算数量或自动配比总数上限为 999 株。`flowerSolver.ts` 提供快速排阵和完整基础搜索。`flowerSearch.ts` 在 Web Worker 中共用一次请求的截止时间，复核候选后才回传阶段结果。断点同时绑定输入和已复核的布局。工作台在提交结果前再次检查任务和下限，后台不可用时仅同步快速求解。
-  - 固定花田由 `flowerExact.ts` 执行可续算的分支定界。开放、无障碍且不允许受阻的窄田若配对关系为完全二部图，`flowerRowBound.ts` 可合并同侧亲本，逐行计算判定上界。只有放宽条件后仍能排除全部达标布局时才报告不可行。超时或分支过多时回到常规搜索。`flowerRepair.ts` 帮助混种寻找第一个达标阵，最终仍由 `flowerCandidates.ts` 按原约束复核。
-- **其余工作台**：生物、邻居与星海分别由 `CreatureWorkbenchModal.tsx`、`NeighborWorkbenchModal.tsx` 和 `StarseaWorkbenchModal.tsx` 实现。工作台组件位于 `client/src/components/`。
-- **移动端布局**：`hooks/useIsMobile.ts` 监听视口变化，在宽度小于 768 px 时切换为窄屏布局。导航栏在任何宽度都常驻：低于 1080 px 时自动收起为 56 px 图标栏（图标 + 分组细线），达到 1080 px 及以上时重新展开，展开态始终在当前布局内推开主内容而不使用浮层；手动切换可覆盖当前状态，直到再次跨过断点。收起与展开由 `mp-nav-shell` 上的 `data-nav-collapsed` 驱动一段共享过渡（`maapetit.css` 中的 `.mp-nav-rail` / `.mp-nav-fade` / `.mp-nav-fade-collapsed`）：导轨宽度按同一曲线插值，展开态文字先淡出、图标栏标记后淡入，反之亦然；关闭「界面轻动效」或系统开启减少动态效果时立即切换。收起/展开按钮本身是导轨底部的一条常规行，与设置行共用 `mp-nav-row` 的行高与内边距，因此它直接长在导航栏表面上：不需要独立的底色变量、边框、阴影或显隐动画，也不会在插值期间离开指针或留下残影。窄屏弹层复用 `components/shell/` 下的 `MobileSheet.tsx`。
-- **主题系统**：`client/src/themes/` 内置 8 套强调色预设（默认 `quece`，以及 `petit`、`starlight`、`sakura`、`terracotta`、`violet`、`twilight`、`crimson`），统一适配亮色与暗色高对比度色板。
+- **桌面与远程同源**：两边共用同一份前端组件与状态机，也按同一批地址问宿主。在外部浏览器打开局域网地址时，走 Rust Axum 的 REST 接口与 `/ws` WebSocket 实时流；在 Tauri 窗口（Windows 使用 WebView2，Linux 使用 WebKitGTK）内运行时，由 `api` 命令在同一个进程里问同一个地址，不经过网络，变化由 Tauri 事件送达。窗口、文件和程序这些只有桌面端能做的，另有 IPC 命令。
+- **纯前端离线规划工作台**包括农作物与堆肥（`cropPlantingData.ts`，17 种作物、153 种果实条目、5 档保底表、12 级路线）、花朵杂交（`flowerHybrid.ts`，常驻 7、星海 6、赛季限定 1 个花系）和料理食谱（`recipes.ts`，165 道料理、4 类厨具、8 类 Buff）。它们全部在前端本地解算，无需连接游戏即可独立使用。
+  - 花系和配方在 `flowerHybrid.ts`，一块花田怎么判定在 `flowerGarden.ts`，开几朵的分布在 `flowerYield.ts`，怎么种最好由 `flowerLayout/` 去找。花田每色试算数量或自动配比总数上限为 999 株。`flowerLayout/` 里，`flowerEmpiricalEval.ts` 按实测的 M3、M1 模型评分，`flowerPairSolver.ts` 排两种亲本，`flowerMultiSolver.ts` 排几种颜色，`flowerSolver.ts` 提供快速排阵和完整基础搜索。`flowerSearch.ts` 在 Web Worker 中共用一次请求的截止时间，复核候选后才回传阶段结果。断点同时绑定输入和已复核的布局。工作台在提交结果前再次检查任务和下限，后台不可用时仅同步快速求解。
+  - 固定花田由 `flowerExact.ts` 执行可续算的分支定界（结合有效发起上限与邻接配对上界剪枝）；只有放宽条件后仍能排除全部达标布局时才报告不可行。超时或分支过多时回到常规搜索。`flowerRepair.ts` 帮助混种寻找第一个达标阵，最终仍由 `flowerCandidates.ts` 按原约束复核。
+- **其余工作台**：生物、邻居与星海分别由 `CreatureWorkbenchModal.tsx`、`NeighborWorkbenchModal.tsx` 和 `StarseaWorkbenchModal.tsx` 实现。哪个页面都在 `client/src/features/`，每个页面一个文件夹。
+- **前端的分层**：文件分几层，只能从上往下用，也不能经过别的模块绕到上层；整个程序用的 `services/`、`stores/` 和 `utils/` 在它们旁边，也只有一个方向。由 `client/tests/layers.test.ts` 检查，例外都列在那里。一个新文件放哪一层，见[一个新文件放哪](layered-framework.md#一个新文件放哪)。
+  - `features/`：每个页面一个文件夹，页面之间不互相引用。
+  - `components/options/`：任务选项的编辑器和专用控件，自动流里和设置里用的是同一个。
+  - `components/items/`：各页共用的物品展示，例如图标、收集标记、小卡和「想要」按钮。
+  - `flows/`：要用到几个模块、又会改玩家记录的事，一件一个文件，例如扫描背包、扫描喜好、同步万象收藏、自动制作、料理的扫描，和去聚合站查的购物提醒、菜价提醒，由它们更新 `records/`。
+  - `runs/`：任务怎么开始、停下、收尾，它的报告怎么读，刷新后怎么接着看，结束后页面显示谁的，哪个任务都一样。它不认识任何一份玩家记录。
+  - `tasks/`：自动流里的一个任务是什么样的，哪个任务都一样：它有哪些选项，填的合不合格，旧版存下的怎么换，怎么变成一次运行的参数。队列里有哪些任务、玩家选了什么，在 `stores/`。
+  - `records/`：玩家自己的东西怎么存、怎么读、怎么改，和照着它们算的，例如今天给谁送什么。料理记录、背包、图鉴的收集标记、友邻记录和愿望单由宿主按游戏账号保存，自定义食材组也由宿主保存，但不分账号。它们都经 `utils/hostClient.ts` 读写。工作台的做菜方案、制作队列、购物清单和它的提醒、目标菜价提醒，聚合站页面自己记的，花朵的手头数量、排阵设置和花田实测，种植等级和果王保底，都只存在本机的 `localStorage`，不分账号。
+  - `catalog/`：食材、菜谱、家具、服饰、生物和友邻喜好这些资料，以及怎么查，对每个玩家都一样。结果只由参数和界面语言决定。除了提供界面语言的 `i18n/`，它和它加载的模块都不用浏览器存储、React、store 和后端接口。
+  - `services/`：要问主机端、要上网、要动游戏窗口才做得了，或者一直在后台做着的，例如连接、更新、通知和查聚合站。它看得到 `stores/`，不用组件；`records/` 和 `catalog/` 不用它。
+  - `stores/`：程序的设置和它现在的状态，怎么存、怎么读。有哪些设置、文件里没有时算什么，是 `stores/settings.ts` 里的两张清单。它在 `services/` 下面，不用服务，要问主机端时直接问。
+  - `utils/`、`types/`、`notifications/`：给它什么就算什么，不看程序现在怎样，所以谁都能用。
+- **移动端布局**：`hooks/useIsMobile.ts` 监听视口变化，在宽度小于 768 px 时切换为窄屏布局。导航栏在任何宽度都常驻：低于 1080 px 时自动收起为 56 px 图标栏（图标 + 分组细线），达到 1080 px 及以上时重新展开，展开态始终在当前布局内推开主内容而不使用浮层；手动切换可覆盖当前状态，直到再次跨过断点。收起与展开由 `mp-nav-shell` 上的 `data-nav-collapsed` 驱动一段共享过渡（`fnagent.css` 中的 `.mp-nav-rail` / `.mp-nav-fade` / `.mp-nav-fade-collapsed`）：导轨宽度按同一曲线插值，展开态文字先淡出、图标栏标记后淡入，反之亦然；关闭「界面轻动效」或系统开启减少动态效果时立即切换。收起/展开按钮本身是导轨底部的一条常规行，与设置行共用 `mp-nav-row` 的行高与内边距，因此它直接长在导航栏表面上：不需要独立的底色变量、边框、阴影或显隐动画，也不会在插值期间离开指针或留下残影。窄屏弹层复用 `components/ui/` 下的 `MobileSheet.tsx`。
+- **主题系统**：`client/src/themes/` 内置 8 套强调色预设（默认 `quece`，以及 `petit`、`starlight`、`sakura`、`terracotta`、`violet`、`twilight`、`crimson`），统一适配亮色与暗色高对比度色板。macOS 的窗口毛玻璃由 `NSVisualEffectView` 绘制，材质跟随 `NSApplication.appearance` 而不是 DOM 上的 `dark` class，因此 `utils/nativeAppearance.ts` 在应用主题变化时通过 `setTheme` 把外观同步给原生窗口；「跟随系统」主题把外观交还系统（传 `null`），否则强制进去的外观会让 WebView 的 `prefers-color-scheme` 反过来污染系统外观的解析。Windows 的 Mica 与 Linux 的 GTK 合成器各自跟随主题，不走这条同步。
 
 ## Rust 宿主与 HDR 色调映射管线（`client/src-tauri/`）
 
-桌面壳 `mxu` 和无头服务 `fnagent-daemon` 共享应用逻辑与原生资源管理。下面的箭头表示代码依赖，省略了日志等辅助依赖。
+桌面壳 `fncore` 和无头服务 `fnagent-daemon` 共享应用逻辑与原生资源管理。下面的箭头表示代码依赖，省略了日志等辅助依赖。
 
 ```mermaid
 flowchart TD
-    GUI["mxu · Tauri"] --> IPC["commands · IPC 注册与桌面窗口"]
+    GUI["fncore · Tauri"] --> IPC["commands · IPC 注册与桌面窗口"]
     GUI --> Web["fnagent-web · 配对、HTTP、WebSocket"]
     Daemon["fnagent-daemon"] --> Web
     IPC --> App["fnagent-app · 计划、调度与结算"]
@@ -108,9 +120,9 @@ flowchart LR
 - `fnagent-core/src/commands/process.rs` 根据启动策略处理等待、停止和子进程回收。`crates/system/platform/src/mouse_guard.rs` 维护 Windows 鼠标钩子及租约期限。
 - `fnagent-update` 的整包和差分安装共享 `installer.rs` 的安装位置核验。聚合数据缓存、账号统计和路线文件分别由 `fnagent-aggregator`、`fnagent-account`、`fnagent-routes` 管理。
 
-- `crates/fnagent-core/src/single_instance.rs`：目录级单实例锁。作用域为规范化后的数据目录与当前用户标识联合计算的 SHA-256 哈希；Windows 以命名管道（`FILE_FLAG_FIRST_PIPE_INSTANCE` + 当前用户 SID DACL + Medium 完整性标签）同时承担互斥与唤醒通道，普通权限双击可直接唤醒并置顶管理员实例且不重复触发 UAC；Unix 用 `flock` + 每用户运行目录下的 Unix socket + `poll` 自管道退出。启动探测位于 UAC 自提权与 WebView2 检测之前，应用内重启通过 `--replace-pid` / `MAAPETIT_REPLACE_PID` 等待旧进程退出后交接。
+- `crates/fnagent-core/src/single_instance.rs`：目录级单实例锁。作用域为规范化后的数据目录与当前用户标识联合计算的 SHA-256 哈希；Windows 以命名管道（`FILE_FLAG_FIRST_PIPE_INSTANCE` + 当前用户 SID DACL + Medium 完整性标签）同时承担互斥与唤醒通道，普通权限双击可直接唤醒并置顶管理员实例且不重复触发 UAC；Unix 用 `flock` + 每用户运行目录下的 Unix socket + `poll` 自管道退出。启动探测位于 UAC 自提权与 WebView2 检测之前，应用内重启通过 `--replace-pid` / `FN_REPLACE_PID` 等待旧进程退出后交接。
 - `webview2/`（`detection.rs`、`dialog.rs`、`install.rs`、`webview2/mod.rs`）：启动前探测系统 WebView2 Runtime，缺失时弹窗引导下载。
-- **受限环境兼容细节**：`Cargo.toml` 中 `tauri-plugin-http` 显式关闭默认 `cookies` 特性，避免插件初始化时在 `%LOCALAPPDATA%\org.maapetit.desktop\.cookies` 触发权限异常（`os error 5`）导致客户端启动崩溃。
+- **受限环境兼容细节**：`Cargo.toml` 中 `tauri-plugin-http` 显式关闭默认 `cookies` 特性，避免插件初始化时在 `%LOCALAPPDATA%\org.fnagent.desktop\.cookies` 触发权限异常（`os error 5`）导致客户端启动崩溃。
 
 ### HDR WGC FP16 + GPU 色调映射管线（`crates/system/hdr/src/`）
 
@@ -130,19 +142,19 @@ Windows 开启系统 HDR 后，传统 8-bit 截图路径会出现高光裁切、
 
 Rust 宿主在独立的 Tokio 异步任务中启动基于 Axum 0.7 的 HTTP 与 WebSocket 服务，不阻塞桌面主窗口启动：
 
-- **绑定地址与端口**　默认监听 `127.0.0.1:12701`。桌面端可在端口占用时顺延，确认开启 `allowLanHttp` 后重启才会监听 `0.0.0.0`。独立宿主使用指定端口，只有传入 `--allow-lan` 时才对外监听。两者均使用明文 HTTP。
+- **绑定地址与端口**　默认监听 `127.0.0.1:18731`。桌面端可在端口占用时顺延，确认开启 `allowLanHttp` 后重启才会监听 `0.0.0.0`。独立宿主使用指定端口，只有传入 `--allow-lan` 时才对外监听。两者均使用明文 HTTP。
 - **核心路由**　下列路径省略了共同前缀 `/api`。实例、任务和截图由 `maa/mod.rs` 组装，和其他业务路由共用会话验证。
   - 配置与业务数据：`GET /interface`、`GET|PUT|POST /config`、`GET /account-state`、`GET /fishing-stats`、`POST /fishing-stats/clear`、`GET /background-image` 以及日志与心跳查询接口。
   - MaaFramework 控制：`GET /maa/state`、`GET /maa/initialized`、`GET /maa/devices`、`GET /maa/windows`、`PUT|DELETE /maa/instances/:id`，以及实例级子路由 `/maa/instances/:id/connect`、`/resource/load`、`/tasks/run`、`/tasks/start`、`/tasks/stop` 和截图预览接口。
   - 实时广播：`GET /ws` 升级为 WebSocket 连接，由 `socket.rs` 订阅 `fnagent-maa/src/events.rs` 推送任务状态变更、焦点步骤消息与运行日志；其余静态路径回退托管前端构建产物。
 
-## Python Agent 核心基础设施（`maapetit.agent`）
+## Python Agent 核心基础设施（`fnagent.agent`）
 
-Python Agent 运行在独立子进程 `./python/python.exe -u -m maapetit.agent <socket_id>` 中，与 `maapetit.paths` / `maapetit.mcp` 同属 `maapetit` 包：
+Python Agent 运行在独立子进程 `./python/python.exe -u -m fnagent.agent <socket_id>` 中，与 `fnagent.paths` / `fnagent.mcp` 同属 `fnagent` 包：
 
 ### 1. 注册装饰器与本地启动会话（`registration.py`）
 
-`main.py` 通过导入 `action/` 和 `recognition/` 下的模块注册动作与识别器。
+`main.py` 通过导入 `action/`、`recognition/` 和各功能包 `wiring/` 下的模块注册动作与识别器。
 
 - `@agent_action(name, stop_on_failure=False)` 与 `@agent_recognition(name)` 包装所有扩展类，统一接入性能剖析（`performance.py`）、节点日志作用域（`message_log.py`）、前后台会话（`task_control.py`）、失败截图与堆栈留证（`diagnostics.py`）以及非静默动作的耗时统计。
 - `local_registration(resource)` 上下文管理器供独立预任务进程（`src/fnagent/agent/start_game.py`）在本地 Maa 会话中复用同一批受保护的动作类，每次游戏重启时绑定全新实例并用 `Event` 等待 Python 回调彻底结束后再释放 `Tasker`。
@@ -151,7 +163,7 @@ Python Agent 运行在独立子进程 `./python/python.exe -u -m maapetit.agent 
 
 `ForegroundSession` 解决用户切出游戏窗口时的误操作与超时误判问题：
 
-- 读取 `MaaPetit_FocusLost` 载体节点的 `mode` 参数（`pause` / `return` / `background`）。在默认的 `pause` 模式下，一旦检测到游戏离开前台，会话在安全检查点挂起等待，并将挂起时长计入 `paused_seconds`，使任务的有效超时（active-time deadline）自动顺延；恢复前台后递增 `generation` 并强制重新截帧，丢弃暂停前的陈旧图像。会话还通过锁保护暂停起止，并以 `active_seconds()` 无阻塞返回「单调时间减去已结算暂停与当前暂停」的有效时间快照，供定点、海岸巡逻与街市绕桥的钓鱼统计结算 `duration_secs`（常驻辅助仍沿用普通单调时钟），可安全用于嵌套回调与跨线程共享。
+- 读取 `FieldNotes_FocusLost` 载体节点的 `mode` 参数（`pause` / `return` / `background`）。在默认的 `pause` 模式下，一旦检测到游戏离开前台，会话在安全检查点挂起等待，并将挂起时长计入 `paused_seconds`，使任务的有效超时（active-time deadline）自动顺延；恢复前台后递增 `generation` 并强制重新截帧，丢弃暂停前的陈旧图像。会话还通过锁保护暂停起止，并以 `active_seconds()` 无阻塞返回「单调时间减去已结算暂停与当前暂停」的有效时间快照，供定点、海岸巡逻与街市绕桥的钓鱼统计结算 `duration_secs`（常驻辅助仍沿用普通单调时钟），可安全用于嵌套回调与跨线程共享。
 - 首帧到达时调用 `validate_frame()` 配合 `game_view.py` 校验图像比例是否匹配当前 `GameDisplayProfile`（16:9 或 16:10），不兼容时立即释放所有按键、通知用户并调用 `post_stop()`，避免在错误坐标系下胡乱点击。
 - 在单个根任务作用域内缓存 `context.tasker.controller` 代理对象，防止重复查询底层属性导致输入适配器已持有的原生控制器句柄失效。
 
@@ -198,13 +210,13 @@ Python Agent 运行在独立子进程 `./python/python.exe -u -m maapetit.agent 
 
 ### DirectML 与拟人鼠标
 
-- **DirectML**：视觉推理默认使用 CPU，启动环境变量 `MAAPETIT_ORT_DML` 优先于开关。Windows 下开启后，可在「游戏画面与引擎」选择推理设备，下次启动任务生效。自动选择优先尝试 `MAAPETIT_DML_DEVICE`，再按 DXGI 顺序探测，最后尝试 Windows 确认为无独立渲染能力的间接显示设备。列表会标注这类设备，并在可用时显示驱动名称。手动选择按设备标识重新匹配，不使用环境变量中的编号；设备无法唯一匹配或初始化失败时直接回退 CPU，不尝试其他 GPU。设备更换或标识变化后请刷新并重新选择。推理日志按模型记录实际后端、显卡编号、名称和回退原因。此设置不改变游戏、界面或 HDR 采集使用的显卡。
-- **拟人鼠标**：`options/Runtime.json` 的 `MouseMotionSpeed` 通过 `MaaPetit_MouseMotion` 控制 `navigation/controller.py` 的分步移动。默认 `instant` 不拆分位移；`brisk`、`natural`、`relaxed` 调整步数和间隔。逐帧纠偏的闭环可调用 `relative_camera(..., humanize=False)`，避免叠加延迟。
+- **DirectML**：视觉推理默认使用 CPU，启动环境变量 `FN_ORT_DML` 优先于开关。Windows 下开启后，可在「游戏画面与引擎」选择推理设备，下次启动任务生效。自动选择优先尝试 `FN_DML_DEVICE`，再按 DXGI 顺序探测，最后尝试 Windows 确认为无独立渲染能力的间接显示设备。列表会标注这类设备，并在可用时显示驱动名称。手动选择按设备标识重新匹配，不使用环境变量中的编号；设备无法唯一匹配或初始化失败时直接回退 CPU，不尝试其他 GPU。设备更换或标识变化后请刷新并重新选择。推理日志按模型记录实际后端、显卡编号、名称和回退原因。此设置不改变游戏、界面或 HDR 采集使用的显卡。
+- **拟人鼠标**：`options/Runtime.json` 的 `MouseMotionSpeed` 通过 `FieldNotes_MouseMotion` 控制 `navigation/controller.py` 的分步移动。默认 `instant` 不拆分位移；`brisk`、`natural`、`relaxed` 调整步数和间隔。逐帧纠偏的闭环可调用 `relative_camera(..., humanize=False)`，避免叠加延迟。
 
 ### 类型化状态机、网络恢复与持久化
 
 - `stamina/engine.py` 的 `_SafeEatSession` 封装单次安全进食的状态。处理网络中断时，按 `network_recovery.py` 的返回类型区分正常、已恢复、停止、交还控制和失败，不能只判断真假。重连受次数和等待时间限制，遇到登录或验证码时不能继续自动重试。
-- `file_io.py` 统一提供原子 JSON 读写（`read_json` / `write_json`，临时文件 `fsync` 后原子替换）与跨进程排他文件锁 `process_file_lock`（Windows 用 `msvcrt.locking`，POSIX 用 `fcntl.flock`），供 `account_state.py`、`cuisine_record.py`、`stats_ledger.py` 等共享状态文件复用。
+- `file_io.py` 统一提供原子 JSON 读写（`read_json` / `write_json`，临时文件 `fsync` 后原子替换）与跨进程排他文件锁 `process_file_lock`（Windows 用 `msvcrt.locking`，POSIX 用 `fcntl.flock`），供共享状态文件复用。按账号保存的文件（`account_state.py`、`shared/account_files.py`、`stats_ledger.py`）经过 `read_stored`、`save_stored` 和 `locked_store`，报错不带本机路径和 UID。
 - `daily_quota.py` 的 `DailyQuotaStore` 按日期和应用版本维护 `QuotaState`。它通过 `file_io.write_json` 避免 JSON 残缺，但并发锁仅在进程内有效。
 
 ### 兑换码
@@ -215,23 +227,23 @@ Python Agent 运行在独立子进程 `./python/python.exe -u -m maapetit.agent 
 
 配对只授权当前设备。局域网 HTTP 可查看脱敏状态、使用已配置服务和修改普通设置。请勿在局域网页面输入新密钥。更新凭证的替换或删除、代理修改、通知测试、绑定、连接资料变更和撤销其他设备须在桌面或宿主本机回环页面操作。浏览器在发出请求前检查连接，宿主还要验证底层对端、请求来源和有效会话。
 
-无头部署可在宿主本机访问 `http://127.0.0.1:12701/`，也可以使用受保护的本地端口转发，保持两端端口一致并单独配对。按实际监听端口替换 12701。不要把本机管理入口转发为公共服务。仅有 HTTPS 或转发头不会提升权限。
+无头部署可在宿主本机访问 `http://127.0.0.1:18731/`，也可以使用受保护的本地端口转发，保持两端端口一致并单独配对。按实际监听端口替换 18731。不要把本机管理入口转发为公共服务。仅有 HTTPS 或转发头不会提升权限。
 
 配对码一次有效。浏览器的 Cookie 有效期为一年，随使用续期。宿主设备登记没有固定到期日。丢失设备时在宿主撤销。撤销会拒绝新请求并中止仍在等待请求体的敏感请求，已开始的系统库写入或远端操作无法撤回。
 
 ## 遥测与隐私边界
 
-MaaPetit 的诊断与遥测设计遵循最小化与默认脱敏原则，代码层面的硬边界分布在 `interface.json`、`client/src/services/telemetryService.ts`、`client/src-tauri/crates/fnagent-telemetry/src/telemetr` 与 `coastal_samples.py` 中：
+FieldNotes 的诊断与遥测设计遵循最小化与默认脱敏原则，代码层面的硬边界分布在 `interface.json`、`client/src/stores/telemetrySwitch.ts`、`client/src/services/telemetryService.ts`、`client/src-tauri/crates/fnagent-telemetry/src/telemetry.rs` 与 `coastal_samples.py` 中：
 
 1. **开发构建强制熔断**：前端 `isTelemetryBlockedByBuild()` 在 `import.meta.env.DEV` 或非正式发行构建下直接禁用遥测通道，本地开发调试不会向线上端点发送杂音数据。
 2. **剔除系统身份信息**：Rust 端初始化 Sentry 时固定设置 `send_default_pii(false)`，仅使用由本机硬件标识单向哈希生成的匿名 `MACHINE_ID`，不采集操作系统登录名、计算机名、IP 或账号信息。
 3. **三项独立用户开关**：用户在设置中可随时分别开关 `helpImproveSoftware`（错误与崩溃诊断，含失败日志与遮罩 UID 的失败现场截图包）、`helpImproveUsageTelemetry`（匿名功能与性能统计，每日最多 40 条结构化 JSON，不含 UID 与路径）和 `helpImproveCoastalSamples`（视觉场景采样，覆盖钓鱼与白线路线任务，每日最多 8 张，优先异常与暗光场景）。
 4. **自由文本折叠脱敏**：前端 `summarizeInputValue` 在上报任务配置摘要时，会将所有自由文本输入字段（如官方启动器本地路径、自定义兑换码、过滤关键词、Webhook 地址）统一脱敏为 `'filled'` 或 `'empty'` 两个枚举状态，原始字符串绝不出本机。
-5. **游戏截图遮黑 UID**：无论是开发者采图（`InspectUIAction`）、失败现场诊断附件，还是 `coastal_samples.py` 的钓鱼与白线路线视觉采样，都会在编码 JPEG/PNG 前先调用 `diagnostics.diagnostic_image(frame, full_frame=True)` 将画面右下角玩家 UID 区域涂黑遮挡。
+5. **游戏截图遮黑 UID**：无论是开发者采图（`InspectUIAction`）、失败现场诊断附件，还是 `coastal_samples.py` 的钓鱼与白线路线视觉采样，都会在编码 JPEG/PNG 前先调用 `diagnostics.diagnostic_image(frame, full_frame=True)`，把玩家 UID 会出现的两处涂黑：画面右下角，以及游戏内手机标题里名字下面的一行。仅凭截图无法判断手机是否打开，因此两处每张都涂。游戏四周也可能有黑边，夜里和画面分不清，因此不看像素，只按截图的宽高列出游戏可能占的位置（整张，以及夹在黑边中间的 16:10、16:9 和 21:9），每个位置都涂这两处。宿主上传和导出的截图、客户端的反馈截图都按 `resource/data/diagnostic_images.json` 里的数，用同一套算法。任务失败时，宿主上传 `on_error/` 里的 PNG 和 JPEG 前会再涂一次，无法解码或尺寸不像整张游戏画面的不上传，张数记在事件的 `attachment.warnings`。
 
 ## 聚合站发布的授权边界
 
-以下为 [#1437](https://github.com/architect9331/MaaPetit/issues/1437) 的迁移约定。统一查询、数量上限、有效窗口和手动与自动记录的互通由 [#719](https://github.com/architect9331/MaaPetit/issues/719) 定义。存储迁移落地前，旧浏览器存储和 Agent 的状态文件仍可能包含明文。
+以下为 [#1437](https://github.com/architect9331/FieldNotes/issues/1437) 的迁移约定。统一查询、数量上限、有效窗口和手动与自动记录的互通由 [#719](https://github.com/architect9331/FieldNotes/issues/719) 定义。存储迁移落地前，旧浏览器存储和 Agent 的状态文件仍可能包含明文。
 
 | 发起方 | 凭证保管和管理范围 |
 | --- | --- |
@@ -247,4 +259,4 @@ MaaPetit 的诊断与遥测设计遵循最小化与默认脱敏原则，代码�
 
 首次进入聚合站时，桌面或已配对的浏览器将旧客户端标识、各频道管理记录交给宿主。浏览器只在安全上下文中发送旧值。局域网 HTTP 页面遇到旧值会保留原件并停止迁移。旧站点存储按浏览器来源隔离，改用新地址不自动搬迁旧值，请勿先清除原站点数据。点赞索引改用不透明引用。身份资料中的星空码、UID 和昵称仍留在当前浏览器或桌面，可以在身份管理中删除。未发送草稿可在发布对话框清空。
 
-自动任务从宿主启动，首次发布前迁移旧文件 `config/aggregator/publish_state.json`。独立 Agent 无法直接发布。宿主在 `config/aggregator` 写入按目录和来源隔离的加密文件。系统库中的密钥名以 `config-v2:MaaPetit-publication-` 开头，密钥与目录及设备绑定。迁移失败时保留旧值，排除锁定或磁盘问题后重新进入页面或启动任务。远端已受理时请先核对发布记录。
+自动任务从宿主启动，首次发布前迁移旧文件 `config/aggregator/publish_state.json`。独立 Agent 无法直接发布。宿主在 `config/aggregator` 写入按目录和来源隔离的加密文件。系统库中的密钥名以 `config-v2:FieldNotes-publication-` 开头，密钥与目录及设备绑定。迁移失败时保留旧值，排除锁定或磁盘问题后重新进入页面或启动任务。远端已受理时请先核对发布记录。

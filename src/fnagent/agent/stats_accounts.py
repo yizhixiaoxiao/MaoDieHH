@@ -16,7 +16,9 @@ from fnagent.agent.file_io import read_json
 from fnagent.agent.game_view import GameFrameSizeError, parse_game_frame
 from fnagent.agent.img_types import Frame, OCRHit
 from fnagent.agent.navigation.controller import desktop_captured_window
+from fnagent.agent.navigation.models import GameWindowClosed
 from fnagent.agent.runtime_paths import data_directory
+from fnagent.agent.task_control import TaskStopped
 from fnagent.agent.uid_cover import cover_shown, window_picture
 from fnagent.paths import app_root
 
@@ -225,7 +227,8 @@ def detect_account_key(
 ) -> str | None:
     """Best-effort bottom-right HUD UID detection returning `CN:<uid>`, or `None` if unavailable.
 
-    Never raises and never logs the raw UID to preserve telemetry/diagnostic privacy boundaries.
+    Control-flow interruption exceptions (`TaskStopped`, `GameWindowClosed`) propagate directly;
+    other errors degrade to `None`. Never logs the raw UID to preserve telemetry/diagnostic privacy.
     """
     try:
         img = runtime.capture() if frame is None else frame
@@ -239,6 +242,8 @@ def detect_account_key(
             uid = _read_uid(runtime, uncovered, min_score=min_score, root=root)
         if uid:
             return normalize_account_key(f"CN:{uid}")
+    except (TaskStopped, GameWindowClosed):
+        raise
     except Exception:
         return None
     return None

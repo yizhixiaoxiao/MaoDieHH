@@ -17,6 +17,8 @@ fn only_fishing_tasks_can_raise_alerts() {
         ("FieldNotes_CoastalFishing", Some(Coast)),
         ("FieldNotes_InlandLakeFishing", Some(Pond)),
         ("FieldNotes_BazaarBridgeFishing", Some(Bazaar)),
+        ("FieldNotes_SixFishing", Some(SixPond)),
+        ("FieldNotes_SixCalibration", None),
         ("FieldNotes_CoastalPatrolTest", None),
         ("FieldNotes_Exploration", None),
         ("", None),

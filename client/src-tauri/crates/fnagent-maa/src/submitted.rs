@@ -77,6 +77,12 @@ const ORDINARY: &[BuiltinTask] = &[
         en: "Auto-Cooking",
     },
     BuiltinTask {
+        key: "value_cook",
+        entry: "FieldNotes_ValueCook",
+        zh: "性价比做饭",
+        en: "Best-Value Cooking",
+    },
+    BuiltinTask {
         key: "cooking_inventory_scan_next",
         entry: "FieldNotes_CookingInventoryScanNext",
         zh: "扫描料理库存（重构版）",
@@ -143,6 +149,12 @@ const ORDINARY: &[BuiltinTask] = &[
         en: "Auto-Chat with Neighbor",
     },
     BuiltinTask {
+        key: "npc_visit",
+        entry: "FieldNotes_NpcVisit",
+        zh: "友邻任务",
+        en: "Neighbor visit",
+    },
+    BuiltinTask {
         key: "star_visit",
         entry: "FieldNotes_StarVisit",
         zh: "星空码拜访",
@@ -161,8 +173,8 @@ const ORDINARY: &[BuiltinTask] = &[
         en: "Scan Items at Glenn's Goods",
     },
     BuiltinTask {
-        key: "six_fishing",
-        entry: "FieldNotes_SixFishing",
+        key: crate::FishingScene::SixPond.task_name(),
+        entry: crate::FishingScene::SixPond.entry(),
         zh: "双排六池钓鱼（顺时针）",
         en: "Clockwise fishing in six ponds",
     },
@@ -183,6 +195,12 @@ const ORDINARY: &[BuiltinTask] = &[
         entry: "FieldNotes_TreeChopping",
         zh: "自动砍树",
         en: "Auto Tree Chopping",
+    },
+    BuiltinTask {
+        key: "tree_chopping_pickup",
+        entry: "FieldNotes_TreeChoppingPickup",
+        zh: "拾取砍树掉落物",
+        en: "Pick Up Tree Drops",
     },
     BuiltinTask {
         key: "beachcombing",

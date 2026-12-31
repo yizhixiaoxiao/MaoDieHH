@@ -38,6 +38,8 @@ pub struct AgentOutputEvent {
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
 pub struct RadiantCatchData {
     pub mode: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub route: Option<String>,
     pub fish_name: Option<String>,
     pub cast_index: Option<u64>,
 }
@@ -77,6 +79,22 @@ pub struct AgentEventPayload {
     pub data: RadiantCatchData,
 }
 
+/// QQ 机器人请求前端启动实例（对应 Tauri `qq-command-start` 事件）。
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct QqCommandStartEvent {
+    pub instance_id: String,
+    pub request_id: String,
+}
+
+/// QQ 机器人请求前端回报统计数据（对应 Tauri `qq-stats-request` 事件）。
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct QqStatsRequestEvent {
+    pub kind: String,
+    pub request_id: String,
+}
+
 
 
 /// 通过 WebSocket 推送给浏览器客户端的事件线格式。
@@ -101,6 +119,14 @@ pub enum WsEvent {
     #[serde(rename = "maa-agent-event")]
     AgentEvent(AgentEventPayload),
 
+    /// QQ 机器人请求启动实例。
+    #[serde(rename = "qq-command-start")]
+    QqCommandStart(QqCommandStartEvent),
+
+    /// QQ 机器人请求回报钓鱼统计。
+    #[serde(rename = "qq-stats-request")]
+    QqStatsRequest(QqStatsRequestEvent),
+
     #[serde(rename = "harvest-session-committed")]
     HarvestSessionCommitted(Box<HarvestSessionEvent>),
 
@@ -115,12 +141,12 @@ pub enum WsEvent {
     RedeemCodesChanged,
     #[serde(rename = "fertilizer-timer-changed")]
     FertilizerTimerChanged,
-    /// Per-account cooking records changed.
-    #[serde(rename = "cuisine-record-changed")]
-    CuisineRecordChanged,
-    /// Per-account wishlists changed.
-    #[serde(rename = "wishlist-changed")]
-    WishlistChanged,
+    /// A record of the host changed, on a page or by what a scan found (`fnagent_account::AccountRecord`).
+    #[serde(rename = "account-record-changed")]
+    AccountRecordChanged,
+    /// The agent wrote records itself, or a task of it has ended: it may also have been the game of another account.
+    #[serde(rename = "records-written")]
+    RecordsWritten,
     /// Local runtime integrity status changed.
     #[serde(rename = "integrity-changed")]
     IntegrityChanged,
@@ -150,6 +176,13 @@ pub enum CoreEvent {
     },
     /// Structured business event emitted by the Python agent.
     AgentEvent(AgentEventPayload),
+    /// QQ 机器人请求启动实例。
+    QqCommandStart {
+        instance_id: String,
+        request_id: String,
+    },
+    /// QQ 机器人请求回报钓鱼统计。
+    QqStatsRequest { kind: String, request_id: String },
     /// A versioned resident harvest snapshot written successfully by the Agent.
     HarvestSessionCommitted(Box<HarvestSessionEvent>),
     /// 用户配置发生变更。
@@ -170,10 +203,10 @@ pub enum CoreEvent {
     /// 兑换码状态更新。
     RedeemCodesChanged,
     FertilizerTimerChanged,
-    /// 按账号的料理记录更新。
-    CuisineRecordChanged,
-    /// 按账号的愿望单更新。
-    WishlistChanged,
+    /// 主机端存的记录更新：在页面上改的，或者一次扫描读到的。
+    AccountRecordChanged,
+    /// 智能体自己写了记录，或者它的一个任务结束了：游戏里也可能换了账号。
+    RecordsWritten,
     /// 客户端完整性校验状态更新。
     IntegrityChanged,
     /// 全局鼠标快捷键触发。
@@ -195,6 +228,19 @@ impl CoreEvent {
                 line: line.clone(),
             }),
             Self::AgentEvent(payload) => Some(WsEvent::AgentEvent(payload.clone())),
+            Self::QqCommandStart {
+                instance_id,
+                request_id,
+            } => Some(WsEvent::QqCommandStart(QqCommandStartEvent {
+                instance_id: instance_id.clone(),
+                request_id: request_id.clone(),
+            })),
+            Self::QqStatsRequest { kind, request_id } => {
+                Some(WsEvent::QqStatsRequest(QqStatsRequestEvent {
+                    kind: kind.clone(),
+                    request_id: request_id.clone(),
+                }))
+            }
             Self::HarvestSessionCommitted(payload) => {
                 Some(WsEvent::HarvestSessionCommitted(payload.clone()))
             }
@@ -210,8 +256,8 @@ impl CoreEvent {
             Self::HarvestStatsChanged => Some(WsEvent::HarvestStatsChanged),
             Self::RedeemCodesChanged => Some(WsEvent::RedeemCodesChanged),
             Self::FertilizerTimerChanged => Some(WsEvent::FertilizerTimerChanged),
-            Self::CuisineRecordChanged => Some(WsEvent::CuisineRecordChanged),
-            Self::WishlistChanged => Some(WsEvent::WishlistChanged),
+            Self::AccountRecordChanged => Some(WsEvent::AccountRecordChanged),
+            Self::RecordsWritten => Some(WsEvent::RecordsWritten),
             Self::IntegrityChanged => Some(WsEvent::IntegrityChanged),
             Self::ExitAfterRun { .. } | Self::MouseHotkey { .. } => None,
         }
@@ -280,6 +326,16 @@ impl EventBus {
         true
     }
 
+    /// The agent wrote a record of an account (`shared/account_files.py`), and its task goes on: the pages
+    /// that show one read it again.
+    pub(crate) fn consume_records_written(&self, line: &str) -> bool {
+        let written = line == "__FN_RECORDS_V1__";
+        if written {
+            self.emit(CoreEvent::RecordsWritten);
+        }
+        written
+    }
+
     pub fn fertilizer_starts(&self) -> tokio::sync::watch::Receiver<Option<FertilizerStart>> {
         self.fertilizer.subscribe()
     }
@@ -328,6 +384,15 @@ mod tests {
         assert_eq!(starts.borrow().as_ref().unwrap().minutes, 800);
     }
 
+    #[test]
+    fn the_pages_hear_of_a_record_the_agent_wrote_while_its_task_goes_on() {
+        let bus = EventBus::new(4);
+        let mut events = bus.subscribe();
+        assert!(!bus.consume_records_written("已扣掉用掉的食材"));
+        assert!(bus.consume_records_written("__FN_RECORDS_V1__"));
+        assert!(matches!(events.try_recv(), Ok(CoreEvent::RecordsWritten)));
+    }
+
     struct RecordingSink(Mutex<Vec<String>>);
 
     impl EventSink for RecordingSink {
@@ -337,6 +402,13 @@ mod tests {
                 CoreEvent::AgentOutput { instance_id, .. } => format!("agent:{instance_id}"),
                 CoreEvent::AgentEvent(payload) => {
                     format!("agent-event:{}:{}", payload.instance_id, payload.event_id)
+                }
+                CoreEvent::QqCommandStart {
+                    instance_id,
+                    request_id,
+                } => format!("qq-start:{instance_id}:{request_id}"),
+                CoreEvent::QqStatsRequest { kind, request_id } => {
+                    format!("qq-stats:{kind}:{request_id}")
                 }
                 CoreEvent::HarvestSessionCommitted(payload) => {
                     format!("harvest:{}:{}", payload.instance_id, payload.event_id)
@@ -348,8 +420,8 @@ mod tests {
                 CoreEvent::HarvestStatsChanged => "harvest".to_string(),
                 CoreEvent::RedeemCodesChanged => "redeem".to_string(),
                 CoreEvent::FertilizerTimerChanged => "fertilizer".to_string(),
-                CoreEvent::CuisineRecordChanged => "cuisine".to_string(),
-                CoreEvent::WishlistChanged => "wishlist".to_string(),
+                CoreEvent::RecordsWritten => "records".to_string(),
+                CoreEvent::AccountRecordChanged => "account-record".to_string(),
                 CoreEvent::IntegrityChanged => "integrity".to_string(),
                 CoreEvent::MouseHotkey { action } => format!("hotkey:{action}"),
             };
@@ -450,6 +522,7 @@ mod tests {
             occurred_at: "2026-12-12T16:08:01+08:00".into(),
             instance_id: "fnagent".into(),
             data: RadiantCatchData {
+                route: None,
                 mode: "coastal".into(),
                 fish_name: Some("青鱼".into()),
                 cast_index: Some(12),
@@ -462,5 +535,31 @@ mod tests {
         assert_eq!(ws_event, WsEvent::AgentEvent(event));
         let actual = serde_json::to_value(ws_event).unwrap();
         assert_eq!(actual, expected);
+    }
+
+    #[test]
+    fn qq_events_use_camel_case_payloads_on_the_websocket() {
+        let start = CoreEvent::QqCommandStart {
+            instance_id: "inst-1".into(),
+            request_id: "req-1".into(),
+        };
+        assert_eq!(
+            serde_json::to_value(start.to_ws_event().unwrap()).unwrap(),
+            serde_json::json!({
+                "type": "qq-command-start",
+                "payload": { "instanceId": "inst-1", "requestId": "req-1" }
+            })
+        );
+        let stats = CoreEvent::QqStatsRequest {
+            kind: "summary".into(),
+            request_id: "req-2".into(),
+        };
+        assert_eq!(
+            serde_json::to_value(stats.to_ws_event().unwrap()).unwrap(),
+            serde_json::json!({
+                "type": "qq-stats-request",
+                "payload": { "kind": "summary", "requestId": "req-2" }
+            })
+        );
     }
 }

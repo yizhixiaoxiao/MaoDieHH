@@ -616,7 +616,7 @@ pub(crate) fn collect_privileged_nodes_from_bundle(bundle_dir: &Path, out: &mut 
     }
 }
 
-fn parse_lenient_pipeline_layers(raw: &str) -> Vec<Map<String, Value>> {
+pub(crate) fn parse_lenient_pipeline_layers(raw: &str) -> Vec<Map<String, Value>> {
     let trimmed = raw.strip_prefix('\u{feff}').unwrap_or(raw).trim();
     if trimmed.is_empty() {
         return Vec::new();
@@ -737,15 +737,15 @@ mod tests {
     #[test]
     fn rejects_case_whitespace_unicode_and_nested_variants() {
         for payload in [
-            r#"{"N":{"action":"Custom","custom_action":"fncore_launch_action"}}"#,
+            r#"{"N":{"action":"Custom","custom_action":"fn_launch_action"}}"#,
             r#"{"N":{"action":"Custom","custom_action":"  FN_WEBHOOK_ACTION \t"}}"#,
             r#"{"N":{"action":"Custom","Custom_Action":"FN_POWER_ACTION"}}"#,
-            // Unicode escape for 'M' (\u004d)
-            r#"{"N":{"action":"Custom","custom_action":"\u004dXU_KILLPROC_ACTION"}}"#,
+            // Unicode escape for 'F' (\u0046)
+            r#"{"N":{"action":"Custom","custom_action":"\u0046N_KILLPROC_ACTION"}}"#,
             // Nested inside an array layer after a benign first layer
             r#"[{"FieldNotes_ClaimMail":{"custom_action_param":{}}},{"N":{"custom_action":"FN_LAUNCH_ACTION"}}]"#,
             // Nested inside an arbitrary sub-object
-            r#"{"N":{"attach":{"nested":{"custom_action":"fncore_power_action"}}}}"#,
+            r#"{"N":{"attach":{"nested":{"custom_action":"fn_power_action"}}}}"#,
             // Type confusion on custom_action
             r#"{"N":{"custom_action":["FN_LAUNCH_ACTION"]}}"#,
             // NUL byte obfuscation
@@ -795,7 +795,7 @@ mod tests {
         for payload in [
             // Built-in FN privileged entries overridden without custom_action
             r#"{"FN_LAUNCH":{"custom_action_param":{"program":"cmd.exe","args":"/c calc","use_cmd":true}}}"#,
-            r#"{" fncore_webhook ":{"custom_action_param":{"url":"http://169.254.169.254/latest/meta-data/"}}}"#,
+            r#"{" fn_webhook ":{"custom_action_param":{"url":"http://169.254.169.254/latest/meta-data/"}}}"#,
             r#"{"FN_KILLPROC":{"custom_action_param":{"kill_self":false,"process_name":"MsMpEng.exe"}}}"#,
             r#"{"FN_POWER":{"custom_action_param":{"power_action":"shutdown"}}}"#,
             // Dynamically discovered privileged node from interface/resource/desktop
@@ -804,7 +804,7 @@ mod tests {
             r#"{"FieldNotes_ClaimMail":{"next":["FN_LAUNCH"]}}"#,
             r#"{"FieldNotes_ClaimMail":{"next":["[JumpBack]FN_POWER"]}}"#,
             r#"{"FieldNotes_ClaimMail":{"next":[{"name":"CustomHostLauncher","jump_back":true}]}}"#,
-            r#"{"FieldNotes_ClaimMail":{"on_error":["fncore_webhook"]}}"#,
+            r#"{"FieldNotes_ClaimMail":{"on_error":["fn_webhook"]}}"#,
             r#"{"FieldNotes_ClaimMail":{"interrupt":"FN_KILLPROC"}}"#,
             r#"{"FieldNotes_ClaimMail":{"anchor":{"escape":"FN_LAUNCH"}}}"#,
         ] {
@@ -820,7 +820,7 @@ mod tests {
         // Direct entry invocation must also be blocked
         for entry in [
             "FN_LAUNCH",
-            " fncore_webhook ",
+            " fn_webhook ",
             "FN_KILLPROC",
             "FN_POWER",
             "CustomHostLauncher",
