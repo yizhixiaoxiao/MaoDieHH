@@ -5809,7 +5809,7 @@
 
   // ---------------- about / logs ----------------
   function openAbout() {
-  const ver = (typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : "v1.2.1";
+  const ver = (typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : "v1\.2\.2";
     openModal("about", "关于", "项目信息、参考来源与免责声明");
     modalBodyEl.innerHTML = `<div class="pp-simple pp-about">
       <div class="pp-about-head">

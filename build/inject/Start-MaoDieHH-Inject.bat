@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title MaoDieHH 1.2.1 Inject Launcher
+title MaoDieHH 1.2.2 Inject Launcher
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Start-MaoDieHH.ps1" %*
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (

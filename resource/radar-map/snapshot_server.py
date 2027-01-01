@@ -4,6 +4,7 @@ import stat
 import hashlib
 import os
 import ctypes
+import re
 import shutil
 import socket
 import subprocess
@@ -64,6 +65,28 @@ _capture_proc_lock = threading.Lock()
 # do not reread and rebuild a large JSON body on every request.
 _TERRAIN_NAMES_CACHE = {"key": None, "body": None, "etag": None}
 _TERRAIN_NAMES_LOCK = threading.Lock()
+
+# 地图页面按启动时传入的版本号改写标题与内嵌版本，升级时无需改 HTML。
+_PAGE_CACHE = {"key": None, "body": None}
+_PAGE_CACHE_LOCK = threading.Lock()
+
+
+def page_body():
+    """Return snapshot_view.html with the running build's version stamped in."""
+    key = (PAGE, APP_VERSION)
+    with _PAGE_CACHE_LOCK:
+        if _PAGE_CACHE["key"] == key and _PAGE_CACHE["body"] is not None:
+            return _PAGE_CACHE["body"]
+        with open(PAGE, "rb") as fh:
+            text = fh.read().decode("utf-8", "replace")
+        text = re.sub(r'const APP_VERSION="[^"]*";',
+                      'const APP_VERSION="%s";' % APP_VERSION, text, count=1)
+        text = re.sub(r"<title>[^<]*</title>",
+                      "<title>星布谷地 · 资源地图 %s</title>" % APP_VERSION, text, count=1)
+        body = text.encode("utf-8")
+        _PAGE_CACHE["key"] = key
+        _PAGE_CACHE["body"] = body
+        return body
 # 生物统计记录（只读快照派生，独立 SQLite，不影响抓取流程）
 _history_lock = threading.Lock()
 _history = None
@@ -1125,11 +1148,15 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", cache_control)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
-        # MaoDieHH fork: the map UI is embedded in an <iframe> inside the
-        # Tauri desktop client, so framing is limited to the app's own origins.
+        # MaoDieHH fork: the map UI is embedded in an <iframe> by both the Tauri
+        # desktop client (tauri.localhost) and the loopback web control panel,
+        # whose port changes at runtime, so anchoring is limited to the app's
+        # own origins plus loopback on any port.
         self.send_header("Cross-Origin-Resource-Policy", "cross-origin")
         self.send_header("Content-Security-Policy",
-                         "frame-ancestors 'self' http://tauri.localhost https://tauri.localhost tauri://localhost http://localhost:1420")
+                         "frame-ancestors 'self' http://tauri.localhost https://tauri.localhost tauri://localhost "
+                         "http://localhost:* https://localhost:* http://127.0.0.1:* https://127.0.0.1:* "
+                         "http://[::1]:* https://[::1]:*")
         if extra_headers:
             for key, value in extra_headers.items():
                 self.send_header(key, value)
@@ -1339,7 +1366,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(403, {"ok": False, "error": "forbidden_host"})
                 return
             if path in ("/", "/index.html", "/snapshot_view.html"):
-                self._file(PAGE, "text/html; charset=utf-8", cache=True)
+                self._send(200, page_body(), "text/html; charset=utf-8")
                 return
             if path == "/api/auto/status":
                 self._json(200, auto_status())
