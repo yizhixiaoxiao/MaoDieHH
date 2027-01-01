@@ -434,10 +434,10 @@ badhash  FieldNotes-v0.1.16-bad.zip
             CONFIG.repository
         );
         let official_url_b = format!(
-            "https://github.com/{}/releases/download/v1.2.4/FieldNotes-v1.2.4-win-x86_64.zip",
+            "https://github.com/{}/releases/download/v1.2.5/FieldNotes-v1.2.5-win-x86_64.zip",
             CONFIG.repository
         );
-        let attacker_url = "https://attacker.example/FieldNotes-v1.2.4-win-x86_64.zip".to_string();
+        let attacker_url = "https://attacker.example/FieldNotes-v1.2.5-win-x86_64.zip".to_string();
         let official_hash = "a".repeat(64);
         let mirror_hash = "b".repeat(64);
         let upgraded_hash = "c".repeat(64);
@@ -515,20 +515,20 @@ badhash  FieldNotes-v0.1.16-bad.zip
 
         // 4. 镜像 release 列表过滤会剔除劫持到非官方域名的资产。
         let mixed = vec![GitHubRelease {
-            tag_name: "v1.2.4".to_string(),
-            name: "v1.2.4".to_string(),
+            tag_name: "v1.2.5".to_string(),
+            name: "v1.2.5".to_string(),
             body: None,
             prerelease: false,
             draft: false,
             assets: vec![
                 GitHubAsset {
-                    name: "FieldNotes-v1.2.4-win-x86_64.zip".to_string(),
+                    name: "FieldNotes-v1.2.5-win-x86_64.zip".to_string(),
                     browser_download_url: official_url_b.clone(),
                     size: 100,
                     digest: None,
                 },
                 GitHubAsset {
-                    name: "FieldNotes-v1.2.4-evil.zip".to_string(),
+                    name: "FieldNotes-v1.2.5-evil.zip".to_string(),
                     browser_download_url: attacker_url,
                     size: 100,
                     digest: None,

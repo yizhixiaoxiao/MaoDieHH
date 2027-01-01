@@ -206,21 +206,30 @@ if ($Attach) {
     try { Set-HighIntegrity $proc.Path } catch { }
 } else {
     $usedSavedHost = $false
-    if (-not $HostExe -and -not $ChangeHost) {
+    # -UseLastHost (Start-MaoDieHH-Last.bat) 才复用上次宿主；普通启动一律由用户选择，
+    # 否则想在别的程序里注入时会被静默塞回上次那个 exe。
+    if ($UseLastHost -and -not $HostExe) {
         $savedHost = Get-LastHostPath
         if ($savedHost -and (Test-Path -LiteralPath $savedHost -PathType Leaf)) {
             $HostExe = $savedHost
             $usedSavedHost = $true
-        } elseif ($UseLastHost) {
-            if ($savedHost) { throw "Last injected host no longer exists: $savedHost. Run Start-MaoDieHH-Inject.bat -ChangeHost to choose a new host." }
-            throw 'No remembered host yet. Run Start-MaoDieHH-Inject.bat once and enter the host path; it will be remembered next time.'
         } elseif ($savedHost) {
-            Write-Host "Last injected host no longer exists: $savedHost" -ForegroundColor DarkYellow
+            throw "Last injected host no longer exists: $savedHost. Run Start-MaoDieHH-Inject.bat to choose a host."
+        } else {
+            throw 'No remembered host yet. Run Start-MaoDieHH-Inject.bat once and enter the host path; it will be remembered next time.'
         }
     }
     if (-not $HostExe) {
-        if ($UseLastHost) { throw 'No remembered host yet. Run Start-MaoDieHH-Inject.bat once and enter the host path; it will be remembered next time.' }
+        $savedHost = Get-LastHostPath
+        if ($savedHost -and (Test-Path -LiteralPath $savedHost -PathType Leaf)) {
+            Write-Host "Last injected host: $savedHost" -ForegroundColor DarkGray
+            Write-Host 'Press Enter to reuse it, or type/drag another 64-bit host executable.' -ForegroundColor DarkGray
+        }
         $HostExe = Read-Host 'Enter or drag a 64-bit host executable path'
+        if (-not $HostExe -and $savedHost -and (Test-Path -LiteralPath $savedHost -PathType Leaf)) {
+            $HostExe = $savedHost
+            $usedSavedHost = $true
+        }
     }
     $HostExe = $HostExe.Trim().Trim('"', "'")
     if (-not $HostExe) { throw 'Host executable path is required.' }
@@ -266,7 +275,7 @@ if (Test-Path -LiteralPath $logPath) { $logLenBefore = (Get-Item -LiteralPath $l
 $startedAt = Get-Date
 
 $env:FN_WEB_PORT = "$Port"
-Write-Host "Starting MaoDieHH 1.2.2 injection ($(if ($Attach) { 'attach' } else { 'launch' }))..."
+Write-Host "Starting MaoDieHH 1.2.5 injection ($(if ($Attach) { 'attach' } else { 'launch' }))..."
 if ($Attach) {
     & $injector --attach $ProcessName $hostDll
 } else {

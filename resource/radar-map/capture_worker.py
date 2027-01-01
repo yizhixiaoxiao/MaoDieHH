@@ -34,6 +34,7 @@ def main():
         else:
             result = snapshot_collect.capture_codex()
         tmp = args.output + ".tmp"
+        os.makedirs(os.path.dirname(os.path.abspath(tmp)), exist_ok=True)
         with open(tmp, "w", encoding="utf8") as f:
             json.dump(result, f, ensure_ascii=False, separators=(",", ":"), default=str)
         os.replace(tmp, args.output)

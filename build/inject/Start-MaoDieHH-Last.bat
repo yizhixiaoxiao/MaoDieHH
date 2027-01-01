@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title MaoDieHH 1.2.2 Inject Launcher (Last Host)
+title MaoDieHH 1.2.5 Inject Launcher (Last Host)
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Start-MaoDieHH.ps1" -UseLastHost %*
 set "RC=%ERRORLEVEL%"
 if not "%RC%"=="0" (

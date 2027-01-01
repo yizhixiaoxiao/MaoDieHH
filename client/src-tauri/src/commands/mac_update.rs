@@ -210,17 +210,17 @@ fn official_asset(
 fn rejects_draft_wrong_tag_or_untrusted_download() {
     let version = semver::Version::new(1, 2, 3);
     let mut release: fnagent_update::GitHubRelease = serde_json::from_value(serde_json::json!({
-        "name":"test","tag_name":"v1.2.3","prerelease":false,"draft":true,
-        "assets":[{"name":"FieldNotes-v1.2.3-macos-aarch64.dmg","size":5,
-        "browser_download_url":"https://github.com/architect9331/MaaPetit/releases/download/v1.2.3/FieldNotes-v1.2.3-macos-aarch64.dmg",
+        "name":"test","tag_name":"v1.2.5","prerelease":false,"draft":true,
+        "assets":[{"name":"FieldNotes-v1.2.5-macos-aarch64.dmg","size":5,
+        "browser_download_url":"https://github.com/architect9331/MaaPetit/releases/download/v1.2.5/FieldNotes-v1.2.5-macos-aarch64.dmg",
         "digest":format!("sha256:{}", "a".repeat(64))}]
     })).unwrap();
     assert!(official_asset(&release, &version).is_err());
     release.draft = false;
     assert!(official_asset(&release, &version).is_ok());
-    release.tag_name = "v1.2.2".into();
+    release.tag_name = "v1.2.5".into();
     assert!(official_asset(&release, &version).is_err());
-    release.tag_name = "v1.2.3".into();
+    release.tag_name = "v1.2.5".into();
     release.assets[0].browser_download_url = "https://example.com/update.dmg".into();
     assert!(official_asset(&release, &version).is_err());
 }

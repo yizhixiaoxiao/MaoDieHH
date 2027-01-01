@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FieldNotes</title>
+<title>MaoDieHH · 果园挑选</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6ef;color:#153e35;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
@@ -85,7 +85,7 @@ const t=key=>labels[key][language];
 const statusText=key=>legend.get(key)?.[language]||t('attempted');
 function translate(){
   document.documentElement.lang=language?'en-US':'zh-CN';
-  document.title=t('title')+' · FieldNotes';
+  document.title=t('title')+' · MaoDieHH';
   el('language').textContent=language?'中文':'English';
   document.querySelectorAll('[data-text]').forEach(b=>b.textContent=t(b.dataset.text));
   el('code').setAttribute('aria-label',t('code'));

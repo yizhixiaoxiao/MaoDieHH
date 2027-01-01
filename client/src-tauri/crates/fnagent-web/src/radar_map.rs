@@ -501,8 +501,19 @@ fn http_call(
     if body.is_some() {
         req.push_str("Content-Type: application/json; charset=utf-8\r\n");
     }
+    let mut has_action = false;
     for (k, v) in headers {
+        if k.eq_ignore_ascii_case("X-MaoDieHH-Action") {
+            has_action = true;
+        }
         req.push_str(&format!("{k}: {v}\r\n"));
+    }
+    // The map service rejects every write unless this header is present, and it
+    // is also what forbids a plain web page from POSTing to the local port.
+    // Panel-driven writes (capture, auto-off, shutdown) used to omit it and got
+    // 403 forbidden, which surfaced as "抓取失败：forbidden".
+    if !has_action && !method.eq_ignore_ascii_case("GET") {
+        req.push_str("X-MaoDieHH-Action: 1\r\n");
     }
     req.push_str("\r\n");
     stream

@@ -18,7 +18,7 @@ import glob
 import field_audit
 import capture_diagnostics as diag
 
-APP_VERSION = (os.environ.get("MAODIEHH_RADAR_VERSION") or "0.0.0").strip()
+APP_VERSION = (os.environ.get("MAODIEHH_RADAR_VERSION") or "").strip() or diag.APP_VERSION
 
 def _log(*args, **kwargs):
     """Never let a closed/blocked stdout pipe break capture or the HTTP API."""
@@ -510,6 +510,12 @@ def _run_capture_worker(mode, refresh_terrain=False, timeout=900, trigger="manua
     guarantees, so the HTTP server deliberately owns no VA-clone snapshot.
     """
     global _capture_proc
+    # A stop/restart can clear STATE while a previous capture is unwinding;
+    # recreate it so this worker's temp file has a home.
+    try:
+        os.makedirs(STATE, exist_ok=True)
+    except OSError:
+        pass
     fd, output = tempfile.mkstemp(prefix=f".capture-{mode}-", suffix=".json", dir=STATE)
     os.close(fd)
     args = [sys.executable, "-X", "utf8", os.path.join(HERE, "capture_worker.py"),
