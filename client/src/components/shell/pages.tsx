@@ -146,6 +146,13 @@ const MENU = {
     worksIn: 'everywhere',
     component: lazy(() => import('@/features/tile-art/TileArtPage')),
   },
+  resourceMap: {
+    title: 'resourceMap.title',
+    icon: GAME_ICONS.footprint,
+    group: 'communityAndTools',
+    worksIn: 'desktop',
+    component: lazy(() => import('@/features/resourceMap/ResourceMapPage')),
+  },
   statistics: {
     title: 'redesign.nav.statistics',
     icon: GAME_ICONS.cards,

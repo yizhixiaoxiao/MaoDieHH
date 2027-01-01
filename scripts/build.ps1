@@ -1,4 +1,4 @@
-﻿param(
+param(
     [ValidateSet('Check', 'Runtime', 'Build', 'Package')]
     [string]$Action = 'Package',
     [string]$ClientCache = '',
@@ -78,7 +78,7 @@ except (OSError, ValueError) as err:
         }
         Invoke-BuildStep 'pnpm' $pnpmInstallArgs
         Invoke-BuildStep 'pnpm' @('build:app')
-        Invoke-BuildStep 'cargo' @('build', '--manifest-path', 'src-tauri/Cargo.toml', '--release', '--locked', '-p', 'fnagent-daemon', '-p', 'fncore-lib')
+        Invoke-BuildStep 'cargo' @('build', '--manifest-path', 'src-tauri/Cargo.toml', '--release', '--locked', '-p', 'fncore', '-p', 'fnagent-daemon', '-p', 'fncore-lib')
         # Native host launcher: injector.exe + fnhost.dll (MSVC x64). Output is copied to target/Release.
         if ($Action -in @('Build', 'Package')) {
             $nativeScript = Join-Path $projectRoot 'client/src-tauri/crates/fncore-lib/native/build.ps1'

@@ -1,0 +1,22 @@
+export default {
+  resourceMap: {
+    title: '資源地圖',
+    loading: '正在啟動本機地圖服務…',
+    starting: '正在啟動…',
+    statusError: '服務啟動失敗',
+    startFailed: '本機資源地圖服務未能啟動',
+    retry: '重試',
+    desktopOnly: '資源地圖需要 MaoDieHH 桌面用戶端才能執行。',
+    iframeTitle: '資源地圖工作台',
+    saveMapTitle: '儲存地圖圖片',
+    saveJsonTitle: '匯出地圖資料',
+    exportCancelled: '已取消匯出',
+    exportMapDone: '已匯出地圖 PNG：{{name}}',
+    exportJsonDone: '已匯出 JSON 資料：{{name}}',
+    saveUiFailed: '儲存介面偏好失敗：{{message}}',
+    saveSettingsFailed: '儲存設定失敗：{{message}}',
+    captureFailed: '擷取失敗：{{message}}',
+    modeFailed: '切換擷取模式失敗：{{message}}',
+    extentFailed: '切換地圖範圍失敗：{{message}}',
+  },
+};

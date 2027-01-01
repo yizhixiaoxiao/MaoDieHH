@@ -78,7 +78,7 @@ const allAgentFeatures = [
     key: 'AssistFlowerPairs',
     category: 'activity' as ExplorationCategory,
     label: '花卉杂交助手',
-    description: '同时开启物品名浮窗，按 Ctrl+D 在 FieldNotes 查看配对。先翻看背包花种，再看岛建植物。',
+    description: '同时开启物品名浮窗，按 Ctrl+D 在 MaoDieHH 查看配对。先翻看背包花种，再看岛建植物。',
     defaultValue: false,
   },
   {

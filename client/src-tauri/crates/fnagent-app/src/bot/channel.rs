@@ -320,7 +320,7 @@ pub async fn send_qq_reply(request: QqReply<'_>) -> Result<(), QqSendFailure> {
             Some(markdown) => markdown.to_string(),
             None => {
                 let mut lines = text.lines();
-                let title = escape_qq_line(lines.next().unwrap_or("FieldNotes"));
+        let title = escape_qq_line(lines.next().unwrap_or("MaoDieHH"));
                 let rest = lines.map(escape_qq_line).collect::<Vec<_>>().join("\n");
                 if rest.is_empty() {
                     format!("**{title}**")

@@ -98,7 +98,7 @@ def running():
 
 def _check_config_type(value, expected, field):
     if not isinstance(value, expected):
-        raise ToolError(f"配置文件中的 {field} 格式不正确，请先用 FieldNotes 检查配置。")
+        raise ToolError(f"配置文件中的 {field} 格式不正确，请先用 MaoDieHH 检查配置。")
 
 
 def load_config():
@@ -290,11 +290,11 @@ def writable_config():
     if not shared.ALLOW_WRITE:
         raise ToolError("当前是只读模式。请让用户在「设置 → 远程与外部接入 → AI 助手」开启写入，并用新命令重新添加 MCP。")
     if running():
-        raise ToolError("FieldNotes 正在运行，它保存时会覆盖修改。请让用户先关闭软件，然后重试。")
+        raise ToolError("MaoDieHH 正在运行，它保存时会覆盖修改。请让用户先关闭软件，然后重试。")
     if not shared.CONFIG.is_file():
-        raise ToolError("还没有配置文件。请先打开一次 FieldNotes，完成首次设置后关闭，再继续。")
+        raise ToolError("还没有配置文件。请先打开一次 MaoDieHH，完成首次设置后关闭，再继续。")
     with _host_lock(create=True):
         config = load_config()
         if not isinstance(config, dict):
-            raise ToolError("配置文件不存在或格式不正确，请先用 FieldNotes 检查配置。")
+            raise ToolError("配置文件不存在或格式不正确，请先用 MaoDieHH 检查配置。")
         yield config

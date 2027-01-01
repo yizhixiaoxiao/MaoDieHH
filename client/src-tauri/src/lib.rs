@@ -223,6 +223,7 @@ fn shutdown_desktop(app: &tauri::AppHandle) {
     commands::overlay::diagnostics(app, false);
     commands::system::cleanup_before_exit(app);
     fnagent_maa::island_trace::shutdown();
+    commands::radar_map::shutdown(app);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -334,7 +335,7 @@ pub fn run() {
                     if !runtime::is_autostart() {
                         use winsafe::{co::MB, prelude::*, HWND};
                         let _ = HWND::NULL.MessageBox(
-                            "此目录已有 FieldNotes 服务在运行。请先退出 fnagentd 或其他正在使用此目录的实例，再打开桌面端。\n\nAnother FieldNotes host is using this directory. Stop it before opening the desktop app.",
+                            "此目录已有 MaoDieHH 服务在运行。请先退出 fnagentd 或其他正在使用此目录的实例，再打开桌面端。\n\nAnother MaoDieHH host is using this directory. Stop it before opening the desktop app.",
                             "MaoDieHH",
                             MB::OK | MB::ICONWARNING,
                         );
@@ -355,7 +356,8 @@ pub fn run() {
             // 迁移失败不会阻止启动，也不会删除旧字段（可回滚）。
             #[cfg(windows)]
             runtime::migrate_legacy_autostart(app_config.loaded_project_name());
-            app.manage(Arc::new(commands::minimap::MinimapState::default()));
+    app.manage(Arc::new(commands::minimap::MinimapState::default()));
+    app.manage(commands::radar_map::RadarMapState::new());
             match fnagent_config::migrate_legacy_at_startup(&app_config, &data_dir) {
                 Ok(report) if !report.migrated.is_empty() => {
                     log::info!("Credential migration: migrated {:?}", report.migrated);

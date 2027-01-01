@@ -1,5 +1,6 @@
 import notifications from './notifications/en-US';
 import chromeBundle from './chrome/en-US';
+import resourceMapBundle from './resourceMap/en-US';
 
 import { sections } from '../sections';
 
@@ -147,6 +148,7 @@ export default {
     note: "Processed locally. Lighting and adjacent tiles may change the result in game. Unofficial tool. Game assets belong to the game publisher.",
   },
   ...chromeBundle,
+  ...resourceMapBundle,
   sorting: {
     ascending: 'Ascending',
     descending: 'Descending',
@@ -2925,7 +2927,7 @@ export default {
       AssistFlowerPairs: {
         label: 'Flower pairs',
         shortLabel: 'Pairs',
-        hint: 'Includes item labels. Browse seeds in the bag and plants in Build, then press Ctrl+D for pairs in FieldNotes.',
+        hint: 'Includes item labels. Browse seeds in the bag and plants in Build, then press Ctrl+D for pairs in MaoDieHH.',
       },
       AssistHarvestStats: {
         label: 'Resident Harvest Stats',
@@ -5479,7 +5481,7 @@ export default {
     connecting: 'Preparing and connecting to the game...',
     stopped: 'Furniture crafting stopped',
     failed: 'Furniture crafting did not finish. Check the game screen.',
-    notSaved: 'Not started, because this run could not be saved on this device. Close other open FieldNotes pages or check the storage, then try again.',
+    notSaved: 'Not started, because this run could not be saved on this device. Close other open MaoDieHH pages or check the storage, then try again.',
     changed: 'Not started, because the queue was changed on another page. Check the queue, then start again.',
     account: {
       other: 'The run was on another account than the one the client has open now. The pieces were marked in the handbook of that account.',

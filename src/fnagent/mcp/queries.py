@@ -28,7 +28,7 @@ def get_setup_status(_):
         "can_write": shared.ALLOW_WRITE and not is_running and config is not None, "write_enabled": shared.ALLOW_WRITE,
         "first_run_notice_confirmed": False, "pages": [],
         "requirements": ["游戏画面为 16:9 窗口模式（推荐 1920×1080 或 1280×720）、16:10 全屏或 21:9 超宽屏；画面配置会按窗口分辨率自动识别",
-                         "若游戏以管理员权限运行，请同样以管理员权限启动 FieldNotes",
+                         "若游戏以管理员权限运行，请同样以管理员权限启动 MaoDieHH",
                          "核对「设置 → 运行与快捷键 → 游戏键位与对话辅助」符合当前操作习惯",
                          "所选任务涉及的界面或地图功能（如星空街市、足迹手册）已在游戏内解锁"],
     }

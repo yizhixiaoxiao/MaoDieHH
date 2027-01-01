@@ -1,5 +1,6 @@
 import notifications from './notifications/ko-KR';
 import chromeBundle from './chrome/ko-KR';
+import resourceMapBundle from './resourceMap/ko-KR';
 
 import { sections } from '../sections';
 
@@ -147,6 +148,7 @@ export default {
     note: "이미지는 로컬에서만 처리합니다. 조명과 주변 타일에 따라 게임과 다를 수 있습니다. 비공식 도구이며 게임 소재의 권리는 게임사에 있습니다.",
   },
   ...chromeBundle,
+  ...resourceMapBundle,
   sorting: {
     ascending: '오름차순',
     descending: '내림차순',
@@ -2909,7 +2911,7 @@ export default {
       AssistFlowerPairs: {
         label: '꽃 교배 도우미',
         shortLabel: '교배',
-        hint: '아이템 이름도 표시합니다. 가방에서 씨앗을 보고 건설에서 식물을 확인한 후 Ctrl+D로 FieldNotes에서 조합을 확인하세요.',
+        hint: '아이템 이름도 표시합니다. 가방에서 씨앗을 보고 건설에서 식물을 확인한 후 Ctrl+D로 MaoDieHH에서 조합을 확인하세요.',
       },
       AssistHarvestStats: {
         label: '상시 채집 통계',
@@ -5434,7 +5436,7 @@ export default {
     connecting: '준비하고 게임에 연결하는 중...',
     stopped: '가구 제작을 중지했습니다',
     failed: '가구 제작이 끝나지 않았습니다. 게임 화면을 확인하세요',
-    notSaved: '이번 제작을 이 기기에 저장하지 못해 시작하지 않았습니다. 열려 있는 다른 FieldNotes 페이지를 닫거나 저장 공간을 확인한 뒤 다시 시도하세요.',
+    notSaved: '이번 제작을 이 기기에 저장하지 못해 시작하지 않았습니다. 열려 있는 다른 MaoDieHH 페이지를 닫거나 저장 공간을 확인한 뒤 다시 시도하세요.',
     changed: '다른 페이지에서 제작 대기열이 변경되어 시작하지 않았습니다. 대기열을 확인한 뒤 다시 시작하세요.',
     account: {
       other: '제작할 때의 계정이 클라이언트의 현재 계정과 달라, 제작할 때 계정의 도감에 표시했습니다.',

@@ -558,7 +558,7 @@
   "option.AssistItemLabels.label": "Item labels",
   "option.AssistItemLabels.description": "Label building and backpack items, find with Ctrl+F and show recorded quantities at Glenn’s shop.",
   "option.AssistFlowerPairs.label": "Flower pairs",
-  "option.AssistFlowerPairs.description": "Includes item labels. Browse seeds in the bag and plants in Build, then press Ctrl+D for pairs in FieldNotes.",
+  "option.AssistFlowerPairs.description": "Includes item labels. Browse seeds in the bag and plants in Build, then press Ctrl+D for pairs in MaoDieHH.",
   "option.AssistHarvestStats.label": "Resident Harvest Stats",
   "option.AssistHarvestStats.description": "Passively monitors left-side gain toasts and radiant catch dialogues to record manual or assisted fish, clamming, and bug catches.",
   "option.AssistRhythm.label": "Auto-Rhythm Challenge",

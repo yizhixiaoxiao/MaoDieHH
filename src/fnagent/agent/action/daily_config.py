@@ -11,7 +11,7 @@ from fnagent.agent.registration import agent_action
 class LogMessageAction(CustomAction):
     def run(self, context, argv):
         params = parse_custom_param(argv.custom_action_param)
-        msg = str(params.get("message") or "FieldNotes ready")
+        msg = str(params.get("message") or "MaoDieHH ready")
         write_message(msg, msg)
         return CustomAction.RunResult(success=True)
 

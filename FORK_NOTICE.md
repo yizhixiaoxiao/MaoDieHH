@@ -1,6 +1,6 @@
 # MaoDieHH 分支说明 / Fork Notice
 
-**MaoDieHH 1.1** 是基于 **MaaPetit** 的非官方修改分支（fork），并非 MaaPetit 官方发布版本。
+**MaoDieHH 1.2** 是基于 **MaaPetit** 的非官方修改分支（fork），并非 MaaPetit 官方发布版本。
 
 - **原版项目地址（Upstream）**：<https://github.com/architect9331/MaaPetit>
 - **原版项目作者**：MaaPetit contributors
@@ -10,19 +10,21 @@
 
 ## 本分支的修改内容
 
-1. 将产品名称调整为 **MaoDieHH**，替换安装包图标、程序图标与界面中的产品名称；每个版本使用独立版本号（当前 **1.1.0**）。
+1. 将产品名称调整为 **MaoDieHH**，替换安装包图标、程序图标与界面中的产品名称；每个版本使用独立版本号（当前 **1.2.0**）。
 2. 对部分可执行文件、进程、窗口标题、管道/标识及用户目录命名进行了去特征化调整，并更新了相关构建/打包脚本。
 3. 新增面向分支的自定义注入启动器：由 `injector.exe` 将 `fnhost.dll` 注入用户指定的 x64 宿主进程，`MaoDieHH.exe` 作为本地核心（`fncore.dll`）及 Web 面板提供控制与任务执行能力。
 4. 修复注入版在游戏以高完整性级别运行时，子进程因完整性级别不匹配导致键鼠输入被 Windows UIPI 静默拦截的问题（启动脚本会为相关可执行文件设置 High 完整性级别）。
 5. 同步上游 **MaaPetit v0.3.0-beta.6** 的新功能、资源与修复（对应上游提交 `32071e6d`），并保留本分支的去特征化与自定义注入托管能力。
 6. 修复无头 / Web 模式下 QQ 机器人远程指令（`/菜单`、`/开始`、`/停止`、`/状态`、`/钓鱼` 等）无响应的问题；机器人指令与推送通知共用同一连接，并支持在网页端完成启动确认与钓鱼战报。
+7. 整合 **星布谷地资源地图（扩展版）** 功能：新增「资源地图」桌面页面，复用其离线地图渲染、抓取、图鉴/配方/商店/天气/成就等只读面板与导出能力；相关代码位于 `resource/radar-map/` 与 `client/src/features/resourceMap/`。资源地图模块来自 [Taumata-wwq/petitplanet-resource-map-extended](https://github.com/Taumata-wwq/petitplanet-resource-map-extended)（其上游为 [WeskNissenFOX/petitplanet-resource-map](https://github.com/WeskNissenFOX/petitplanet-resource-map)），该目录保留其原始 `LICENSE`（PolyForm Noncommercial License 1.0.0）、`ASSETS.md`、`THIRD_PARTY_NOTICES.md` 与 `UPSTREAM.md`，不适用本仓库根目录的 AGPL-3.0-only 许可。
+8. 清理界面中残留的旧产品名 **FieldNotes**：通知报告落款、QQ 推送标题回退、浮窗/调试/小地图窗口标题、帮助提示与 MCP 提示统一改为 **MaoDieHH**；内部存储文件名、任务入口标识（`FieldNotes_*`）与配置键保持原名以兼容既有玩家数据。
 
 除上述修改外，本分支的功能逻辑、界面布局与任务资源仍源自上游项目。
 
 ## 分发与源代码
 
-本项目按 AGPL-3.0-only 许可分发。分发本程序（包括修改版和注入版）时，请同时提供对应的完整源代码（本仓库的 `MaoDieHH-v1.1.0-source.zip` 或对应 Git 仓库）。本分支与原版项目作者、MaaFramework 及游戏官方运营团队均无隶属或背书关系。
+本项目按 AGPL-3.0-only 许可分发（`resource/radar-map/` 目录按其自带的 PolyForm Noncommercial License 1.0.0 分发）。分发本程序（包括修改版和注入版）时，请同时提供对应的完整源代码（本仓库的 `MaoDieHH-v1.2.0-source.zip` 或对应 Git 仓库）。本分支与原版项目作者、MaaFramework 及游戏官方运营团队均无隶属或背书关系。
 
 ---
 
-**MaoDieHH 1.1** is an unofficial fork of **MaaPetit** (<https://github.com/architect9331/MaaPetit>) and is not an official MaaPetit release. It is licensed under AGPL-3.0-only; see `LICENSE`, `THIRD_PARTY_NOTICES.md` and `licenses/` for the retained upstream and third-party notices. See above for the list of modifications.
+**MaoDieHH 1.2** is an unofficial fork of **MaaPetit** (<https://github.com/architect9331/MaaPetit>) and is not an official MaaPetit release. It is licensed under AGPL-3.0-only, except the integrated Resource Map module under `resource/radar-map/`, which comes from [Taumata-wwq/petitplanet-resource-map-extended](https://github.com/Taumata-wwq/petitplanet-resource-map-extended) and keeps its own PolyForm Noncommercial License 1.0.0. See `LICENSE`, `THIRD_PARTY_NOTICES.md`, `licenses/` and `resource/radar-map/LICENSE` for the retained upstream and third-party notices. See above for the list of modifications.

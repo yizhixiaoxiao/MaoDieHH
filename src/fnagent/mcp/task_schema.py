@@ -486,7 +486,7 @@ def describe_option(key, definition):
 
 def page_of(config, page):
     if config is None:
-        raise ToolError("还没有配置文件。请先打开一次 FieldNotes，完成首次设置后关闭，再继续。")
+        raise ToolError("还没有配置文件。请先打开一次 MaoDieHH，完成首次设置后关闭，再继续。")
     instances = config.get("instances", [])
     matches = [item for item in instances if item.get("name") == page or item.get("id") == page]
     if len(matches) > 1:
@@ -579,12 +579,12 @@ def checked_value(key, definition, value, existing=None, *, merge=False):
             if name not in allowed:
                 raise ToolError(f"选项 {key} 没有字段 {name}。")
             if name in password_fields:
-                raise ToolError(f"选项 {key}.{name} 是加密敏感字段，不能通过 MCP 修改；请在 FieldNotes 桌面客户端内手动设置。")
+                raise ToolError(f"选项 {key}.{name} 是加密敏感字段，不能通过 MCP 修改；请在 MaoDieHH 桌面客户端内手动设置。")
             cleaned = text.strip()
             verify_field(name, cleaned)
             normalized[name] = cleaned
         if password_fields and entries and all(item["name"] in password_fields for item in entries):
-            raise ToolError(f"选项 {key} 仅包含加密敏感字段，不能通过 MCP 修改；请在 FieldNotes 桌面客户端内手动设置。")
+            raise ToolError(f"选项 {key} 仅包含加密敏感字段，不能通过 MCP 修改；请在 MaoDieHH 桌面客户端内手动设置。")
 
         existing_values = {}
         preserved_encrypted = {}

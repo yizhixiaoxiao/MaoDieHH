@@ -826,7 +826,7 @@ fn create_overlay_window(
         OVERLAY_WINDOW_LABEL,
         WebviewUrl::App("index.html?window=debug-overlay".into()),
     )
-    .title("FieldNotes Debug Overlay")
+        .title("MaoDieHH Debug Overlay")
     .inner_size(DEFAULT_WIDTH_LOGICAL, DEFAULT_HEIGHT_LOGICAL)
     .decorations(false)
     .always_on_top(true)

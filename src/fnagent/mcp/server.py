@@ -133,7 +133,7 @@ def handle(message):
     if method == "initialize":
         return {"protocolVersion": PROTOCOL_VERSION, "capabilities": {"tools": {}},
                 "serverInfo": {"name": "fnagent", "version": task_schema.load_interface()["version"]},
-                "instructions": "帮助用户完成 FieldNotes 的首次配置。先调用 get_setup_status。修改配置前先说明要改什么并取得同意。这里不能启动任务或操作游戏。"}
+                "instructions": "帮助用户完成 MaoDieHH 的首次配置。先调用 get_setup_status。修改配置前先说明要改什么并取得同意。这里不能启动任务或操作游戏。"}
     if method == "ping":
         return {}
     if method == "tools/list":

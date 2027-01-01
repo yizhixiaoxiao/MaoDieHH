@@ -1,5 +1,6 @@
 import notifications from './notifications/ja-JP';
 import chromeBundle from './chrome/ja-JP';
+import resourceMapBundle from './resourceMap/ja-JP';
 
 import { sections } from '../sections';
 
@@ -147,6 +148,7 @@ export default {
     note: "画像は端末内で処理します。光や隣接タイルで実際の見え方が変わります。非公式ツール。ゲーム素材の権利はゲーム公式に帰属します。",
   },
   ...chromeBundle,
+  ...resourceMapBundle,
   sorting: {
     ascending: '昇順',
     descending: '降順',
@@ -2921,7 +2923,7 @@ export default {
       AssistFlowerPairs: {
         label: '花の交配アシスト',
         shortLabel: '交配',
-        hint: '名前表示も有効になります。バッグで種、建築で植物を確認し、Ctrl+D で FieldNotes に組み合わせを表示します。',
+        hint: '名前表示も有効になります。バッグで種、建築で植物を確認し、Ctrl+D で MaoDieHH に組み合わせを表示します。',
       },
       AssistHarvestStats: {
         label: '常駐採集統計',
@@ -5446,7 +5448,7 @@ export default {
     connecting: '準備してゲームに接続しています...',
     stopped: '家具の製作を停止しました',
     failed: '家具の製作が完了しませんでした。ゲーム画面を確認してください',
-    notSaved: 'この端末に今回の製作を保存できなかったため、開始しませんでした。開いているほかの FieldNotes のページを閉じるか、ストレージを確認してからもう一度お試しください。',
+    notSaved: 'この端末に今回の製作を保存できなかったため、開始しませんでした。開いているほかの MaoDieHH のページを閉じるか、ストレージを確認してからもう一度お試しください。',
     changed: '製作キューがほかのページで変更されたため、開始しませんでした。キューを確認してから、もう一度開始してください。',
     account: {
       other: '製作時のアカウントがクライアントで現在開いているものと異なるため、製作時のアカウントの図鑑に印を付けました。',

@@ -1,0 +1,22 @@
+export default {
+  resourceMap: {
+    title: '리소스 지도',
+    loading: '로컬 지도 서비스를 시작하는 중…',
+    starting: '시작하는 중…',
+    statusError: '서비스 시작 실패',
+    startFailed: '로컬 리소스 지도 서비스를 시작하지 못했습니다',
+    retry: '다시 시도',
+    desktopOnly: '리소스 지도는 MaoDieHH 데스크톱 앱에서만 사용할 수 있습니다.',
+    iframeTitle: '리소스 지도 작업 공간',
+    saveMapTitle: '지도 이미지 저장',
+    saveJsonTitle: '지도 데이터 내보내기',
+    exportCancelled: '내보내기를 취소했습니다',
+    exportMapDone: '지도 PNG를 내보냈습니다: {{name}}',
+    exportJsonDone: 'JSON 데이터를 내보냈습니다: {{name}}',
+    saveUiFailed: '화면 설정을 저장하지 못했습니다: {{message}}',
+    saveSettingsFailed: '설정을 저장하지 못했습니다: {{message}}',
+    captureFailed: '캡처 실패: {{message}}',
+    modeFailed: '캡처 모드를 전환하지 못했습니다: {{message}}',
+    extentFailed: '지도 범위를 전환하지 못했습니다: {{message}}',
+  },
+};

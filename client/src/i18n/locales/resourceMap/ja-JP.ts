@@ -1,0 +1,22 @@
+export default {
+  resourceMap: {
+    title: 'リソースマップ',
+    loading: 'ローカル地図サービスを起動しています…',
+    starting: '起動中…',
+    statusError: 'サービスの起動に失敗しました',
+    startFailed: 'ローカルのリソースマップサービスを起動できませんでした',
+    retry: '再試行',
+    desktopOnly: 'リソースマップは MaoDieHH デスクトップアプリでのみ利用できます。',
+    iframeTitle: 'リソースマップ ワークスペース',
+    saveMapTitle: '地図画像を保存',
+    saveJsonTitle: '地図データを書き出す',
+    exportCancelled: '書き出しをキャンセルしました',
+    exportMapDone: '地図 PNG を書き出しました：{{name}}',
+    exportJsonDone: 'JSON データを書き出しました：{{name}}',
+    saveUiFailed: '表示設定を保存できませんでした：{{message}}',
+    saveSettingsFailed: '設定を保存できませんでした：{{message}}',
+    captureFailed: 'キャプチャに失敗しました：{{message}}',
+    modeFailed: 'キャプチャモードを切り替えられませんでした：{{message}}',
+    extentFailed: '地図の範囲を切り替えられませんでした：{{message}}',
+  },
+};

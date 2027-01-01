@@ -1,0 +1,22 @@
+export default {
+  resourceMap: {
+    title: '资源地图',
+    loading: '正在启动本地地图服务…',
+    starting: '正在启动…',
+    statusError: '服务启动失败',
+    startFailed: '本地资源地图服务未能启动',
+    retry: '重试',
+    desktopOnly: '资源地图需要 MaoDieHH 桌面客户端才能运行。',
+    iframeTitle: '资源地图工作台',
+    saveMapTitle: '保存地图图片',
+    saveJsonTitle: '导出地图数据',
+    exportCancelled: '已取消导出',
+    exportMapDone: '已导出地图 PNG：{{name}}',
+    exportJsonDone: '已导出 JSON 数据：{{name}}',
+    saveUiFailed: '保存界面偏好失败：{{message}}',
+    saveSettingsFailed: '保存设置失败：{{message}}',
+    captureFailed: '抓取失败：{{message}}',
+    modeFailed: '切换抓取模式失败：{{message}}',
+    extentFailed: '切换地图范围失败：{{message}}',
+  },
+};

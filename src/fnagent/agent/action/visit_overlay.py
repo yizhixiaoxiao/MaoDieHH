@@ -262,7 +262,7 @@ def _window(control):
                         # MOD_NOREPEAT prevents a held key from activating a later panel.
                         if vk is not None and register(hwnd, vk, 0x4000, vk):
                             hotkeys[vk] = action
-                layer.draw_surface(x, y, width, size, f"FieldNotes   ·   {shown.title}\n{shown.detail}",
+                layer.draw_surface(x, y, width, size, f"MaoDieHH   ·   {shown.title}\n{shown.detail}",
                                    footer=footer, footer_height=round(58 * scale) if shown.actions else 0,
                                    opacity=235)
                 x, y = fit_window(hwnd, x, y)

@@ -3,6 +3,7 @@ import notifications from './notifications/vi-VN';
 // 越南语（Tiếng Việt）为社区维护语言：新增文案无需同步本文件，缺失的键在运行时自动回退 en-US。
 // Community-maintained locale: new keys need not be added here; missing keys fall back to en-US at runtime.
 import chromeBundle from './chrome/vi-VN';
+import resourceMapBundle from './resourceMap/vi-VN';
 
 import { sections } from '../sections';
 
@@ -23,6 +24,7 @@ export default {
     invalidSide: "Độ dài cạnh của khung vẽ không hợp lệ.",
   },
   ...chromeBundle,
+  ...resourceMapBundle,
   sorting: {
     ascending: 'Tăng dần',
     descending: 'Giảm dần',
@@ -2801,7 +2803,7 @@ export default {
       AssistFlowerPairs: {
         label: 'Trợ lý lai hoa',
         shortLabel: 'Lai hoa',
-        hint: 'Bao gồm nhãn vật phẩm. Xem hạt trong túi và cây khi xây dựng, rồi nhấn Ctrl+D để xem cặp trong FieldNotes.',
+        hint: 'Bao gồm nhãn vật phẩm. Xem hạt trong túi và cây khi xây dựng, rồi nhấn Ctrl+D để xem cặp trong MaoDieHH.',
       },
       AssistHarvestStats: {
         label: 'Thống kê thu hoạch thường trú',
@@ -5355,7 +5357,7 @@ export default {
     connecting: 'Đang chuẩn bị và kết nối với game...',
     stopped: 'Đã dừng chế tạo nội thất',
     failed: 'Chưa chế tạo xong nội thất. Hãy kiểm tra màn hình game',
-    notSaved: 'Chưa bắt đầu vì không lưu được lần chế tạo này trên thiết bị. Hãy đóng các trang FieldNotes khác đang mở hoặc kiểm tra bộ nhớ rồi thử lại.',
+    notSaved: 'Chưa bắt đầu vì không lưu được lần chế tạo này trên thiết bị. Hãy đóng các trang MaoDieHH khác đang mở hoặc kiểm tra bộ nhớ rồi thử lại.',
     changed: 'Chưa bắt đầu vì hàng đợi đã được thay đổi ở trang khác. Hãy kiểm tra hàng đợi rồi bắt đầu lại.',
     account: {
       other: 'Tài khoản lúc chế tạo không phải tài khoản ứng dụng đang mở, nên đã đánh dấu vào sổ tay của tài khoản đó.',

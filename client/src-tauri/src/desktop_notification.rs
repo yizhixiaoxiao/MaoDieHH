@@ -84,7 +84,7 @@ impl Desktop for Windows {
             return Ok(());
         }
         root.create_subkey(APP)
-            .and_then(|(key, _)| key.set_value("DisplayName", &"FieldNotes"))
+        .and_then(|(key, _)| key.set_value("DisplayName", &"MaoDieHH"))
             .map_err(|_| "Registration failed")
     }
     fn save(&self, enabled: bool) -> Result<(), &'static str> {

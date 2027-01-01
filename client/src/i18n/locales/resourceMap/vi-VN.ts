@@ -1,0 +1,22 @@
+export default {
+  resourceMap: {
+    title: 'Bản đồ tài nguyên',
+    loading: 'Đang khởi động dịch vụ bản đồ cục bộ…',
+    starting: 'Đang khởi động…',
+    statusError: 'Dịch vụ khởi động thất bại',
+    startFailed: 'Không thể khởi động dịch vụ bản đồ tài nguyên cục bộ',
+    retry: 'Thử lại',
+    desktopOnly: 'Bản đồ tài nguyên chỉ dùng được trong ứng dụng máy tính MaoDieHH.',
+    iframeTitle: 'Bàn làm việc bản đồ tài nguyên',
+    saveMapTitle: 'Lưu ảnh bản đồ',
+    saveJsonTitle: 'Xuất dữ liệu bản đồ',
+    exportCancelled: 'Đã hủy xuất',
+    exportMapDone: 'Đã xuất ảnh PNG bản đồ: {{name}}',
+    exportJsonDone: 'Đã xuất dữ liệu JSON: {{name}}',
+    saveUiFailed: 'Không lưu được tùy chọn giao diện: {{message}}',
+    saveSettingsFailed: 'Không lưu được cài đặt: {{message}}',
+    captureFailed: 'Chụp thất bại: {{message}}',
+    modeFailed: 'Không đổi được chế độ chụp: {{message}}',
+    extentFailed: 'Không đổi được phạm vi bản đồ: {{message}}',
+  },
+};

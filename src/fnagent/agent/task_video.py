@@ -439,7 +439,7 @@ def _preview_surface(image: Frame | Waiting, width: int, height: int) -> Frame:
 
 class Preview:
     def __init__(self):
-        self.title = f"FieldNotes Preview ({os.getpid()})"
+        self.title = f"MaoDieHH Preview ({os.getpid()})"
         self.visible = False
         self.dismissed = False
         self.icons: list[int] = []

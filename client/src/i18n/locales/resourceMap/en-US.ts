@@ -1,0 +1,22 @@
+export default {
+  resourceMap: {
+    title: 'Resource Map',
+    loading: 'Starting the local map service…',
+    starting: 'Starting…',
+    statusError: 'Service failed to start',
+    startFailed: 'The local resource map service could not start',
+    retry: 'Retry',
+    desktopOnly: 'Resource Map is available only in the MaoDieHH desktop app.',
+    iframeTitle: 'Resource Map workspace',
+    saveMapTitle: 'Save map image',
+    saveJsonTitle: 'Export map data',
+    exportCancelled: 'Export cancelled',
+    exportMapDone: 'Map PNG exported: {{name}}',
+    exportJsonDone: 'JSON data exported: {{name}}',
+    saveUiFailed: 'Could not save interface preferences: {{message}}',
+    saveSettingsFailed: 'Could not save settings: {{message}}',
+    captureFailed: 'Capture failed: {{message}}',
+    modeFailed: 'Could not switch capture mode: {{message}}',
+    extentFailed: 'Could not switch map extent: {{message}}',
+  },
+};

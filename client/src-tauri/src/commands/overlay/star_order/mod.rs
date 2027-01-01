@@ -276,7 +276,7 @@ async fn show_bell(
                     loaded.notify_one();
                 }
             })
-            .title("FieldNotes StarDash")
+        .title("MaoDieHH StarDash")
             .visible(false)
             .focused(false)
             .focusable(false)

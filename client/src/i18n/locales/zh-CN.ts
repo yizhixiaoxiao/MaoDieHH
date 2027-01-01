@@ -1,5 +1,6 @@
 import notifications from './notifications/zh-CN';
 import chromeBundle from './chrome/zh-CN';
+import resourceMapBundle from './resourceMap/zh-CN';
 
 import { sections } from '../sections';
 
@@ -147,6 +148,7 @@ export default {
     note: "图片只在本机处理。模拟效果会因光照和相邻地砖而与游戏实景有差异。非官方工具，游戏素材版权归游戏官方所有。",
   },
   ...chromeBundle,
+  ...resourceMapBundle,
   sorting: {
     ascending: '升序',
     descending: '降序',
@@ -2880,7 +2882,7 @@ export default {
       AssistFlowerPairs: {
         label: '花卉杂交助手',
         shortLabel: '杂交',
-        hint: '同时开启物品名浮窗。先翻看背包花种，再看岛建植物，按 Ctrl+D 在 FieldNotes 查看配对。',
+        hint: '同时开启物品名浮窗。先翻看背包花种，再看岛建植物，按 Ctrl+D 在 MaoDieHH 查看配对。',
       },
       AssistHarvestStats: {
         label: '常驻收获统计',
@@ -5415,7 +5417,7 @@ export default {
     connecting: '正在准备并连接游戏...',
     stopped: '已停止家具制作',
     failed: '家具制作未完成，请检查游戏画面',
-    notSaved: '没能在本机记下这次制作，没有开始。请关掉其他打开着的 FieldNotes 页面，或检查存储空间后再试。',
+    notSaved: '没能在本机记下这次制作，没有开始。请关掉其他打开着的 MaoDieHH 页面，或检查存储空间后再试。',
     changed: '制作队列在其他页面有改动，没有开始。请核对队列后重新点「开始制作」。',
     account: {
       other: '制作时登录的不是客户端现在的账号，已标在制作时那个账号的图鉴里。',

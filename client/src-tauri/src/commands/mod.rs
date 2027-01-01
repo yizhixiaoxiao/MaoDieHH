@@ -7,6 +7,7 @@ mod core_bridge;
 mod notification_ipc_guard;
 mod mac_update;
 mod photo_album;
+pub(crate) mod radar_map;
 mod recording_files;
 pub(crate) mod task_video;
 pub(crate) mod minimap;
@@ -221,6 +222,15 @@ pub(super) fn handler() -> impl Fn(tauri::ipc::Invoke<tauri::Wry>) -> bool + Sen
         minimap::get_minimap_overrides,
         minimap::save_minimap_overrides,
         minimap::request_minimap_navigate,
+        // 资源地图（MaoDieHH 内嵌）
+        radar_map::radar_map_start,
+        radar_map::radar_map_status,
+        radar_map::radar_map_capture,
+        radar_map::radar_map_save_settings,
+        radar_map::radar_map_save_ui_settings,
+        radar_map::radar_map_set_capture_mode,
+        radar_map::radar_map_set_extent,
+        radar_map::radar_map_write_export,
         core_bridge::read_config,
         core_bridge::save_config,
         core_bridge::reset_locked_config_secrets,

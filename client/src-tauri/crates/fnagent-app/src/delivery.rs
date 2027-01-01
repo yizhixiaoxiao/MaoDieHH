@@ -1253,11 +1253,11 @@ mod tests {
             assert!(main.contains("about"));
             assert_eq!(main, &*main_report.get_or_insert_with(|| main.to_owned()));
             let appendix: Vec<_> = lines.collect();
-            assert_eq!(appendix.last(), Some(&"Regards, FieldNotes"));
+            assert_eq!(appendix.last(), Some(&"Regards, MaoDieHH"));
             if let Some(counts) = counts {
                 assert!(appendix.iter().any(|line| line.contains(counts)));
             } else {
-                assert_eq!(appendix, ["", "Regards, FieldNotes"]);
+                assert_eq!(appendix, ["", "Regards, MaoDieHH"]);
             }
         }
 

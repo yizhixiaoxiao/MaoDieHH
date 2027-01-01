@@ -160,7 +160,15 @@ def verify_source():
             raise ValueError(f"Missing interface language file [{lang}]: {lang_path}")
     validate_fragments(ROOT)
     files = list(source_files())
+    # The bundled radar-map Python runtime is a pinned third-party runtime (Python 3.14
+    # embeddable + wheels) shipped as data. Its stdlib may use syntax newer than the
+    # build host's Python, so it is size-checked but not parsed as project source.
+    embedded_runtime = (ROOT / "resource/radar-map/runtime").resolve()
     for path in files:
+        if path.resolve().is_relative_to(embedded_runtime):
+            if path.stat().st_size >= 100 * 1024 * 1024:
+                raise ValueError(f"Source file exceeds GitHub's 100 MiB limit: {path}")
+            continue
         # TypeScript config files use JSONC and are checked by the frontend build.
         if path.suffix == ".json" and not path.name.startswith("tsconfig"):
             read_json(path)
