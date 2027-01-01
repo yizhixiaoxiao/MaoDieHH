@@ -1074,7 +1074,7 @@ fn write_island_report(root: &Path, events: &[u8], manifest: &str) -> Result<Str
         // Keep the timestamp at the end so prune_old_exports still parses the
         // directory name; a numeric prefix disambiguates same-second exports.
         let prefix = if attempt == 0 { String::new() } else { format!("{attempt}-") };
-        let name = format!("FieldNotes-island-logs-{prefix}{stamp}");
+        let name = format!("MaoDieHH-island-logs-{prefix}{stamp}");
         let dir = root.join(&name);
         std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
         let path = dir.join(format!("{name}.zip"));
@@ -1126,7 +1126,7 @@ fn export_logs_blocking(
     let date_str = now.format("%Y%m%d-%H%M%S");
     // 自启动计划任务按项目名后缀创建（FN-<project>），导出环境需查询同一任务。
     let autostart_suffix = project_name;
-    let name = "FieldNotes";
+    let name = "MaoDieHH";
     let version = project_version
         .filter(|v| {
             regex::Regex::new(

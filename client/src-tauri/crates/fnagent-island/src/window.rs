@@ -16,7 +16,7 @@ impl Popup {
             Ok(Self(CreateWindowExW(
                 WS_EX_LAYERED | WS_EX_NOACTIVATE | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW,
                 w!("STATIC"),
-                w!("FieldNotes Island"),
+                w!("MaoDieHH Island"),
                 WS_POPUP | WINDOW_STYLE(0x100), // SS_NOTIFY
                 x,
                 y,

@@ -1,4 +1,4 @@
-﻿"""Read-only capture diagnostics.
+"""Read-only capture diagnostics.
 
 This module records system and process *counters* (commit, working set,
 handles) and structured error context.  It never reads game memory contents;
@@ -17,7 +17,7 @@ import sys
 import time
 from ctypes import wintypes as w
 
-APP_VERSION = "v1.1.2-6"
+APP_VERSION = "v1.2.1"
 
 
 def is_windows():

@@ -119,6 +119,7 @@ impl WebServer {
         maa_state: Arc<MaaState>,
         events: Arc<EventBus>,
         aggregator: Arc<AggregatorState>,
+        radar: Arc<RadarService>,
     ) -> io::Result<Self> {
         if !settings.enabled || settings.port == 0 {
             return Err(io::Error::new(
@@ -159,6 +160,7 @@ impl WebServer {
             maa_state,
             events,
             aggregator,
+            radar,
             actual_port: address.port(),
             allow_lan_access: settings.allow_lan,
             public_origin: settings.public_origin.clone(),
@@ -235,7 +237,7 @@ impl ServerHandle {
     /// Rotate after redemption or expiry without blocking the serving task.
     pub async fn serve_terminal(&mut self, mut display: impl FnMut(String)) -> io::Result<()> {
         let port = self.address.port();
-        eprintln!("FieldNotes Web: http://127.0.0.1:{port}/");
+        eprintln!("MaoDieHH Web: http://127.0.0.1:{port}/");
         if self.address.ip().is_unspecified() {
             for address in web_server_info(
                 self.listener(),
@@ -245,7 +247,7 @@ impl ServerHandle {
             .lan_addresses
             {
                 eprintln!(
-                    "FieldNotes LAN: http://{}:{port}/ ({})",
+                    "MaoDieHH LAN: http://{}:{port}/ ({})",
                     address.ip, address.name
                 );
             }

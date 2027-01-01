@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { PageFrame, PageHeader } from '@/components/ui/PageFrame';
 import { Button } from '@/components/ui/Button';
 import { isTauri } from '@/utils/paths';
+import { command, query } from '@/utils/hostClient';
 import './resourceMap.css';
 
 /** Settings shared between the desktop host and the embedded radar map page. */
@@ -40,6 +41,7 @@ interface RadarStatus {
   appSettings: RadarAppSettings;
   ui: Record<string, unknown> | null;
   hotkeyMessage: string;
+  captureSeq?: number;
 }
 
 interface HostState {
@@ -69,6 +71,7 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
   const statusRef = useRef<RadarStatus | null>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const frameReadyRef = useRef(false);
+  const captureSeqRef = useRef<number | null>(null);
 
   const postToFrame = useCallback((message: Record<string, unknown>) => {
     const win = frameRef.current?.contentWindow;
@@ -103,8 +106,9 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
     setStarting(true);
     setFatalError(null);
     try {
-      const next = await invoke<RadarStatus>('radar_map_start');
+      const next = await command<RadarStatus>('radar_map_start', '/radar-map/start');
       statusRef.current = next;
+      captureSeqRef.current = typeof next.captureSeq === 'number' ? next.captureSeq : null;
       setStatus(next);
     } catch (err) {
       setFatalError(errorText(err));
@@ -115,21 +119,27 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
 
   // Start the local radar map service the first time the page opens.
   useEffect(() => {
-    if (!open || startedRef.current || !isTauri()) return;
+    if (!open || startedRef.current) return;
     startedRef.current = true;
     void startServer();
   }, [open, startServer]);
 
   // Poll the host status while the page is visible.
   useEffect(() => {
-    if (!open || !isTauri() || !startedRef.current) return;
+    if (!open || !startedRef.current) return;
     let cancelled = false;
     let timer = 0;
     const tick = async () => {
       if (cancelled) return;
       try {
-        const next = await invoke<RadarStatus>('radar_map_status');
+        const next = await query<RadarStatus>('radar_map_status', '/radar-map/status');
         if (!cancelled) {
+          const previousSeq = captureSeqRef.current;
+          const nextSeq = typeof next.captureSeq === 'number' ? next.captureSeq : null;
+          if (previousSeq !== null && nextSeq !== null && nextSeq !== previousSeq) {
+            postToFrame({ type: 'refresh' });
+          }
+          captureSeqRef.current = nextSeq;
           statusRef.current = next;
           setStatus(next);
           if (next.running) setFatalError(null);
@@ -144,7 +154,7 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [open]);
+  }, [open, postToFrame]);
 
   // Push every host state change to the embedded page.
   const hostState = useMemo<HostState | null>(() => {
@@ -200,10 +210,41 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
 
   const saveExportedFile = useCallback(
     async (kind: 'map' | 'json', data: string, filename: string) => {
-      const fallbackName = kind === 'map' ? 'PetitPlanet-map.png' : 'PetitPlanet-data.json';
+      const fallbackName = kind === 'map' ? 'MaoDieHH-map.png' : 'MaoDieHH-data.json';
+      const usedName = filename || fallbackName;
+      if (!isTauri()) {
+        try {
+          let url = data;
+          let revoke = false;
+          if (kind === 'json') {
+            url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+            revoke = true;
+          } else if (!data.startsWith('data:') && !data.startsWith('blob:')) {
+            url = `data:image/png;base64,${data}`;
+          }
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = usedName;
+          anchor.style.display = 'none';
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          if (revoke) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          postToFrame({
+            type: 'exportResult',
+            result: {
+              ok: true,
+              message: kind === 'map' ? t('exportMapDone', { name: usedName }) : t('exportJsonDone', { name: usedName }),
+            },
+          });
+        } catch (err) {
+          postToFrame({ type: 'exportResult', result: { ok: false, error: errorText(err) } });
+        }
+        return;
+      }
       const chosen = await save({
         title: kind === 'map' ? t('saveMapTitle') : t('saveJsonTitle'),
-        defaultPath: filename || fallbackName,
+        defaultPath: usedName,
         filters:
           kind === 'map'
             ? [{ name: 'PNG', extensions: ['png'] }]
@@ -246,7 +287,7 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
         case 'uiSettings': {
           const settings = msg.settings;
           if (settings && typeof settings === 'object') {
-            void invoke<RadarStatus>('radar_map_save_ui_settings', { settings })
+            void command<RadarStatus>('radar_map_save_ui_settings', '/radar-map/ui-settings', { settings })
               .then((next) => {
                 statusRef.current = next;
                 setStatus(next);
@@ -258,7 +299,7 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
         case 'saveAppSettings': {
           const settings = msg.settings;
           if (settings && typeof settings === 'object') {
-            void invoke<RadarStatus>('radar_map_save_settings', { settings })
+            void command<RadarStatus>('radar_map_save_settings', '/radar-map/settings', { settings })
               .then((next) => {
                 statusRef.current = next;
                 setStatus(next);
@@ -268,7 +309,7 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
           break;
         }
         case 'captureAction': {
-          void invoke<RadarStatus>('radar_map_capture', { trigger: 'manual' })
+          void command<RadarStatus>('radar_map_capture', '/radar-map/capture', { trigger: 'manual' })
             .then((next) => {
               statusRef.current = next;
               setStatus(next);
@@ -278,7 +319,7 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
         }
         case 'setCaptureMode': {
           const mode = msg.value === 'auto' ? 'auto' : 'single';
-          void invoke<RadarStatus>('radar_map_set_capture_mode', { mode })
+          void command<RadarStatus>('radar_map_set_capture_mode', '/radar-map/capture-mode', { mode })
             .then((next) => {
               statusRef.current = next;
               setStatus(next);
@@ -288,7 +329,7 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
         }
         case 'extent': {
           const extent = msg.value === 'plan' ? 'plan' : 'main';
-          void invoke<RadarStatus>('radar_map_set_extent', { extent })
+          void command<RadarStatus>('radar_map_set_extent', '/radar-map/extent', { extent })
             .then((next) => {
               statusRef.current = next;
               setStatus(next);
@@ -347,11 +388,7 @@ export default function ResourceMapPage({ open }: { open: boolean }) {
         }
       />
       <div className="resource-map-body">
-        {!isTauri() ? (
-          <div className="resource-map-state">
-            <p>{t('desktopOnly')}</p>
-          </div>
-        ) : loading ? (
+        {loading ? (
           <div className="resource-map-state">
             <p>{t('loading')}</p>
           </div>

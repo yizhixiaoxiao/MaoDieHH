@@ -136,3 +136,9 @@
 ### 更新
 
 - `GET /updates`、`POST /updates/proxy`、`POST /updates/install`
+
+### 资源地图
+
+资源地图的采集进程由共享主机端启动，桌面窗口与注入版 Web 面板使用同一组接口。
+
+- `GET /radar-map/status`、`POST /radar-map/start`、`POST /radar-map/capture`、`POST /radar-map/settings`、`POST /radar-map/ui-settings`、`POST /radar-map/capture-mode`、`POST /radar-map/extent`

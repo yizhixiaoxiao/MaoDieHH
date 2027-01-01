@@ -150,7 +150,7 @@ const MENU = {
     title: 'resourceMap.title',
     icon: GAME_ICONS.footprint,
     group: 'communityAndTools',
-    worksIn: 'desktop',
+    worksIn: 'everywhere',
     component: lazy(() => import('@/features/resourceMap/ResourceMapPage')),
   },
   statistics: {

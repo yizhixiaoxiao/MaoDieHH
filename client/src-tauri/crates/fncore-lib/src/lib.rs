@@ -228,6 +228,7 @@ async fn serve(
         qq_stats,
     ));
 
+    let radar = Arc::new(fnagent_web::RadarService::new());
     let result = if web_settings.enabled {
         let mut server = fnagent_web::WebServer::bind(
             web_settings,
@@ -236,6 +237,7 @@ async fn serve(
             maa_state.clone(),
             events.clone(),
             aggregator,
+            radar.clone(),
         )
         .await
         .map_err(|e| e.to_string())?
@@ -245,7 +247,7 @@ async fn serve(
         tokio::select! {
             () = restart => server.stop().await.map(|()| false).map_err(|e| e.to_string()),
             () = clock => Err("Scheduler exited unexpectedly".into()),
-            result = server.serve_terminal(|code| log::info!("Web pairing code (one-time, 10 min): {code}")) => Err(format!("Web service terminated unexpectedly: {result:?}")),
+            result = server.serve_terminal(|code| log::info!("MaoDieHH pairing code (one-time, 10 min): {code}")) => Err(format!("Web service terminated unexpectedly: {result:?}")),
             () = wait_for_stop(&mut stop_rx) => server.stop().await.map(|()| false).map_err(|e| e.to_string()),
         }
     } else {
@@ -257,7 +259,9 @@ async fn serve(
     };
 
     fnagent_app::shutdown(&maa_state).await;
+    let radar_for_shutdown = radar.clone();
     tokio::task::spawn_blocking(move || {
+        radar_for_shutdown.shutdown();
         runtime::cleanup_core_before_exit(Some(&maa_state));
         fnagent_telemetry::on_app_exit();
     })

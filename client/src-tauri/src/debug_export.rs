@@ -303,7 +303,7 @@ pub(crate) fn build_export(events: Vec<Value>, gaps: u64) -> Result<String, Stri
             break;
         }
     }
-    let manifest = format!("FieldNotes debug island v1\nclient={}\nfiltered=true\nevents={}\ngaps={}\nincomplete={}\nincident=0: current selection or live buffer; 1+: saved incidents, newest first. Times are Unix milliseconds. Instance numbers are local aliases. Raw text and images excluded.\n",
+    let manifest = format!("MaoDieHH debug island v1\nclient={}\nfiltered=true\nevents={}\ngaps={}\nincomplete={}\nincident=0: current selection or live buffer; 1+: saved incidents, newest first. Times are Unix milliseconds. Instance numbers are local aliases. Raw text and images excluded.\n",
             env!("CARGO_PKG_VERSION"), report.count, gaps, report.incomplete);
     let path = fnagent_core::export_island_report(&report.rows, &manifest)?;
     let _ = tauri_plugin_opener::reveal_item_in_dir(&path);

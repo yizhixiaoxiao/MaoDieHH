@@ -357,7 +357,9 @@ pub fn run() {
             #[cfg(windows)]
             runtime::migrate_legacy_autostart(app_config.loaded_project_name());
     app.manage(Arc::new(commands::minimap::MinimapState::default()));
-    app.manage(commands::radar_map::RadarMapState::new());
+            let radar_state = commands::radar_map::RadarMapState::new(app.handle());
+            let radar_service = radar_state.service.clone();
+            app.manage(radar_state);
             match fnagent_config::migrate_legacy_at_startup(&app_config, &data_dir) {
                 Ok(report) if !report.migrated.is_empty() => {
                     log::info!("Credential migration: migrated {:?}", report.migrated);
@@ -399,6 +401,7 @@ pub fn run() {
                         maa_state.clone(),
                         events.clone(),
                         aggregator.clone(),
+                        radar_service.clone(),
                     )
                     .await
                     {
@@ -509,6 +512,7 @@ pub fn run() {
                 app_config: app_config.clone(),
                 maa_state: maa_state.clone(),
                 events: events.clone(),
+                radar: radar_service.clone(),
             }));
             app.manage(maa_state);
             if let Err(err) = app

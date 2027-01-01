@@ -349,7 +349,7 @@ impl AppConfigState {
                 Err(LockBusy) => {
                     return Err(IoError::new(
                         WouldBlock,
-                        format!("Another FieldNotes host owns {}", directory.display()),
+                        format!("Another MaoDieHH host owns {}", directory.display()),
                     ));
                 }
             }

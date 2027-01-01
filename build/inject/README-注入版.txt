@@ -1,4 +1,4 @@
-﻿MaoDieHH 1.0（注入版 / Inject Edition）
+MaoDieHH 1.2.1（注入版 / Inject Edition）
 ========================================
 
 本包是 MaaPetit 的非官方修改分支，按 AGPL-3.0-only 分发。
@@ -42,7 +42,7 @@ debug\                    首次启动后生成的日志与诊断目录（可删
 - 注入/键鼠控制需要足够权限：直接双击脚本会自动请求管理员权限；若宿主以高权限运行，
   脚本会为相关可执行文件设置 High 完整性级别（优先 SetNamedSecurityInfo，icacls 作为回退）。
 - 如果启动脚本窗口一闪而过，请改用 Start-MaoDieHH-Inject.bat（它会显示错误并暂停）。
-- 配对码写在 debug\fncore.log 中（搜索 "Web pairing code"），旧码用掉或过期后会自动生成新码。
+- 配对码写在 debug\fncore.log 中（搜索 "MaoDieHH pairing code"），旧码用掉或过期后会自动生成新码。
 - 如果系统安全软件拦截 ./runtime/bin/fnagent.exe 等子进程，请允许其运行。
 - 端口冲突：默认 18731，同一时间只能运行一个实例；可关闭旧宿主后重试。
 - 如果 Start-MaoDieHH-Last.bat 提示还没有记住的宿主，请先运行一次 Start-MaoDieHH-Inject.bat 并输入路径；
@@ -50,6 +50,6 @@ debug\                    首次启动后生成的日志与诊断目录（可删
 
 协议与来源
 ----------
-MaoDieHH 1.0 是基于 MaaPetit（https://github.com/architect9331/MaaPetit）的分支修改版本，
+MaoDieHH 1.2.1 是基于 MaaPetit（https://github.com/architect9331/MaaPetit）的分支修改版本，
 并非原版官方发布；本项目不含游戏本体或官方素材，游戏相关权利归其权利人所有。
-本项目遵循 AGPL-3.0-only，分发时请附带对应源代码（MaoDieHH-v1.0-source.zip）。
+本项目遵循 AGPL-3.0-only，分发时请附带对应源代码（MaoDieHH-v1.2.1-source.zip）。

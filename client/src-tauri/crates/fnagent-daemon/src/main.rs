@@ -51,7 +51,7 @@ impl From<LogLevel> for log::LevelFilter {
 
 /// `fnagentd` 命令行参数定义。
 #[derive(Parser, Debug)]
-#[command(name = "fnagentd", version, about = "FieldNotes headless daemon")]
+#[command(name = "fnagentd", version, about = "MaoDieHH headless daemon")]
 struct Cli {
     /// Project base directory containing `interface.json`
     #[arg(long, value_name = "PATH")]
@@ -205,6 +205,7 @@ async fn serve_until_shutdown(
         let report = runtime::integrity::run_startup_check(&integrity_events);
         log::info!("Daemon startup integrity check: {}", report.summary());
     });
+    let radar = Arc::new(fnagent_web::RadarService::new());
     let result = async {
         let startup = fnagent_app::schedule::startup(&app_config.snapshot().value,false,None);
         let clock=fnagent_app::unattended(app_config.clone(),maa_state.clone(),events.clone(),startup,||{});
@@ -252,6 +253,7 @@ async fn serve_until_shutdown(
             maa_state.clone(),
             events,
             aggregator,
+            radar.clone(),
         )
         .await
         .map_err(|e| e.to_string())?
@@ -260,13 +262,15 @@ async fn serve_until_shutdown(
         tokio::select! {
             ()=restart=>server.stop().await.map(|()|true).map_err(|e|e.to_string()),
             ()=clock=>Err("Scheduler exited unexpectedly".into()),
-            result=server.serve_terminal(|code|eprintln!("FieldNotes pairing code (10 min): {code}"))=>Err(format!("Web service terminated unexpectedly: {result:?}")),
+            result=server.serve_terminal(|code|eprintln!("MaoDieHH pairing code (one-time, 10 min): {code}"))=>Err(format!("Web service terminated unexpectedly: {result:?}")),
             ()=wait_for_shutdown_signal()=>server.stop().await.map(|()|false).map_err(|e|e.to_string()),
         }
     }
     .await;
     fnagent_app::shutdown(&maa_state).await;
+    let radar_for_shutdown = radar.clone();
     tokio::task::spawn_blocking(move || {
+        radar_for_shutdown.shutdown();
         runtime::cleanup_core_before_exit(Some(&maa_state));
         fnagent_telemetry::on_app_exit();
     })

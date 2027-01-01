@@ -1,4 +1,4 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param(
     [switch]$NoBrowser,
     [string]$HostExe = '',
@@ -145,7 +145,7 @@ function Read-LogLines {
 function Get-LatestPairCode {
     $lines = Read-LogLines
     for ($i = $lines.Count - 1; $i -ge 0; $i--) {
-        $m = [regex]::Match($lines[$i], 'Web pairing code \(one-time, 10 min\): (\S+)')
+        $m = [regex]::Match($lines[$i], 'MaoDieHH pairing code \(one-time, 10 min\): (\S+)')
         if ($m.Success) { return $m.Groups[1].Value }
     }
     return ''
@@ -266,7 +266,7 @@ if (Test-Path -LiteralPath $logPath) { $logLenBefore = (Get-Item -LiteralPath $l
 $startedAt = Get-Date
 
 $env:FN_WEB_PORT = "$Port"
-Write-Host "Starting MaoDieHH 1.0 injection ($(if ($Attach) { 'attach' } else { 'launch' }))..."
+Write-Host "Starting MaoDieHH 1.2.1 injection ($(if ($Attach) { 'attach' } else { 'launch' }))..."
 if ($Attach) {
     & $injector --attach $ProcessName $hostDll
 } else {

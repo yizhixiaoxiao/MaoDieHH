@@ -252,7 +252,7 @@ fn python_command_is_usable(python: &Path) -> bool {
 fn run_blocking(request: ResolvedRequest) -> Result<Value, BenchmarkError> {
     let root = fnagent_storage::get_exe_directory().map_err(|error| {
         log::warn!("[benchmark] 无法定位运行目录: {error}");
-        BenchmarkError::Execution("无法定位 FieldNotes 运行目录，详情见本机日志。".to_string())
+        BenchmarkError::Execution("无法定位 MaoDieHH 运行目录，详情见本机日志。".to_string())
     })?;
     if !root.join("resource").is_dir() {
         log::warn!(
@@ -260,7 +260,7 @@ fn run_blocking(request: ResolvedRequest) -> Result<Value, BenchmarkError> {
             root.join("resource").display()
         );
         return Err(BenchmarkError::Execution(
-            "找不到 FieldNotes 资源目录，请检查安装文件是否完整。".to_string(),
+            "找不到 MaoDieHH 资源目录，请检查安装文件是否完整。".to_string(),
         ));
     }
     let python =

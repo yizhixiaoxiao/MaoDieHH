@@ -34,8 +34,8 @@ const MAINTENANCE_FLAGS: &[&str] = &[
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "FieldNotes",
-    about = "FieldNotes maintenance CLI (uninstall cleanup & credential management)"
+    name = "MaoDieHH",
+    about = "MaoDieHH maintenance CLI (uninstall cleanup & credential management)"
 )]
 struct MaintenanceCli {
     /// Clean up autostart Run keys, scheduled tasks, and optionally credentials for an installation directory

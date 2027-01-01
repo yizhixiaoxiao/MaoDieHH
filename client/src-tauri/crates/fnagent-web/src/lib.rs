@@ -46,10 +46,12 @@ mod logs;
 pub mod music_library;
 mod notifications;
 mod project;
+mod radar_map;
 mod server;
 mod session;
 mod socket;
 mod updates;
+pub use radar_map::RadarService;
 pub use server::{ServerHandle, WebServer, WebSettings};
 pub use session::SessionSnapshot;
 /// Web 服务器默认监听端口
@@ -538,6 +540,7 @@ struct WebState {
     app_config: Arc<AppConfigState>,
     maa_state: Arc<MaaState>,
     events: Arc<EventBus>,
+    radar: Arc<RadarService>,
     actual_port: u16,
     allow_lan_access: bool,
     /// Optional trusted public origin behind a reverse proxy / tunnel, e.g. https://maa.example.com
@@ -839,6 +842,13 @@ protected_routes! {
     get "/living-icons" => living_icons::get_status,
     post "/living-icons/download" => living_icons::start,
     post "/living-icons/stop" => living_icons::cancel,
+    get "/radar-map/status" => radar_map::get_status,
+    post "/radar-map/start" => radar_map::start,
+    post "/radar-map/capture" => radar_map::capture,
+    post "/radar-map/settings" => radar_map::save_settings,
+    post "/radar-map/ui-settings" => radar_map::save_ui_settings,
+    post "/radar-map/capture-mode" => radar_map::set_capture_mode,
+    post "/radar-map/extent" => radar_map::set_extent,
     get "/redeem-codes" => account::get_redeem_codes_state,
     post "/redeem-codes/status" => account::set_redeem_code_status,
     get "/fertilizer-timer" => account::get_fertilizer_timer,

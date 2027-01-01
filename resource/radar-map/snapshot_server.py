@@ -17,7 +17,7 @@ import glob
 import field_audit
 import capture_diagnostics as diag
 
-APP_VERSION = (os.environ.get("PP_APP_VERSION") or "0.0.0").strip()
+APP_VERSION = (os.environ.get("MAODIEHH_RADAR_VERSION") or "0.0.0").strip()
 
 def _log(*args, **kwargs):
     """Never let a closed/blocked stdout pipe break capture or the HTTP API."""
@@ -36,7 +36,7 @@ STARS = os.path.join(STATE, "star_map.json")
 THEME = os.path.join(STATE, "theme.json")
 QUALITY = os.path.join(STATE, "quality_by_name.json")
 QUALITY_CONFIG = os.path.join(STATE, "quality_by_config.json")
-WEB_DIR = os.environ.get("PP_WEB_DIR") or os.path.join(HERE, "web")
+WEB_DIR = os.environ.get("MAODIEHH_RADAR_WEB_DIR") or os.path.join(HERE, "web")
 PAGE = os.path.join(WEB_DIR, "snapshot_view.html")
 
 _busy = False
@@ -1268,7 +1268,7 @@ class Handler(BaseHTTPRequestHandler):
         # a capture / shutdown / config change to the localhost service. Host
         # and Origin checks also stop DNS-rebinding reads.
         return (self._host_ok() and self._origin_ok() and
-                self.headers.get("X-PetitPlanet-Action") == "1")
+                self.headers.get("X-MaoDieHH-Action") == "1")
 
     def _read_post_body(self, limit):
         """Consume the request body so HTTP/1.1 keep-alive stays synchronized."""
@@ -1608,7 +1608,7 @@ class Handler(BaseHTTPRequestHandler):
                 global _capture_requests
                 qs = parse_qs(urlparse(self.path).query)
                 refresh = qs.get("terrain", ["0"])[0] == "1"
-                trigger = (self.headers.get("X-PetitPlanet-Trigger") or "manual").strip().lower()
+                trigger = (self.headers.get("X-MaoDieHH-Trigger") or "manual").strip().lower()
                 if trigger not in ("manual", "hotkey", "auto"):
                     trigger = "manual"
                 with _lock:
@@ -1658,7 +1658,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, codex_capture_now())
                 return
             if path == "/api/codex/cache/clear":
-                version = self.headers.get("X-PetitPlanet-Codex-Version")
+                version = self.headers.get("X-MaoDieHH-Codex-Version")
                 self._json(200, clear_codex_cache(version))
                 return
             if path == "/api/auto":
@@ -1684,7 +1684,7 @@ class Handler(BaseHTTPRequestHandler):
                 # simple no-preflight POST. Keep the last displayed snapshot
                 # and terrain cache so the next launch restores the screen;
                 # only transient scan caches are cleared before exit.
-                if self.headers.get("X-PetitPlanet-Stop") != "1":
+                if self.headers.get("X-MaoDieHH-Stop") != "1":
                     self._json(403, {"ok": False, "error": "forbidden"})
                     return
                 global _stopping
@@ -1726,13 +1726,13 @@ def _port_in_use(port):
 
 
 def _replace_existing_server(port):
-    """Ask a leftover PetitPlanet service on our port to shut down cleanly."""
+    """Ask a leftover MaoDieHH resource-map service on our port to shut down cleanly."""
     started = time.time()
     try:
         import urllib.request
         req = urllib.request.Request(
             f"http://127.0.0.1:{port}/api/shutdown", data=b"", method="POST",
-            headers={"X-PetitPlanet-Action": "1", "X-PetitPlanet-Stop": "1"})
+            headers={"X-MaoDieHH-Action": "1", "X-MaoDieHH-Stop": "1"})
         with urllib.request.urlopen(req, timeout=4) as resp:
             resp.read()
     except Exception:
@@ -1793,5 +1793,5 @@ if __name__ == "__main__":
     server = _create_server(port)
     _cleanup_stale_state_files()
     _watch_parent_process()
-    _log(f"PetitPlanet snapshot map: http://127.0.0.1:{port}/")
+    _log(f"MaoDieHH resource map: http://127.0.0.1:{port}/")
     server.serve_forever()

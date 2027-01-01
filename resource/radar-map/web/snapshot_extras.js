@@ -5268,7 +5268,7 @@
     try {
       const r = await fetch("/api/wildlife", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-PetitPlanet-Action": "1" },
+      headers: { "Content-Type": "application/json", "X-MaoDieHH-Action": "1" },
         body: JSON.stringify(body),
       });
       let j = null;
@@ -5809,7 +5809,7 @@
 
   // ---------------- about / logs ----------------
   function openAbout() {
-    const ver = (typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : "v1.1.2-6";
+  const ver = (typeof APP_VERSION !== "undefined" && APP_VERSION) ? APP_VERSION : "v1.2.1";
     openModal("about", "关于", "项目信息、参考来源与免责声明");
     modalBodyEl.innerHTML = `<div class="pp-simple pp-about">
       <div class="pp-about-head">
@@ -6052,7 +6052,7 @@
       const text = JSON.stringify(payload, null, 2);
       const d = new Date();
       const stamp = `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}`;
-      const fn = `PetitPlanet-data-${stamp}${keys.length === 1 ? "-" + keys[0] : ""}.json`;
+  const fn = `MaoDieHH-data-${stamp}${keys.length === 1 ? "-" + keys[0] : ""}.json`;
       if (hasHost()) {
         postHost({ type: "exportJson", content: text, filename: fn });
         toast("请在保存对话框中选择导出位置…");
@@ -6152,7 +6152,7 @@
     try {
       const res = await fetch("/api/update/prepare", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-PetitPlanet-Action": "1" },
+      headers: { "Content-Type": "application/json", "X-MaoDieHH-Action": "1" },
         body: JSON.stringify({ version: st.latest_version }),
       });
       let j = null;
@@ -6467,7 +6467,7 @@
       crop.getContext("2d").drawImage(out, x0, y0, cw, ch, 0, 0, cw, ch);
       const url = crop.toDataURL("image/png");
       const d = new Date();
-      const fn = `PetitPlanet-map-${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}.png`;
+    const fn = `MaoDieHH-map-${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}${pad2(d.getSeconds())}.png`;
       if (hasHost()) {
         postHost({ type: "exportMap", dataUrl: url, filename: fn });
         toast(`已生成地图 PNG（${cw}×${ch}），请在保存对话框中选择位置…`);

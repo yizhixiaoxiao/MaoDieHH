@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>星布谷地 · 资源地图 v1.1.2-6</title>
+<title>星布谷地 · 资源地图 v1.2.1</title>
   <link rel="stylesheet" href="/snapshot_extras.css">
   <link rel="preload" href="/snapshot_extras.js" as="script">
   <style>
@@ -443,7 +443,7 @@
 <script src="/map-assets/road-palette.js"></script>
 <script src="/map-assets/vendor/three.min.js"></script>
   <script>
-const APP_VERSION="v1.1.2-6";
+const APP_VERSION="v1.2.1";
 const KIND_ICON = { tree:"ic-tree", bush:"ic-bush", grass:"ic-grass", flower:"ic-flower", crop:"ic-crop", mushroom:"ic-mushroom", seaplant:"ic-seaplant", coral:"ic-seaplant", duckweed:"ic-duckweed", reef:"ic-reef", reefhole:"ic-reef-hole", shell:"ic-shell", mineral:"ic-ore", item:"ic-item", collectible:"ic-collectible", facility:"ic-gameplay", snowball:"ic-snowball", snowman:"ic-snowman", soilpile:"ic-soilpile", fish:"ic-fish", insect:"ic-insect", beach:"ic-beach", creature:"ic-creature", building:"ic-building", furniture:"ic-furniture", chest:"ic-chest", signpost:"ic-signpost", gameplay:"ic-gameplay", boat:"ic-boat", npc:"ic-npc", otherplayer:"ic-player", scene:"ic-scene", mesh:"ic-mesh", other:"ic-other", unknown:"ic-other", player:"ic-player" };
 const KIND_LABEL = { tree:"树木", bush:"灌木", grass:"草丛", flower:"花卉", crop:"农作物", mushroom:"菌类", seaplant:"海生植物", coral:"海底珊瑚", duckweed:"浮水植物", reef:"大礁石", reefhole:"礁石洞", shell:"贝壳", mineral:"矿物", item:"物品", collectible:"收集物", facility:"设施", fish:"鱼类", insect:"昆虫", beach:"海滩生物", creature:"其他生物", building:"建筑", furniture:"家具", chest:"箱子", gameplay:"玩法设施", boat:"船只", npc:"NPC/角色", otherplayer:"其他玩家", scene:"场景", mesh:"模型", other:"其他", unknown:"未知", player:"玩家" };
 const KIND_COLOR = { tree:"#3f8f57", bush:"#5a9f4a", grass:"#68a955", flower:"#e85fa0", crop:"#b7a23c", mushroom:"#b0714a", seaplant:"#3a9d8f", coral:"#c77f8f", duckweed:"#6fb56c", reef:"#b48a6a", reefhole:"#46505b", shell:"#e8a6c0", mineral:"#7a7f8c", item:"#6c8fb5", collectible:"#d7a64a", facility:"#e0a63a", fish:"#2f7fd0", insect:"#7a5a2e", beach:"#d9792e", creature:"#9b8a2f", building:"#d9a85c", furniture:"#b07a4a", chest:"#b07a4a", gameplay:"#e0a63a", boat:"#4f86a6", npc:"#e08a3a", otherplayer:"#2f6fd6", scene:"#7f8fa6", mesh:"#7f8fa6", other:"#8a94a0", unknown:"#9aa3ad", player:"#d92b3a" };
@@ -5441,7 +5441,7 @@ function applyThemeLighting(){
 let themeSyncCreated=false;
 function postTheme(themeValue){
   try{
-    fetch("/api/theme",{method:"POST",headers:{"Content-Type":"application/json","X-PetitPlanet-Action":"1"},body:JSON.stringify({theme:themeValue})}).catch(()=>{});
+	fetch("/api/theme",{method:"POST",headers:{"Content-Type":"application/json","X-MaoDieHH-Action":"1"},body:JSON.stringify({theme:themeValue})}).catch(()=>{});
   }catch(_){}
 }
 function applyTheme(next, persist=true, notify=true){
@@ -5833,7 +5833,7 @@ refreshMonitorStatus();
   window.__applyAutoInterval=async function(iv){
     try{
       if(!state.autoOn) return;
-      await fetch('/api/auto',{method:'POST',headers:{'X-PetitPlanet-Action':'1','Content-Type':'application/json'},body:JSON.stringify({on:true,interval:Number(iv)||10})});
+      await fetch('/api/auto',{method:'POST',headers:{'X-MaoDieHH-Action':'1','Content-Type':'application/json'},body:JSON.stringify({on:true,interval:Number(iv)||10})});
     }catch(_){}
   };
   async function syncAutoStatus(){

@@ -1385,6 +1385,7 @@ mod tests {
             maa_state: Arc::default(),
             events: Arc::new(EventBus::new(16)),
             aggregator: Arc::new(AggregatorState::new(None).unwrap()),
+            radar: Arc::new(RadarService::new()),
         }
     }
 

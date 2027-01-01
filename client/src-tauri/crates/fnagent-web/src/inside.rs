@@ -23,6 +23,7 @@ pub struct Host {
     pub app_config: Arc<AppConfigState>,
     pub maa_state: Arc<MaaState>,
     pub events: Arc<EventBus>,
+    pub radar: Arc<RadarService>,
 }
 
 impl WebState {
@@ -32,6 +33,7 @@ impl WebState {
             app_config: self.app_config.clone(),
             maa_state: self.maa_state.clone(),
             events: self.events.clone(),
+            radar: self.radar.clone(),
         }
     }
 }
@@ -131,6 +133,7 @@ mod tests {
             app_config: Arc::new(AppConfigState::open(data, data)),
             maa_state: Arc::default(),
             events: Arc::new(EventBus::new(16)),
+            radar: Arc::new(RadarService::new()),
         }
     }
 
@@ -226,6 +229,7 @@ mod tests {
             allow_lan_access: true,
             public_origin: None,
             public_origin_source: "none",
+            radar: Arc::new(crate::radar_map::RadarService::new()),
         });
         serve(web, service).await;
         // And what only the desktop's pages are to reach, as if somebody had opened it to the network.

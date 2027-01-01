@@ -10,7 +10,7 @@
   },
   "name": "FieldNotes",
   "label": "MaoDieHH",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "welcome": "$interface.welcome",
   "description": "$interface.description",
   "contact": "$interface.contact",

@@ -475,6 +475,7 @@ mod tests {
             maa_state: Arc::default(),
             events: Arc::new(EventBus::new(16)),
             aggregator: Arc::new(AggregatorState::new(None).unwrap()),
+            radar: Arc::new(crate::radar_map::RadarService::new()),
         };
         let api = router(state);
         let pair_req = axum::http::Request::post("/api/session/pair")

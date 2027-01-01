@@ -30,7 +30,7 @@ impl TaskPower {
 
     /// Retain the request handle until the queue stops or completes.
     fn acquire(display: bool) -> windows::core::Result<Self> {
-        let mut reason: Vec<u16> = "FieldNotes task queue is running\0".encode_utf16().collect();
+        let mut reason: Vec<u16> = "MaoDieHH task queue is running\0".encode_utf16().collect();
         let context = REASON_CONTEXT {
             Version: POWER_REQUEST_CONTEXT_VERSION,
             Flags: POWER_REQUEST_CONTEXT_SIMPLE_STRING,
