@@ -1,4 +1,4 @@
-MaoDieHH 1.2.4（注入版 / Inject Edition）
+MaoDieHH 1.2.6（注入版 / Inject Edition）
 ========================================
 
 本包是 MaaPetit 的非官方修改分支，按 AGPL-3.0-only 分发。
@@ -36,6 +36,16 @@ debug\                    首次启动后生成的日志与诊断目录（可删
 6. 需要更换宿主时：运行 Start-MaoDieHH-Inject.bat -ChangeHost 重新输入路径
    （或删除 %LOCALAPPDATA%\MaoDieHH\last-inject-host.txt），成功启动后会自动更新记录。
 
+悬浮窗（注入版）
+----------------
+- 浏览器控制面板中的「悬浮窗」设置现在可以正常使用：打开小地图、灵动岛或钓鱼悬浮窗时，
+  面板会自动在本机拉起一个轻量的 MaoDieHH 伴随悬浮层（MaoDieHH.exe --overlay-companion），
+  它只负责显示透明置顶窗口，不会启动第二套服务，也不需要重新注入。
+- 在控制面板里开关悬浮窗、切换编辑模式、调整大小与透明度，以及直接在悬浮窗上拖动位置、
+  编辑提示内容，都会同步回面板设置；下次打开面板时保持上次的位置。
+- 如果提示「未检测到 MaoDieHH 悬浮层」，请确认控制面板使用的是本次更新后的程序，
+  并允许其启动 MaoDieHH.exe。关闭或暂停游戏任务时，悬浮窗会自动隐藏。
+
 常见问题
 --------
 - 注入仅支持 64 位（x64）宿主进程；32 位程序（例如 32 位 PotPlayer）无法注入。
@@ -50,6 +60,6 @@ debug\                    首次启动后生成的日志与诊断目录（可删
 
 协议与来源
 ----------
-MaoDieHH 1.2.4 是基于 MaaPetit（https://github.com/architect9331/MaaPetit）的分支修改版本，
+MaoDieHH 1.2.6 是基于 MaaPetit（https://github.com/architect9331/MaaPetit）的分支修改版本，
 并非原版官方发布；本项目不含游戏本体或官方素材，游戏相关权利归其权利人所有。
-本项目遵循 AGPL-3.0-only，分发时请附带对应源代码（MaoDieHH-v1.2.4-source.zip）。
+本项目遵循 AGPL-3.0-only，分发时请附带对应源代码（MaoDieHH-v1.2.6-source.zip）。

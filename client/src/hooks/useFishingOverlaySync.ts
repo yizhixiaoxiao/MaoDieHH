@@ -16,6 +16,8 @@ import type {
 import type { Instance, ProjectInterface, SelectedTask } from '@/types/interface';
 import { createOverlaySyncQueue, type OverlaySyncQueue } from '@/utils/fishingOverlayProtocol';
 import { isTauri, isWindowsOS } from '@/utils/paths';
+import { useOverlayCompanionState } from '@/hooks/app/useOverlayCompanionState';
+import { invokeOverlayCompanion, markOverlayCompanionPush } from '@/services/overlayCompanion';
 import { toast } from 'sonner';
 import i18n from '@/i18n';
 import { loggers } from '@/utils/logger';
@@ -353,8 +355,10 @@ export function useFishingOverlaySync(ready: boolean) {
     })),
   );
 
-  const isWindowsTauri = isTauri() && ready && isWindowsOS(backendOS);
-  const trackActive = isWindowsTauri && fishingOverlay.enabled;
+  // 原版桌面端直接走 Tauri IPC；注入版 WebUI（浏览器）由同目录的桌面悬浮窗伴侣进程承载原生窗口
+  const companion = useOverlayCompanionState();
+  const isWindowsNative = ready && isWindowsOS(backendOS) && (isTauri() || companion.supported);
+  const trackActive = isWindowsNative && fishingOverlay.enabled;
 
   const activeTaskState = useAppStore(
     useShallow((state) =>
@@ -375,9 +379,17 @@ export function useFishingOverlaySync(ready: boolean) {
 
   useEffect(() => {
     const queue = createOverlaySyncQueue<FishingOverlaySyncPayload>({
-      initSession: () => invoke<number>('begin_fishing_overlay_sync_session'),
+      initSession: () =>
+        isTauri()
+          ? invoke<number>('begin_fishing_overlay_sync_session')
+          : Promise.resolve(Date.now()),
       send: async (payload) => {
-        await invoke('sync_fishing_overlay', { options: payload });
+        if (isTauri()) {
+          await invoke('sync_fishing_overlay', { options: payload });
+        } else {
+          markOverlayCompanionPush();
+          await invokeOverlayCompanion('sync_fishing_overlay', { options: payload });
+        }
       },
       onError: (err) => {
         loggers.app.warn('同步钓鱼数据悬浮窗失败:', err);
@@ -460,7 +472,8 @@ export function useFishingOverlaySync(ready: boolean) {
 
   // 监听悬浮窗内的交互回写（仅在 Windows 桌面端且悬浮窗开启时挂载，关闭时零订阅开销）
   useEffect(() => {
-    if (!trackActive) return;
+    // 浏览器注入版没有 Tauri 事件总线，交互回写由 OverlayCompanionBridge 从心跳状态合并
+    if (!trackActive || !isTauri()) return;
     let disposed = false;
     const unlisteners: Array<() => void> = [];
 
@@ -516,7 +529,7 @@ export function useFishingOverlaySync(ready: boolean) {
 
   // 同步最新配置与显示态到 Rust 悬浮窗控制器（串行合并队列 + 关闭后复位激活态）
   useEffect(() => {
-    if (!isWindowsTauri) return;
+    if (!isWindowsNative) return;
     if (!fishingOverlay.enabled && !hasActivatedRef.current) return;
 
     syncQueueRef.current?.enqueue({
@@ -554,7 +567,7 @@ export function useFishingOverlaySync(ready: boolean) {
 
     hasActivatedRef.current = fishingOverlay.enabled;
   }, [
-    isWindowsTauri,
+    isWindowsNative,
     fishingOverlay,
     fishingOverlayPreviewResetNonce,
     fishingActive,

@@ -23,6 +23,7 @@ import { useBackendSync } from '@/hooks/app/useBackendSync';
 import { useWindowPreferences } from '@/hooks/app/useWindowPreferences';
 import { useAppHotkeys } from '@/hooks/app/useAppHotkeys';
 import { useMinimapSync } from '@/hooks/app/useMinimapSync';
+import { OverlayCompanionBridge } from '@/hooks/app/useOverlayCompanionBridge';
 import { useTrayCommands } from '@/hooks/app/useTrayCommands';
 
 const ItemLabelStatus = lazy(() => import('@/features/assist/ItemLabelStatus'));
@@ -202,6 +203,7 @@ function App() {
 
       <RadiantCatchAurora />
       <FishingOverlaySyncBridge ready={loadingState === 'success'} />
+      <OverlayCompanionBridge ready={loadingState === 'success'} />
       <DebugOverlaySyncBridge ready={loadingState === 'success'} />
     </>
   );

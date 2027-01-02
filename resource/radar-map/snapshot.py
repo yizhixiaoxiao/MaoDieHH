@@ -57,6 +57,7 @@ def require_pss_enabled():
  if policy.get('pss_capture_enabled') is not True:
   raise SnapshotDisabledError('PSS capture is disabled because it causes game hitches. No process was opened or suspended. Use a verified non-suspending reader; do not automatically fall back to PSS.')
 class Snapshot:
+ reader='pss'
  def __init__(self,pid=None,manual_once=False,identity=None):
   # A manual capture may supply the current PID after a game restart; there is
   # no baked-in PID default (the server discovers it from the running game).
@@ -290,11 +291,175 @@ class Snapshot:
   if return_stats:
    return out,{'bytes':scanned,'errors':errors,'seconds':round(time.perf_counter()-t0,3)}
   return out
- def find_heap_class(self,class_ptr,limit=None):
-  if not class_ptr:return []
-  p=int(class_ptr)
-  if p not in self._heap_scan_cache:
-   res=self.scan_heap_classes([p])[p]
-  else:
-   res=self._heap_scan_cache[p]
-  return list(res[:limit]) if limit is not None else list(res)
+  def find_heap_class(self,class_ptr,limit=None):
+   if not class_ptr:return []
+   p=int(class_ptr)
+   if p not in self._heap_scan_cache:
+    res=self.scan_heap_classes([p])[p]
+   else:
+    res=self._heap_scan_cache[p]
+   return list(res[:limit]) if limit is not None else list(res)
+
+
+# --- PSS commit headroom, stray-clone reclamation and live-reader fallback ---
+# PssCaptureSnapshot commits a second copy of the game's private pages. When
+# the system commit headroom is below that, the server used to skip the whole
+# capture with error 1450. The helpers below let the capture fall back to a
+# non-suspending live reader instead, and first reclaim any zero-thread PSS
+# clone processes that an earlier worker left behind.
+PSS_COMMIT_MARGIN=int(1.5*1024**3)
+_CLONE_ACCESS=0x00100000|0x0001|0x1000  # SYNCHRONIZE|TERMINATE|QUERY_LIMITED
+TH32CS_SNAPPROCESS=0x00000002
+
+
+class _PROCESSENTRY32W(c.Structure):
+ _fields_=[('dwSize',w.DWORD),('cntUsage',w.DWORD),('th32ProcessID',w.DWORD),
+           ('th32DefaultHeapID',c.c_void_p),('th32ModuleID',w.DWORD),('cntThreads',w.DWORD),
+           ('th32ParentProcessID',w.DWORD),('pcPriClassBase',w.LONG),('dwFlags',w.DWORD),
+           ('szExeFile',w.WCHAR*260)]
+
+
+k.CreateToolhelp32Snapshot.argtypes=[w.DWORD,w.DWORD];k.CreateToolhelp32Snapshot.restype=w.HANDLE
+k.Process32FirstW.argtypes=[w.HANDLE,c.POINTER(_PROCESSENTRY32W)];k.Process32FirstW.restype=w.BOOL
+k.Process32NextW.argtypes=[w.HANDLE,c.POINTER(_PROCESSENTRY32W)];k.Process32NextW.restype=w.BOOL
+
+
+def pss_headroom(pid=None):
+ """Return {'avail','private','need','margin','insufficient'} for a PSS clone.
+
+ Measurement failures never block the normal PSS path."""
+ out={'avail':0,'private':0,'need':0,'margin':PSS_COMMIT_MARGIN,'insufficient':False}
+ try:
+  import capture_diagnostics as diag
+  info=diag.memory_snapshot(include_game=True)
+  system=info.get('system') or {}
+  game=((info.get('game') or {}).get('memory') or {})
+  avail=int(system.get('commit_avail') or 0)
+  private=int(game.get('private_bytes') or 0)
+  out.update(avail=avail,private=private)
+  if not avail or not private:
+   return out
+  need=private+PSS_COMMIT_MARGIN
+  out['need']=need
+  out['insufficient']=avail<need
+  return out
+ except Exception as exc:
+  out['error']=f'{type(exc).__name__}: {exc}'
+  return out
+
+
+def _list_processes():
+ rows=[]
+ snap=k.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0)
+ if not snap or snap in (-1,0xFFFFFFFFFFFFFFFF):return rows
+ try:
+  entry=_PROCESSENTRY32W();entry.dwSize=c.sizeof(entry)
+  ok=k.Process32FirstW(snap,c.byref(entry))
+  while ok:
+   rows.append({'pid':int(entry.th32ProcessID or 0),'threads':int(entry.cntThreads or 0),
+                'parent':int(entry.th32ParentProcessID or 0),'name':str(entry.szExeFile or '').lower()})
+   ok=k.Process32NextW(snap,c.byref(entry))
+ finally:
+  k.CloseHandle(snap)
+ return rows
+
+
+def reclaim_stray_clones(game_pid=None,log=None):
+ """Terminate zero-thread PetitPlanet.exe processes left by earlier PSS clones.
+
+ A PSS VA clone is a process copy with no threads. Real game processes always
+ have threads, and the current game PID is never touched."""
+ out={'found':0,'terminated':[],'failed':[]}
+ game_pid=int(game_pid or 0);self_pid=os.getpid()
+ try:
+  rows=_list_processes()
+ except Exception as exc:
+  out['failed'].append({'stage':'enum','error':f'{type(exc).__name__}: {exc}'})
+  return out
+ for row in rows:
+  if row['name']!='petitplanet.exe' or row['threads']!=0:continue
+  pid=row['pid']
+  if not pid or pid in (game_pid,self_pid):continue
+  out['found']+=1
+  h=k.OpenProcess(_CLONE_ACCESS,False,pid)
+  if not h:
+   out['failed'].append({'pid':pid,'stage':'open','error':c.get_last_error()})
+   continue
+  try:
+   if k.WaitForSingleObject(h,0)==0:
+    out['terminated'].append(pid)
+    continue
+   if not k.TerminateProcess(h,0):
+    out['failed'].append({'pid':pid,'stage':'terminate','error':c.get_last_error()})
+    continue
+   k.WaitForSingleObject(h,3000)
+   out['terminated'].append(pid)
+  finally:
+   k.CloseHandle(h)
+ if out['terminated'] and log:
+  try:log('[pss] reclaimed stray clone processes: %s'%','.join(str(p) for p in out['terminated']))
+  except Exception:pass
+ return out
+
+
+class DirectSnapshot(Snapshot):
+ """Live reader used when there is not enough commit for a PSS VA clone.
+
+ It opens the game for VM_READ/QUERY without suspending or cloning it and
+ exposes the same read/scan interface as Snapshot. There is no snapshot object
+ and no clone process to free."""
+ reader='direct'
+ def __enter__(self):
+  require_pss_enabled()
+  self._manual_once=False
+  set_phase('direct_open_target')
+  self.target=k.OpenProcess(0x1410,False,self.pid)
+  if not self.target:raise c.WinError(c.get_last_error())
+  set_phase('direct_identity_check')
+  try:
+   self.identity=identity_from_handle(self.target)
+   if self.expected_identity and not identity_matches(self.identity,self.expected_identity):
+    raise RuntimeError('PetitPlanet process identity changed before capture; refusing to attach')
+  except Exception:
+   k.CloseHandle(self.target);self.target=None;self._closed=True
+   raise
+  self.handle=self.target
+  set_phase('direct_ready')
+  return self
+ def __exit__(self,*args):
+  if self._closed:return
+  self._closed=True
+  set_phase('direct_release')
+  try:
+   if self.target:k.CloseHandle(self.target);self.target=None
+   self.handle=w.HANDLE()
+  finally:
+   self._heap_scan_cache={}
+
+
+def _gb(value):return value/float(1024**3)
+
+
+def choose_snapshot_class(pid=None,reader=None,log=None):
+ """Pick Snapshot (PSS) or DirectSnapshot (live) for the current commit state."""
+ emit=log or (lambda msg:print(msg,flush=True))
+ forced=str(reader or os.environ.get('RADAR_SNAPSHOT_READER') or '').strip().lower()
+ if forced=='direct':
+  emit('[pss] reader=direct (requested)')
+  return DirectSnapshot
+ if forced!='pss':
+  head=pss_headroom(pid)
+  if head.get('insufficient'):
+   emit('[pss] PSS commit headroom low: avail %.2f GB < need %.2f GB (game private %.2f GB)'
+        %(_gb(head['avail']),_gb(head['need']),_gb(head['private'])))
+   try:
+    swept=reclaim_stray_clones(pid,log=emit)
+   except Exception as exc:
+    swept={'terminated':[],'failed':[{'stage':'exception','error':f'{type(exc).__name__}: {exc}'}]}
+   if swept.get('terminated'):
+    head=pss_headroom(pid)
+   if head.get('insufficient'):
+    emit('[pss] reader=direct (avail %.2f GB < need %.2f GB)'
+         %(_gb(head['avail']),_gb(head['need'])))
+    return DirectSnapshot
+ return Snapshot

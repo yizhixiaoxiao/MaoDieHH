@@ -500,7 +500,7 @@ def _worker_environment():
     return env
 
 
-def _run_capture_worker(mode, refresh_terrain=False, timeout=900, trigger="manual"):
+def _run_capture_worker(mode, refresh_terrain=False, timeout=900, trigger="manual", reader=None):
     """Run one PSS capture in a short-lived child process.
 
     PSS VA-clone snapshots consume commit equal to the cloned target. Windows
@@ -522,6 +522,8 @@ def _run_capture_worker(mode, refresh_terrain=False, timeout=900, trigger="manua
             mode, "--output", output]
     if refresh_terrain:
         args.append("--refresh-terrain")
+    if reader:
+        args.extend(["--reader", str(reader)])
     started = time.monotonic()
     started_iso = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     before = _compact_memory_context(_memory_context())
@@ -993,38 +995,40 @@ def capture_now(refresh_terrain=False, trigger="manual", keep_payload=False):
         # PSS VA-clone needs roughly the game private commit again. Wait briefly
         # for transient pressure to clear before creating the clone.
         gate_ok, gate_msg, gate_detail = _pss_memory_gate(12.0, 0.75)
+        reader = None
         if not gate_ok:
-            _last_error = ("可用提交内存不足，已跳过本次 PSS 快照（%s）。"
-                           "请关闭占用内存的程序或稍后重试。" % gate_msg)
-            _last_error_kind = "other"
-            _last_error_category = "system_resources"
-            _last_error_code = 1450
-            _last_error_at = time.time()
-            _record_capture_failure("pss_preflight", _last_error, _last_error_kind,
-                                    code=1450, category="system_resources",
-                                    extra={"mode": "map", "trigger": trigger,
-                                           "memory": gate_detail})
-            _log(f"[capture] skipped: {_last_error}")
-            return {"ok": False, "error": _last_error, "error_kind": _last_error_kind,
-                    "error_code": _last_error_code, "error_category": _last_error_category,
-                    "last_error_at": _last_error_at}
+            # Long play sessions can leave less free commit than a PSS VA clone
+            # needs (typically 8 GB vs a 7.7 GB game). Do not skip the capture:
+            # use the non-suspending live reader instead of failing with 1450.
+            _log(f"[capture] PSS headroom gate not met ({gate_msg}); using live reader")
+            reader = "direct"
         # Each PSS snapshot lives in a one-shot capture_worker.py child.
         # If the clone still hits 1450/1455, wait for commit headroom and retry
-        # once instead of immediately surfacing repeated resource errors.
+        # once; if headroom stays short, fall back to the live reader.
         st = None
-        for attempt in range(2):
+        for attempt in range(3):
             try:
-                st = _run_capture_worker("map", refresh_terrain=refresh_terrain, trigger=trigger)
+                st = _run_capture_worker("map", refresh_terrain=refresh_terrain,
+                                         trigger=trigger, reader=reader)
                 break
             except WorkerCaptureError as we:
                 resource_hit = (getattr(we, "code", None) in (1450, 1455) or
                                 getattr(we, "category", None) in ("commit_limit", "system_resources"))
-                if attempt == 0 and resource_hit:
+                if resource_hit and reader is None and attempt == 0:
                     retry_ok, retry_msg, _retry_detail = _pss_memory_gate(8.0, 0.75)
                     if retry_ok:
                         _log("[capture] PSS resource failure; commit recovered, retrying once")
                         continue
+                    _log(f"[capture] PSS still short of commit ({retry_msg}); retrying with live reader")
+                    reader = "direct"
+                    continue
+                if resource_hit and reader != "direct":
+                    _log(f"[capture] PSS resource failure ({we}); retrying with live reader")
+                    reader = "direct"
+                    continue
                 raise
+        if st is None:
+            raise RuntimeError("capture retries exhausted")
         # Runs after the PSS snapshot is released. Each capture validates every
         # entity; the first capture (or a changed global-metadata.dat) also
         # performs a full metadata/type audit and writes state/schema-audit.json.

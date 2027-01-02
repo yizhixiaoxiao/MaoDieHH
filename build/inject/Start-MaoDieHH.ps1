@@ -275,7 +275,7 @@ if (Test-Path -LiteralPath $logPath) { $logLenBefore = (Get-Item -LiteralPath $l
 $startedAt = Get-Date
 
 $env:FN_WEB_PORT = "$Port"
-Write-Host "Starting MaoDieHH 1.2.5 injection ($(if ($Attach) { 'attach' } else { 'launch' }))..."
+Write-Host "Starting MaoDieHH 1.2.6 injection ($(if ($Attach) { 'attach' } else { 'launch' }))..."
 if ($Attach) {
     & $injector --attach $ProcessName $hostDll
 } else {

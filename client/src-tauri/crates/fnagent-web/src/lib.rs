@@ -45,6 +45,7 @@ pub mod living_icons;
 mod logs;
 pub mod music_library;
 mod notifications;
+mod overlay_companion;
 mod project;
 mod radar_map;
 mod server;
@@ -849,6 +850,10 @@ protected_routes! {
     post "/radar-map/ui-settings" => radar_map::save_ui_settings,
     post "/radar-map/capture-mode" => radar_map::set_capture_mode,
     post "/radar-map/extent" => radar_map::set_extent,
+    get "/overlay-companion/status" => overlay_companion::get_status,
+    post "/overlay-companion/start" => overlay_companion::start,
+    post "/overlay-companion/stop" => overlay_companion::stop,
+    post "/overlay-companion/invoke" => overlay_companion::invoke,
     get "/redeem-codes" => account::get_redeem_codes_state,
     post "/redeem-codes/status" => account::set_redeem_code_status,
     get "/fertilizer-timer" => account::get_fertilizer_timer,

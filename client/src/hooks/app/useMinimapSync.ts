@@ -3,7 +3,31 @@ import { useAppStore } from '@/stores/appStore';
 import { invoke } from '@tauri-apps/api/core';
 import i18n, { uiLanguage } from '@/i18n';
 import { isTauri } from '@/utils/windowUtils';
+import { useOverlayCompanionState } from './useOverlayCompanionState';
+import {
+  invokeOverlayCompanion,
+  markOverlayCompanionPush,
+} from '@/services/overlayCompanion';
 import type { AppBindings } from './useAppBindings';
+
+function buildMinimapSyncSettings(
+  minimapSettings: ReturnType<typeof useAppStore.getState>['minimapSettings'],
+  resolvedMinimapLang: string,
+) {
+  return {
+    autoShow: Boolean(minimapSettings.autoShow),
+    x: minimapSettings.x ?? null,
+    y: minimapSettings.y ?? null,
+    width: minimapSettings.width,
+    height: minimapSettings.height,
+    opacity: minimapSettings.opacity,
+    viewMode: minimapSettings.viewMode,
+    zoom: minimapSettings.zoom,
+    language: resolvedMinimapLang,
+    windowMode: minimapSettings.windowMode ?? 'overlay',
+    allowCapture: minimapSettings.allowCapture ?? false,
+  };
+}
 
 export function useMinimapSync(bindings: AppBindings) {
   const { language } = bindings;
@@ -12,28 +36,22 @@ export function useMinimapSync(bindings: AppBindings) {
   const resolvedMinimapLang = uiLanguage(i18n.resolvedLanguage || i18n.language || language);
   const minimapLangSyncedRef = useRef<string | undefined>(undefined);
   const minimapFromChildRef = useRef(false);
+  // 浏览器打开的注入版 WebUI：由同目录桌面壳伴侣进程承载悬浮小地图窗口
+  const companionRunning = useOverlayCompanionState().running;
+  const companionActive = !isTauri() && companionRunning;
   useEffect(() => {
-    if (!isTauri()) return;
+    if (!isTauri() && !companionActive) return;
     const langChanged = minimapLangSyncedRef.current !== resolvedMinimapLang;
     minimapLangSyncedRef.current = resolvedMinimapLang;
     const broadcast = !minimapFromChildRef.current || langChanged;
     minimapFromChildRef.current = false;
-    void invoke('sync_minimap_settings', {
-      settings: {
-        autoShow: Boolean(minimapSettings.autoShow),
-        x: minimapSettings.x ?? null,
-        y: minimapSettings.y ?? null,
-        width: minimapSettings.width,
-        height: minimapSettings.height,
-        opacity: minimapSettings.opacity,
-        viewMode: minimapSettings.viewMode,
-        zoom: minimapSettings.zoom,
-        language: resolvedMinimapLang,
-        windowMode: minimapSettings.windowMode ?? 'overlay',
-        allowCapture: minimapSettings.allowCapture ?? false,
-      },
-      broadcast,
-    }).catch(() => {});
+    const settings = buildMinimapSyncSettings(minimapSettings, resolvedMinimapLang);
+    if (isTauri()) {
+      void invoke('sync_minimap_settings', { settings, broadcast }).catch(() => {});
+    } else {
+      markOverlayCompanionPush();
+      void invokeOverlayCompanion('sync_minimap_settings', { settings, broadcast }).catch(() => {});
+    }
   }, [
     minimapSettings.autoShow,
     minimapSettings.x,
@@ -46,6 +64,7 @@ export function useMinimapSync(bindings: AppBindings) {
     minimapSettings.windowMode,
     minimapSettings.allowCapture,
     resolvedMinimapLang,
+    companionActive,
   ]);
 
   useEffect(() => {

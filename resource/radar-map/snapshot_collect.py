@@ -305,7 +305,35 @@ def _cleanup_terrain_live():
         pass
 
 
-def capture(pid=None, refresh_terrain=False):
+@contextlib.contextmanager
+def _open_snapshot_reader(pid, identity, reader=None):
+    """Open a PSS snapshot, or the live reader when commit headroom is low.
+
+    If PssCaptureSnapshot itself still fails with a commit/resource error
+    (1450/1455) after the headroom check, retry once with the live reader so a
+    long game session does not lose the radar map capture entirely."""
+    from snapshot import Snapshot as _PssSnapshot, DirectSnapshot, choose_snapshot_class
+    cls = choose_snapshot_class(pid=pid, reader=reader)
+    cm = cls(pid=pid, manual_once=True, identity=identity)
+    try:
+        snap = cm.__enter__()
+    except OSError as exc:
+        if cls is _PssSnapshot and getattr(exc, "winerror", None) in (1450, 1455):
+            print("[pss] PSS snapshot refused (%s); using live reader" % exc, flush=True)
+            cm = DirectSnapshot(pid=pid, manual_once=True, identity=identity)
+            snap = cm.__enter__()
+        else:
+            raise
+    try:
+        yield snap
+    except BaseException:
+        cm.__exit__(*sys.exc_info())
+        raise
+    else:
+        cm.__exit__(None, None, None)
+
+
+def capture(pid=None, refresh_terrain=False, reader=None):
     # Validate the metadata/schema before opening the game process or writing
     # any side files. A schema mismatch must leave the previous snapshot intact.
     field_audit.preflight()
@@ -321,8 +349,7 @@ def capture(pid=None, refresh_terrain=False):
         print("game_process ready", flush=True)
     except Exception:
         pass
-    from snapshot import Snapshot as _Snapshot
-    with _Snapshot(pid=pid, manual_once=True, identity=game_identity) as snap:
+    with _open_snapshot_reader(pid, game_identity, reader) as snap:
         snap.bridge = BridgeAdapter(snap)
         snap.close = lambda: None  # Collector.run closes its source; context frees PSS
         old_connect = live_collector.connect
@@ -581,7 +608,7 @@ def capture(pid=None, refresh_terrain=False):
             live_collector.connect = old_connect
 
 
-def capture_codex(pid=None):
+def capture_codex(pid=None, reader=None):
     """PSS snapshot that only refreshes the player's Codex state.
 
     This deliberately skips world discovery, entity extraction, terrain and
@@ -598,8 +625,7 @@ def capture_codex(pid=None):
         if not game_identity:
             raise RuntimeError("PetitPlanet.exe is not running")
     print("codex_capture ready", flush=True)
-    from snapshot import Snapshot as _Snapshot
-    with _Snapshot(pid=pid, manual_once=True, identity=game_identity) as snap:
+    with _open_snapshot_reader(pid, game_identity, reader) as snap:
         import codex_collector
         # Find the account that is actually loaded now. A configured UID can
         # be stale after switching accounts; discovery falls back to the

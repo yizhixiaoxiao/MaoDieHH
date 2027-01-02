@@ -8,6 +8,11 @@ import { AppWindow, X, Layers, Lock, Map as MapIcon, Pencil } from 'lucide-react
 import clsx from 'clsx';
 import { useAppStore } from '@/stores/appStore';
 import { isTauri } from '@/utils/paths';
+import { useOverlayCompanionState } from '@/hooks/app/useOverlayCompanionState';
+import {
+  invokeOverlayCompanion,
+  markOverlayCompanionPush,
+} from '@/services/overlayCompanion';
 import { SidebarPopover } from './shell/SidebarPopover';
 import { ButtonGroup } from './ui/ButtonGroup';
 import { Button } from './ui/Button';
@@ -41,6 +46,11 @@ export function MinimapToolbarButtons({
   const [lastError, setLastError] = useState<string | null>(null);
   const busyRef = useRef(false);
   const lastOpenedAtRef = useRef(0);
+  // 注入版 WebUI（浏览器）下动作由桌面悬浮窗伴侣进程执行；打开/编辑/窗口形态变化要等下一拍心跳回传
+  const companion = useOverlayCompanionState();
+  const nativeAvailable = isTauri() || companion.supported;
+  const companionOptimisticUntilRef = useRef(0);
+  const companionVisibleRef = useRef(false);
 
   useEffect(() => {
     if (!visible) setMenuOpen(false);
@@ -101,25 +111,55 @@ export function MinimapToolbarButtons({
     };
   }, [updateMinimapSettings]);
 
-  if (!isTauri()) return null;
+  // 浏览器 + 桌面悬浮窗伴侣：可见/编辑态从伴侣心跳中同步（拖动、快捷键切换都能反映到工具栏）
+  useEffect(() => {
+    if (isTauri() || !companion.supported) return;
+    const mm = companion.status?.minimap;
+    if (!mm) return;
+    if (Date.now() < companionOptimisticUntilRef.current) return;
+    const nextVisible = Boolean(mm.visible);
+    if (nextVisible && !companionVisibleRef.current) lastOpenedAtRef.current = Date.now();
+    companionVisibleRef.current = nextVisible;
+    setVisible(nextVisible);
+    setEditing(Boolean(mm.editMode));
+  }, [companion.supported, companion.status]);
+
+  if (!nativeAvailable) return null;
+
+  const runMinimapCommand = async <T = unknown,>(
+    command:
+      | 'sync_minimap_settings'
+      | 'open_minimap_window'
+      | 'close_minimap_window'
+      | 'set_minimap_edit_mode'
+      | 'set_minimap_window_mode',
+    args: Record<string, unknown>,
+  ): Promise<T> => {
+    if (isTauri()) return invoke<T>(command, args);
+    return invokeOverlayCompanion<T>(command, args);
+  };
 
   const pushSettingsToBackend = () =>
-    invoke('sync_minimap_settings', {
-      settings: {
-        autoShow: Boolean(minimap.autoShow),
-        x: minimap.x ?? null,
-        y: minimap.y ?? null,
-        width: minimap.width,
-        height: minimap.height,
-        opacity: minimap.opacity,
-        viewMode: minimap.viewMode,
-        zoom: minimap.zoom,
-        language: uiLanguage(i18n.resolvedLanguage || i18n.language),
-        windowMode: minimap.windowMode ?? 'overlay',
-        allowCapture: minimap.allowCapture ?? false,
-      },
-      broadcast: true,
-    }).catch((err) => {
+    (isTauri() ? Promise.resolve() : Promise.resolve(markOverlayCompanionPush()))
+      .then(() =>
+        runMinimapCommand('sync_minimap_settings', {
+          settings: {
+            autoShow: Boolean(minimap.autoShow),
+            x: minimap.x ?? null,
+            y: minimap.y ?? null,
+            width: minimap.width,
+            height: minimap.height,
+            opacity: minimap.opacity,
+            viewMode: minimap.viewMode,
+            zoom: minimap.zoom,
+            language: uiLanguage(i18n.resolvedLanguage || i18n.language),
+            windowMode: minimap.windowMode ?? 'overlay',
+            allowCapture: minimap.allowCapture ?? false,
+          },
+          broadcast: true,
+        }),
+      )
+      .catch((err) => {
       console.warn('[minimap] sync_minimap_settings failed:', err);
     });
 
@@ -132,20 +172,22 @@ export function MinimapToolbarButtons({
     setBusy(true);
     try {
       if (visible) {
-        await invoke('close_minimap_window');
+        await runMinimapCommand('close_minimap_window', {});
+        if (!isTauri()) companionOptimisticUntilRef.current = Date.now() + 1500;
         setVisible(false);
         setEditing(false);
         setLastError(null);
         updateMinimapSettings({ enabled: false });
       } else {
         await pushSettingsToBackend();
-        await invoke('open_minimap_window', {
+        await runMinimapCommand('open_minimap_window', {
           x: minimap.x ?? null,
           y: minimap.y ?? null,
           width: minimap.width,
           height: minimap.height,
           editMode: false,
         });
+        if (!isTauri()) companionOptimisticUntilRef.current = Date.now() + 1500;
         lastOpenedAtRef.current = Date.now();
         setVisible(true);
         setLastError(null);
@@ -165,7 +207,8 @@ export function MinimapToolbarButtons({
     setBusy(true);
     try {
       const next = !editing;
-      await invoke('set_minimap_edit_mode', { editing: next });
+      await runMinimapCommand('set_minimap_edit_mode', { editing: next });
+      if (!isTauri()) companionOptimisticUntilRef.current = Date.now() + 1500;
       setEditing(next);
       setLastError(null);
     } catch (err) {
@@ -184,7 +227,10 @@ export function MinimapToolbarButtons({
     setBusy(true);
     try {
       const next = isWindowed ? 'overlay' : 'windowed';
-      const applied = await invoke<'overlay' | 'windowed'>('set_minimap_window_mode', { windowMode: next });
+      const applied = await runMinimapCommand<'overlay' | 'windowed'>('set_minimap_window_mode', {
+        windowMode: next,
+      });
+      if (!isTauri()) companionOptimisticUntilRef.current = Date.now() + 1500;
       updateMinimapSettings({ windowMode: applied });
       setLastError(null);
     } catch (err) {

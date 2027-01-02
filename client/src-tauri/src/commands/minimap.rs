@@ -340,21 +340,20 @@ pub fn ensure_watcher_started(app: &AppHandle, state: &Arc<MinimapState>) {
     });
 }
 
-/// 打开或显示悬浮小地图（`async fn` 避免 Tauri v2 Windows 同步 command 在主线程内建 WebView2 死锁）。
-#[tauri::command]
-pub async fn open_minimap_window(
-    app: AppHandle, state: State<'_, Arc<MinimapState>>,
+/// 不经过 Tauri 命令系统直接调用的小地图打开实现（供悬浮窗伴侣进程复用）。
+pub(crate) async fn open_minimap_window_with_state(
+    app: AppHandle, state: Arc<MinimapState>,
     x: Option<f64>, y: Option<f64>, width: Option<f64>, height: Option<f64>, edit_mode: Option<bool>,
 ) -> Result<WindowRect, String> {
     log::info!("open_minimap_window invoked (edit_mode={:?}, geom=({:?},{:?},{:?},{:?}))", edit_mode, x, y, width, height);
-    ensure_watcher_started(&app, state.inner());
+    ensure_watcher_started(&app, &state);
     let geom = match (x, y, width, height) {
         (None, None, None, None) => None,
         _ => Some(WindowRect { x: x.unwrap_or(f64::NAN), y: y.unwrap_or(f64::NAN), width: width.unwrap_or(DEFAULT_W), height: height.unwrap_or(DEFAULT_H) }),
     };
-    let win = ensure_minimap_window(&app, state.inner(), geom)?;
+    let win = ensure_minimap_window(&app, &state, geom)?;
     let (editing, window_mode, allow_capture) = {
-        let mut g = lock_inner(state.inner());
+        let mut g = lock_inner(&state);
         g.pinned_open = true;
         if let Some(em) = edit_mode { g.edit_mode = em; }
         (g.edit_mode, g.window_mode.clone(), g.allow_capture)
@@ -370,15 +369,24 @@ pub async fn open_minimap_window(
     let _ = app.emit_to("main", "minimap:visibility", true);
     let _ = app.emit_to("main", "minimap:edit-mode", editing);
     let _ = app.emit_to(MINIMAP_WINDOW_LABEL, "minimap:edit-mode", editing);
-    let rect = lock_inner(state.inner()).last_geom.unwrap_or(WindowRect { x: FALLBACK_MARGIN, y: FALLBACK_MARGIN, width: DEFAULT_W, height: DEFAULT_H });
+    let rect = lock_inner(&state).last_geom.unwrap_or(WindowRect { x: FALLBACK_MARGIN, y: FALLBACK_MARGIN, width: DEFAULT_W, height: DEFAULT_H });
     log::info!("悬浮小地图已显示: rect=({:.1}, {:.1}, {:.1}x{:.1}), mode={}, allow_capture={}, editing={}", rect.x, rect.y, rect.width, rect.height, window_mode, allow_capture, editing);
     Ok(rect)
 }
 
+/// 打开或显示悬浮小地图（`async fn` 避免 Tauri v2 Windows 同步 command 在主线程内建 WebView2 死锁）。
 #[tauri::command]
-pub async fn close_minimap_window(app: AppHandle, state: State<'_, Arc<MinimapState>>) -> Result<(), String> {
+pub async fn open_minimap_window(
+    app: AppHandle, state: State<'_, Arc<MinimapState>>,
+    x: Option<f64>, y: Option<f64>, width: Option<f64>, height: Option<f64>, edit_mode: Option<bool>,
+) -> Result<WindowRect, String> {
+    open_minimap_window_with_state(app, state.inner().clone(), x, y, width, height, edit_mode).await
+}
+
+/// 不经过 Tauri 命令系统直接调用的小地图关闭实现（供悬浮窗伴侣进程复用）。
+pub(crate) async fn close_minimap_window_with_state(app: AppHandle, state: Arc<MinimapState>) -> Result<(), String> {
     let is_win = {
-        let mut g = lock_inner(state.inner());
+        let mut g = lock_inner(&state);
         g.pinned_open = false;
         g.edit_mode = false;
         g.window_mode == "windowed"
@@ -396,6 +404,11 @@ pub async fn close_minimap_window(app: AppHandle, state: State<'_, Arc<MinimapSt
     let _ = app.emit_to(MINIMAP_WINDOW_LABEL, "minimap:edit-mode", false);
     log::info!("悬浮小地图已隐藏");
     Ok(())
+}
+
+#[tauri::command]
+pub async fn close_minimap_window(app: AppHandle, state: State<'_, Arc<MinimapState>>) -> Result<(), String> {
+    close_minimap_window_with_state(app, state.inner().clone()).await
 }
 
 /// 主窗口真正销毁或应用退出时彻底销毁悬浮窗。
@@ -419,20 +432,19 @@ pub fn shutdown(app: &AppHandle) {
     }
 }
 
-/// 切换编辑/穿透态（`async fn` 避免首次按全局热键建窗时在 Windows 主线程死锁）。
-#[tauri::command]
-pub async fn set_minimap_edit_mode(app: AppHandle, state: State<'_, Arc<MinimapState>>, editing: bool) -> Result<bool, String> {
+/// 不经过 Tauri 命令系统直接调用的编辑态切换实现（供悬浮窗伴侣进程复用）。
+pub(crate) async fn set_minimap_edit_mode_with_state(app: AppHandle, state: Arc<MinimapState>, editing: bool) -> Result<bool, String> {
     log::info!("set_minimap_edit_mode invoked (editing={})", editing);
     if editing {
-        ensure_watcher_started(&app, state.inner());
+        ensure_watcher_started(&app, &state);
         let was_visible = app
             .get_webview_window(MINIMAP_WINDOW_LABEL)
             .and_then(|w| w.is_visible().ok())
             .unwrap_or(false);
         // 首次直接按全局热键进入编辑态时按持久化几何自动建窗并显示，避免静默无响应。
-        let win = ensure_minimap_window(&app, state.inner(), None)?;
+        let win = ensure_minimap_window(&app, &state, None)?;
         let (window_mode, allow_capture) = {
-            let mut g = lock_inner(state.inner());
+            let mut g = lock_inner(&state);
             g.edit_mode = true;
             g.pinned_open = true;
             (g.window_mode.clone(), g.allow_capture)
@@ -450,7 +462,7 @@ pub async fn set_minimap_edit_mode(app: AppHandle, state: State<'_, Arc<MinimapS
         }
     } else {
         let (window_mode, allow_capture) = {
-            let mut g = lock_inner(state.inner());
+            let mut g = lock_inner(&state);
             g.edit_mode = false;
             (g.window_mode.clone(), g.allow_capture)
         };
@@ -463,10 +475,16 @@ pub async fn set_minimap_edit_mode(app: AppHandle, state: State<'_, Arc<MinimapS
     Ok(editing)
 }
 
+/// 切换编辑/穿透态（`async fn` 避免首次按全局热键建窗时在 Windows 主线程死锁）。
 #[tauri::command]
-pub async fn set_minimap_window_mode(
+pub async fn set_minimap_edit_mode(app: AppHandle, state: State<'_, Arc<MinimapState>>, editing: bool) -> Result<bool, String> {
+    set_minimap_edit_mode_with_state(app, state.inner().clone(), editing).await
+}
+
+/// 不经过 Tauri 命令系统直接调用的窗口模式切换实现（供悬浮窗伴侣进程复用）。
+pub(crate) async fn set_minimap_window_mode_with_state(
     app: AppHandle,
-    state: State<'_, Arc<MinimapState>>,
+    state: Arc<MinimapState>,
     window_mode: String,
 ) -> Result<String, String> {
     let mode = normalize_window_mode(&window_mode)?;
@@ -475,7 +493,7 @@ pub async fn set_minimap_window_mode(
         .and_then(|w| w.is_visible().ok())
         .unwrap_or(false);
     let (edit_mode, allow_capture, cfg) = {
-        let mut g = lock_inner(state.inner());
+        let mut g = lock_inner(&state);
         g.window_mode = mode.clone();
         if is_vis {
             g.pinned_open = true;
@@ -493,6 +511,15 @@ pub async fn set_minimap_window_mode(
     let _ = app.emit_to("main", "minimap:prefs-changed", json!({ "windowMode": mode }));
     log::info!("小地图窗口模式已切换: {}", mode);
     Ok(mode)
+}
+
+#[tauri::command]
+pub async fn set_minimap_window_mode(
+    app: AppHandle,
+    state: State<'_, Arc<MinimapState>>,
+    window_mode: String,
+) -> Result<String, String> {
+    set_minimap_window_mode_with_state(app, state.inner().clone(), window_mode).await
 }
 
 #[tauri::command]
@@ -553,16 +580,15 @@ pub fn get_minimap_visible(app: AppHandle) -> bool {
         .unwrap_or(false)
 }
 
-/// 同步主窗/子窗偏好与窗口几何到 Rust 权威状态，跨独立 WebView2 data_directory 共享并防事件乒乓。
-#[tauri::command]
-pub fn sync_minimap_settings(
+/// 不经过 Tauri 命令系统直接调用的设置同步实现（供悬浮窗伴侣进程复用）。
+pub(crate) fn sync_minimap_settings_with_state(
     app: AppHandle,
-    state: State<'_, Arc<MinimapState>>,
+    state: Arc<MinimapState>,
     settings: MinimapSyncedSettings,
     broadcast: Option<bool>,
 ) -> Result<(), String> {
     let (start_watcher, payload, appearance_update) = {
-        let mut g = lock_inner(state.inner());
+        let mut g = lock_inner(&state);
         let mut visual_changed = false;
         if let Some(enabled) = settings.auto_show {
             g.auto_show = enabled;
@@ -613,8 +639,8 @@ pub fn sync_minimap_settings(
         (g.auto_show, cfg, app_tuple)
     };
     if start_watcher {
-        state.inner().watcher_rescan.store(true, Ordering::SeqCst);
-        ensure_watcher_started(&app, state.inner());
+        state.watcher_rescan.store(true, Ordering::SeqCst);
+        ensure_watcher_started(&app, &state);
     }
     if let Some((wm, em, ac)) = appearance_update {
         if let Some(win) = app.get_webview_window(MINIMAP_WINDOW_LABEL) {
@@ -627,6 +653,49 @@ pub fn sync_minimap_settings(
         }
     }
     Ok(())
+}
+
+/// 同步主窗/子窗偏好与窗口几何到 Rust 权威状态，跨独立 WebView2 data_directory 共享并防事件乒乓。
+#[tauri::command]
+pub fn sync_minimap_settings(
+    app: AppHandle,
+    state: State<'_, Arc<MinimapState>>,
+    settings: MinimapSyncedSettings,
+    broadcast: Option<bool>,
+) -> Result<(), String> {
+    sync_minimap_settings_with_state(app, state.inner().clone(), settings, broadcast)
+}
+
+/// 悬浮窗伴侣进程心跳里附带的小地图状态快照，供注入版浏览器页面合并显示。
+pub(crate) fn companion_status_snapshot(app: &AppHandle, state: &Arc<MinimapState>) -> Value {
+    let g = lock_inner(state);
+    let visible = app
+        .get_webview_window(MINIMAP_WINDOW_LABEL)
+        .and_then(|w| w.is_visible().ok())
+        .unwrap_or(false);
+    let geom = g.last_geom.unwrap_or(WindowRect {
+        x: f64::NAN,
+        y: f64::NAN,
+        width: DEFAULT_W,
+        height: DEFAULT_H,
+    });
+    let finite = |v: f64| if v.is_finite() { Some(v) } else { None };
+    json!({
+        "visible": visible,
+        "pinnedOpen": g.pinned_open,
+        "editMode": g.edit_mode,
+        "autoShow": g.auto_show,
+        "x": finite(geom.x),
+        "y": finite(geom.y),
+        "width": finite(geom.width),
+        "height": finite(geom.height),
+        "opacity": g.opacity,
+        "viewMode": g.view_mode,
+        "zoom": g.zoom,
+        "language": g.language,
+        "windowMode": g.window_mode,
+        "allowCapture": g.allow_capture,
+    })
 }
 
 /// 供独立 WebView2 悬浮窗启动时主动拉取主窗同步的语言、外观与几何偏好，消除建窗事件竞态。

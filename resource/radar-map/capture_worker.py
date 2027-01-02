@@ -26,13 +26,15 @@ def main():
     ap.add_argument("mode", choices=("map", "codex"))
     ap.add_argument("--output", required=True)
     ap.add_argument("--refresh-terrain", action="store_true")
+    ap.add_argument("--reader", choices=("pss", "direct"), default=None,
+                    help="Snapshot reader; direct avoids a PSS VA clone when commit headroom is low")
     args = ap.parse_args()
     try:
         import snapshot_collect
         if args.mode == "map":
-            result = snapshot_collect.capture(refresh_terrain=args.refresh_terrain)
+            result = snapshot_collect.capture(refresh_terrain=args.refresh_terrain, reader=args.reader)
         else:
-            result = snapshot_collect.capture_codex()
+            result = snapshot_collect.capture_codex(reader=args.reader)
         tmp = args.output + ".tmp"
         os.makedirs(os.path.dirname(os.path.abspath(tmp)), exist_ok=True)
         with open(tmp, "w", encoding="utf8") as f:

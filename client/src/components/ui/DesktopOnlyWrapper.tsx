@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Monitor } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { isTauri } from '@/utils/paths';
+import { isTauri, isWindowsOS } from '@/utils/paths';
+import { useOverlayCompanionState } from '@/hooks/app/useOverlayCompanionState';
+import { useAppStore } from '@/stores/appStore';
 
 interface DesktopOnlyWrapperProps {
   children: ReactNode;
@@ -15,8 +17,11 @@ interface DesktopOnlyWrapperProps {
  */
 export function DesktopOnlyWrapper({ children, embedded = false }: DesktopOnlyWrapperProps) {
   const { t } = useTranslation();
+  // 注入版 WebUI（浏览器）在 Windows 上可由同目录桌面壳提供悬浮窗伴侣，此时菜单与 Tauri 桌面端等价
+  const companion = useOverlayCompanionState();
+  const backendOS = useAppStore((state) => state.backendOS);
 
-  if (isTauri()) {
+  if (isTauri() || (companion.supported && isWindowsOS(backendOS))) {
     return <>{children}</>;
   }
 

@@ -5,6 +5,25 @@
 mod webview2;
 
 fn main() {
+    // 悬浮窗伴侣进程（由注入版核心中继拉起）：不启动后端、不建主窗口、不提权。
+    if std::env::args_os().skip(1).any(|arg| arg == "--overlay-companion") {
+        #[cfg(target_os = "windows")]
+        {
+            if let Ok(webview2_runtime_dir) = webview2::get_webview2_runtime_dir() {
+                if webview2_runtime_dir.join("msedgewebview2.exe").is_file() {
+                    std::env::set_var("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER", &webview2_runtime_dir);
+                }
+            }
+            if std::env::var_os("WEBVIEW2_BROWSER_EXECUTABLE_FOLDER").is_none()
+                && !webview2::ensure_webview2()
+            {
+                std::process::exit(1);
+            }
+        }
+        fncore_lib::run_companion();
+        return;
+    }
+
     fnagent_web::publication::run_agent_store();
     #[cfg(target_os = "windows")]
     if let Some(code) = fnagent_platform::run_mouse_guard_cli() {

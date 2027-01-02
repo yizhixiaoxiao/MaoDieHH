@@ -89,16 +89,13 @@ fn take_hour(previous: &mut u64, t: Duration) -> Option<u64> {
     (t.as_secs() % HOUR < 60).then_some(hour)
 }
 
-#[tauri::command]
-pub(crate) fn sync_star_order_reminder(
-    window: WebviewWindow,
+/// 不经过 Tauri 命令系统直接调用的星轨整点提醒同步（供悬浮窗伴侣进程复用）。
+pub(crate) fn sync_star_order_inner(
+    app: &AppHandle,
     enabled: bool,
     muted: bool,
     settings: Settings,
 ) {
-    if window.label() != "main" || !cfg!(windows) {
-        return;
-    }
     MUTED.store(muted, Ordering::Relaxed);
     if !enabled {
         stop_timer();
@@ -116,7 +113,7 @@ pub(crate) fn sync_star_order_reminder(
     timer.get_or_insert_with(|| {
         let generation = Arc::new(());
         let worker = tauri::async_runtime::spawn(schedule(
-            window.app_handle().clone(),
+            app.clone(),
             Arc::downgrade(&generation),
             settings.clone(),
         ));
@@ -127,6 +124,32 @@ pub(crate) fn sync_star_order_reminder(
             settings,
         }
     });
+}
+
+/// 悬浮窗伴侣从中继收件箱收到 JSON 参数时使用：先反序列化再套用与桌面端相同的逻辑。
+pub(crate) fn sync_star_order_from_json(
+    app: &AppHandle,
+    enabled: bool,
+    muted: bool,
+    settings: serde_json::Value,
+) -> Result<(), String> {
+    let settings: Settings = serde_json::from_value(settings)
+        .map_err(|e| format!("星轨整点提醒设置无效: {e}"))?;
+    sync_star_order_inner(app, enabled, muted, settings);
+    Ok(())
+}
+
+#[tauri::command]
+pub(crate) fn sync_star_order_reminder(
+    window: WebviewWindow,
+    enabled: bool,
+    muted: bool,
+    settings: Settings,
+) {
+    if window.label() != "main" || !cfg!(windows) {
+        return;
+    }
+    sync_star_order_inner(window.app_handle(), enabled, muted, settings);
 }
 
 fn stop_timer() {

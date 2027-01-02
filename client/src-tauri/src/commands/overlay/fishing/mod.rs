@@ -181,3 +181,21 @@ pub struct FishingOverlayDragResult {
     pub custom_x: f64,
     pub custom_y: f64,
 }
+
+/// 供悬浮窗伴侣状态接口读取的当前钓鱼悬浮窗快照（含拖动后的位置与收起/锁定交互态）。
+pub fn companion_status_snapshot() -> serde_json::Value {
+    let snap = model::snapshot();
+    serde_json::json!({
+        "enabled": snap.enabled,
+        "visible": snap.visible,
+        "position": snap.position,
+        "placementMode": snap.placement_mode,
+        "customX": snap.custom_x,
+        "customY": snap.custom_y,
+        "desktopCustomX": snap.desktop_custom_x,
+        "desktopCustomY": snap.desktop_custom_y,
+        "collapsed": snap.collapsed,
+        "clickThroughLocked": snap.click_through_locked,
+        "uiMode": snap.ui_mode,
+    })
+}

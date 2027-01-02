@@ -17,21 +17,23 @@ export function useWindowChromeSync(bindings: AppBindings) {
     const langKey = getInterfaceLangKey(language);
     const translations = interfaceTranslations[langKey];
 
-    // 优先使用 title 字段（支持国际化），否则使用 name + version
-    // 注意：协议规定 title 默认为 name + version，不是 label + version
+    // 优先使用 title 字段（支持国际化），否则使用 label/name + version。
+    // MaoDieHH 分支：主窗口标题、浏览器标签页标题与托盘提示统一使用品牌
+    // label（interface.json 的 label 为 MaoDieHH），而不是上游协议里的 name。
+    const brandName = resolveI18nText(projectInterface.label, translations) || projectInterface.name;
     let title: string;
     if (projectInterface.title) {
       title = resolveI18nText(projectInterface.title, translations);
     } else {
       const version = projectInterface.version;
-      title = version ? `${projectInterface.name} ${version}` : projectInterface.name;
+      title = version ? `${brandName} ${version}` : brandName;
     }
 
     setWindowTitle(title);
 
     // 同时更新托盘 tooltip（只显示项目名称）
     if (isTauri()) {
-      invoke('update_tray_tooltip', { tooltip: projectInterface.name }).catch((err) => {
+      invoke('update_tray_tooltip', { tooltip: brandName }).catch((err) => {
         log.warn('设置托盘 tooltip 失败:', err);
       });
     }

@@ -13,6 +13,7 @@ pub(crate) mod task_video;
 pub(crate) mod minimap;
 mod minimap_logic;
 pub(crate) mod overlay;
+pub(crate) mod overlay_companion;
 pub(crate) mod system;
 pub(crate) mod tray;
 pub(crate) mod window_pin;

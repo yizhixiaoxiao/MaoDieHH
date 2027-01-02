@@ -3,6 +3,7 @@ import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '@/stores/appStore';
+import { useOverlayCompanionState } from '@/hooks/app/useOverlayCompanionState';
 import { useOptionalShell } from './shell/ShellContext';
 import { isTauri, isWindowsOS } from '@/utils/paths';
 import { Tooltip } from './ui/Tooltip';
@@ -48,6 +49,8 @@ function DynamicIslandIcon({ active }: { active: boolean }) {
 export function IslandToolbarButton() {
   const { t } = useTranslation();
   const shell = useOptionalShell();
+  // 注入版 WebUI（浏览器）在 Windows 上由同目录桌面壳伴侣承载灵动岛悬浮窗
+  const companion = useOverlayCompanionState();
   const {
     enabled,
     uiMode,
@@ -66,7 +69,7 @@ export function IslandToolbarButton() {
     })),
   );
 
-  if (!isTauri() || !isWindowsOS(backendOS)) return null;
+  if ((!isTauri() && !companion.supported) || !isWindowsOS(backendOS)) return null;
 
   const isIsland = uiMode === 'dynamic-island';
   const modeName = isIsland

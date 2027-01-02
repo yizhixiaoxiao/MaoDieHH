@@ -692,6 +692,71 @@ pub fn run() {
         });
 }
 
+/// 悬浮窗伴侣进程入口：只创建悬浮窗，不启动后端、不建主窗口、不注册全局热键。
+/// 由注入版核心（HTTP 中继）按需拉起，或手动 `MaoDieHH.exe --overlay-companion`。
+pub fn run_companion() {
+    let logs_dir = fnagent_storage::get_logs_dir();
+    let _ = std::fs::create_dir_all(&logs_dir);
+    // 悬浮窗子进程同样要使用 WebView2 数据目录；否则默认目录不可写时建窗会报拒绝访问(os error 5)。
+    #[cfg(windows)]
+    let webview_data_dir = match fnagent_storage::get_app_data_dir()
+        .and_then(|dir| webview_profile::select(&dir))
+    {
+        Ok(dir) => {
+            std::env::set_var("WEBVIEW2_USER_DATA_FOLDER", &dir);
+            runtime::set_webview_data_dir(dir.clone());
+            Some(dir)
+        }
+        Err(error) => {
+            eprintln!("[overlay-companion] WebView2 data directory unavailable: {error}");
+            None
+        }
+    };
+    tauri::Builder::default()
+        .register_asynchronous_uri_scheme_protocol("mp-icon", item_icon::serve)
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_fs::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(
+            tauri_plugin_log::Builder::new()
+                .max_file_size(1024 * 1024)
+                .rotation_strategy(RotationStrategy::KeepSome(4))
+                .targets({
+                    #[allow(unused_mut)]
+                    let mut targets = vec![Target::new(TargetKind::Folder {
+                        path: logs_dir,
+                        file_name: Some("overlay-companion".into()),
+                    })];
+                    #[cfg(debug_assertions)]
+                    targets.push(Target::new(TargetKind::Stdout));
+                    targets
+                })
+                .timezone_strategy(TimezoneStrategy::UseLocal)
+                .level(log::LevelFilter::Info)
+                .build(),
+        )
+        .setup(|app| {
+            #[cfg(windows)]
+            if let Some(dir) = webview_data_dir {
+                log::info!("[悬浮窗伴侣] WebView2 data directory: {}", dir.display());
+            }
+            fnagent_platform::set_user_agent_runtime(format!("Tauri/{}", tauri::VERSION));
+            app.manage(Arc::new(commands::minimap::MinimapState::default()));
+            commands::overlay_companion::start(app.handle().clone());
+            Ok(())
+        })
+        .invoke_handler(commands::handler())
+        .build(tauri::tauri_build_context!())
+        .expect("error while building overlay companion")
+        .run(|app_handle, event| {
+            if matches!(event, tauri::RunEvent::Exit) {
+                commands::overlay::close(app_handle);
+            }
+        });
+}
+
 #[cfg(test)]
 mod session_tests {
     use super::*;
